@@ -8,7 +8,7 @@
     "patterns": "bun scripts/patterns.ts",
     "docs": "bun scripts/docs.ts",
     "dev": "bun run numbers && bun run docs && vite",
-    "build": "bun run numbers && bun run docs && vite build",
+    "build": "bun run numbers && bun run docs && vite build && bun scripts/prerender.ts",
     "preview": "vite preview --port 4174 --strictPort",
     "deploy": "bun run build && wrangler deploy"
   },

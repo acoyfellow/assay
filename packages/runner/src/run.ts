@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type SeatView, startControl } from "./control.ts";
@@ -218,6 +218,12 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   const runDir = resolve(outRoot, assayId);
   mkdirSync(runDir, { recursive: true });
   const hidden = (plan.hidden ?? []).map((path) => resolve(planDir, path));
+  const depsDir = plan.deps === undefined ? null : resolve(planDir, plan.deps, "node_modules");
+  const linkDeps = (into: string) => {
+    if (depsDir === null) return;
+    rmSync(join(into, "node_modules"), { recursive: true, force: true });
+    symlinkSync(depsDir, join(into, "node_modules"));
+  };
   if (!upstreamFromEnv() && process.env.ASSAY_DIRECT_PROVIDER !== "1") {
     throw new Error(
       "no model relay: set ASSAY_UPSTREAM_URL and ASSAY_UPSTREAM_TOKEN_COMMAND so assay holds the key and agents never do. To let agents use their own provider login instead, set ASSAY_DIRECT_PROVIDER=1.",
@@ -372,6 +378,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     }
 
     await addWorktree(repo, worktree, base, branch);
+    linkDeps(worktree);
     mkdirSync(join(seatDir, "agent"), { recursive: true });
     writeFileSync(join(seatDir, "agent", "settings.json"), JSON.stringify({ packages: [], extensions: [] }));
     if (relay)
@@ -422,6 +429,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
 
     const gradeDir = join(seatDir, "grade");
     await addWorktree(repo, gradeDir, sha, `grade/${seat.runId}`);
+    linkDeps(gradeDir);
     const graded =
       end.state === "died"
         ? { out: "", err: "agent died", code: 1 }

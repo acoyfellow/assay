@@ -51,7 +51,7 @@ export const addWorktree = async (repo: string, path: string, base: string, bran
 };
 
 export const commitSeat = async (worktree: string, seat: string) => {
-  await must(worktree, ["add", "-A"]);
+  await must(worktree, ["add", "-A", "--", ".", ":(exclude)node_modules", ":(exclude)**/node_modules/**"]);
   const status = await must(worktree, ["status", "--porcelain"]);
   if (status === "" && (await git(worktree, ["diff", "--cached", "--quiet"])).code === 0) {
     return { changed: false, sha: await must(worktree, ["rev-parse", "HEAD"]) };

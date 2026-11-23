@@ -1,0 +1,6 @@
+{
+  "name": "assay-domain-seed",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run", "check": "tsc --noEmit -p ." }
+}

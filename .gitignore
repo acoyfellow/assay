@@ -10,3 +10,4 @@ packages/web/public/llms.txt
 packages/web/src/numbers.json
 packages/web/public/sitemap.xml
 runs/
+examples/domain-race/node_modules

@@ -1,0 +1,54 @@
+{
+  "name": "domain-race-dry",
+  "repo": "seed",
+  "model": "claude-sonnet-5-5",
+  "parallel": 4,
+  "minutesPerSeat": 12,
+  "worstCaseUsdPerSeat": 0.1,
+  "budgetUsd": 1,
+  "repeat": 1,
+  "hidden": [
+    "hidden",
+    "reference"
+  ],
+  "test": "sh \"$ASSAY_PLAN_DIR/land-check.sh\"",
+  "seats": [
+    {
+      "id": "pause",
+      "task": "tasks/pause.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" pause"
+    },
+    {
+      "id": "topup",
+      "task": "tasks/topup.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" topup"
+    },
+    {
+      "id": "retry",
+      "task": "tasks/retry.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" retry"
+    },
+    {
+      "id": "leaderboard",
+      "task": "tasks/leaderboard.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" leaderboard"
+    }
+  ],
+  "deps": "."
+}

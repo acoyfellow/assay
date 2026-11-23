@@ -33,6 +33,10 @@ export const Plan = Schema.Struct({
   hidden: Schema.optional(Schema.Array(Schema.String)).annotate({
     description: "Folders, relative to the plan, that agents can never read. Put graders and answers here.",
   }),
+  deps: Schema.optional(Schema.String).annotate({
+    description:
+      "Folder, relative to the plan, holding an installed node_modules. It is linked read-only into every agent's workspace and every grade, so agents can run the repo's own tests offline.",
+  }),
   test: Schema.optional(Schema.String).annotate({
     description: "Full test command run on the landed branch. Exit 0 means the branch is good.",
   }),

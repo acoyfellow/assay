@@ -1,9 +1,10 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addWorktree, git, repoPath } from "./git.ts";
 import type { Receipt } from "./run.ts";
 
 type FleetFile = {
+  planDir?: string;
   assayId: string;
   base: string;
   runDir: string;
@@ -58,6 +59,8 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
   const repo = repoPath(runDir);
   const branch = `assay/${fleet.assayId}`;
   const landDir = join(runDir, "land");
+  if (existsSync(landDir)) await git(repo, ["worktree", "remove", "--force", landDir]);
+  await git(repo, ["worktree", "prune"]);
   await git(repo, ["branch", "-D", branch]);
   await addWorktree(repo, landDir, fleet.base, branch);
 
@@ -74,6 +77,17 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
       "--allow-empty",
       winner.sha,
     ]);
+    if (picked.code !== 0 && /now empty/.test(`${picked.err}${picked.out}`)) {
+      await git(landDir, ["cherry-pick", "--skip"]);
+      tasks.push({
+        task,
+        seat: winner.seat,
+        sha: winner.sha,
+        applied: true,
+        reason: "passed, already on the branch from an earlier seat",
+      });
+      continue;
+    }
     if (picked.code !== 0) {
       await git(landDir, ["cherry-pick", "--abort"]);
       tasks.push({
@@ -95,7 +109,12 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
   }
 
   const command = fleet.test || "true";
-  const child = Bun.spawn(["sh", "-c", command], { cwd: landDir, stdout: "pipe", stderr: "pipe" });
+  const child = Bun.spawn(["sh", "-c", command], {
+    cwd: landDir,
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...process.env, ASSAY_PLAN_DIR: fleet.planDir ?? "" },
+  });
   const [out, err, code] = await Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),

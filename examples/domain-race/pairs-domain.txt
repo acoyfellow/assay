@@ -1,0 +1,13 @@
+  copy1 pause+topup: CONFLICT
+  copy1 pause+retry: CONFLICT
+  copy1 retry+topup: CONFLICT
+  copy1 leaderboard+pause: clean, both pass
+  copy1 leaderboard+topup: clean, both pass
+  copy1 leaderboard+retry: clean, both pass
+  copy2 pause+topup: CONFLICT
+  copy2 pause+retry: CONFLICT
+  copy2 retry+topup: CONFLICT
+  copy2 leaderboard+pause: clean, both pass
+  copy2 leaderboard+topup: clean, both pass
+  copy2 leaderboard+retry: clean, both pass
+SUMMARY pairs=12 conflict=6 clean=6 clean_both_pass=6 clean_but_broken=0
