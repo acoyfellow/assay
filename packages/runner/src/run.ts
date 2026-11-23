@@ -2,7 +2,23 @@ import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "nod
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type SeatView, startControl } from "./control.ts";
-import { addWorktree, commitSeat, diffStat, repoPath, seedRepo } from "./git.ts";
+import { addWorktree, commitSeat, diffStat, git, repoPath, seedRepo } from "./git.ts";
+import { inScope } from "./scope-guard.ts";
+
+const dropOutOfScope = async (worktree: string, base: string, writable: ReadonlyArray<string>) => {
+  await git(worktree, ["add", "-A", "--", ".", ":(exclude)node_modules", ":(exclude)**/node_modules/**"]);
+  const touched = (await git(worktree, ["diff", "--cached", "--name-only", base])).out
+    .split("\n")
+    .filter(Boolean);
+  const outside = touched.filter((path) => !inScope(path, writable));
+  for (const path of outside) {
+    const existed = (await git(worktree, ["cat-file", "-e", `${base}:${path}`])).code === 0;
+    if (existed) await git(worktree, ["checkout", base, "--", path]);
+    else await git(worktree, ["rm", "-q", "--cached", "-f", "--", path]);
+  }
+  return outside;
+};
+
 import { decodePlan, type ExpandedSeat, expandSeats, type Plan, roundsOf } from "./Plan.ts";
 import { type Relay, startRelay, upstreamFromEnv } from "./relay.ts";
 import { isolation, sandboxed } from "./sandbox.ts";
@@ -23,6 +39,7 @@ export type Receipt = {
   branch: string;
   sha: string;
   changedLines: number;
+  droppedOutOfScope?: ReadonlyArray<string>;
   lastText: string;
 };
 
@@ -403,6 +420,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
 
     const end = await agent.done;
     const usage = agent.usage();
+    const dropped = await dropOutOfScope(worktree, base, seat.writable);
     const { sha } = await commitSeat(worktree, seat.runId);
     const changedLines = await diffStat(worktree, base);
     setStage(seat.runId, end.state);
@@ -467,6 +485,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
       branch,
       sha,
       changedLines,
+      droppedOutOfScope: dropped,
       lastText: usage.lastText,
     };
     writeFileSync(join(seatDir, "receipt.json"), JSON.stringify(receipt, null, 2));

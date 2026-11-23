@@ -17,10 +17,13 @@ const insideRoot = (path: string): string | null => {
   return rel === "" || rel.startsWith("..") || isAbsolute(rel) ? null : rel;
 };
 
+export const inScope = (rel: string, allowedPaths: ReadonlyArray<string>): boolean =>
+  allowedPaths.some((allowed) => (allowed.endsWith("/") ? rel.startsWith(allowed) : rel === allowed));
+
 export const allowsWrite = (path: string): boolean => {
   const rel = insideRoot(path);
   if (rel === null) return false;
-  return writable.some((allowed) => (allowed.endsWith("/") ? rel.startsWith(allowed) : rel === allowed));
+  return inScope(rel, writable);
 };
 
 export default function scopeGuard(pi: PiExtension) {

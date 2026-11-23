@@ -1,0 +1,9 @@
+topup-1                   PASS    5 turns  $0.0485  36s
+topup-2                   PASS    6 turns  $0.0521  37s
+pause-2                   PASS    6 turns  $0.0677  50s
+pause-1                   PASS    6 turns  $0.0678  52s
+leaderboard-1             PASS    6 turns  $0.0373  25s
+retry-1                   PASS    4 turns  $0.0546  40s
+leaderboard-2             PASS    6 turns  $0.0381  30s
+retry-2                   PASS    7 turns  $0.0784  63s
+done: 4/4 tasks passed, 8/8 agents passed, $0.4445 spent, run in /Users/jcoeyman/cloudflare/assay/.tmp/dr-runs/split-b-20261123T11305630
