@@ -1,0 +1,13 @@
+  copy1 pause+topup: clean, both pass
+  copy1 pause+retry: clean merge, BROKEN: fail: pause hidden=0 existing=1 types=0 / fail: retry hidden=0 existing=1 types=0
+  copy1 retry+topup: clean merge, BROKEN: fail: retry hidden=0 existing=1 types=0 / fail: topup hidden=0 existing=1 types=0
+  copy1 leaderboard+pause: clean, both pass
+  copy1 leaderboard+topup: clean, both pass
+  copy1 leaderboard+retry: clean merge, BROKEN: fail: leaderboard hidden=0 existing=1 types=0 / fail: retry hidden=0 existing=1 types=0
+  copy2 pause+topup: clean, both pass
+  copy2 pause+retry: clean, both pass
+  copy2 retry+topup: clean, both pass
+  copy2 leaderboard+pause: clean, both pass
+  copy2 leaderboard+topup: clean, both pass
+  copy2 leaderboard+retry: clean, both pass
+SUMMARY pairs=12 conflict=0 clean=12 clean_both_pass=9 clean_but_broken=3

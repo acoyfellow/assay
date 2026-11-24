@@ -1,0 +1,56 @@
+{
+  "name": "split-a-board",
+  "repo": "seed",
+  "model": "claude-sonnet-5-5",
+  "parallel": 4,
+  "minutesPerSeat": 12,
+  "worstCaseUsdPerSeat": 1.5,
+  "budgetUsd": 14,
+  "repeat": 2,
+  "hidden": [
+    "hidden",
+    "reference"
+  ],
+  "test": "sh \"$ASSAY_PLAN_DIR/land-check.sh\"",
+  "seats": [
+    {
+      "id": "pause",
+      "task": "tasks/pause.md",
+      "writable": [
+        "src/Assay/features/pause.ts",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" pause"
+    },
+    {
+      "id": "topup",
+      "task": "tasks/topup.md",
+      "writable": [
+        "src/Assay/features/topup.ts",
+        "src/Assay/AssayScore.view.ts",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" topup"
+    },
+    {
+      "id": "retry",
+      "task": "tasks/retry.md",
+      "writable": [
+        "src/Assay/features/retry.ts",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" retry"
+    },
+    {
+      "id": "leaderboard",
+      "task": "tasks/leaderboard.md",
+      "writable": [
+        "src/Assay/SeatLeaderboard.view.ts",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" leaderboard"
+    }
+  ],
+  "deps": "../domain-race",
+  "board": true
+}

@@ -33,6 +33,10 @@ export const Plan = Schema.Struct({
   hidden: Schema.optional(Schema.Array(Schema.String)).annotate({
     description: "Folders, relative to the plan, that agents can never read. Put graders and answers here.",
   }),
+  board: Schema.optional(Schema.Boolean).annotate({
+    description:
+      "Give every agent a shared message board (board_post and board_read). The runner names each sender; messages are logged to board.jsonl in the run folder.",
+  }),
   deps: Schema.optional(Schema.String).annotate({
     description:
       "Folder, relative to the plan, holding an installed node_modules. It is linked read-only into every agent's workspace and every grade, so agents can run the repo's own tests offline.",

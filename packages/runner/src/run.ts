@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
+import { type BoardServer, startBoard } from "./board.ts";
 import { type SeatView, startControl } from "./control.ts";
 import { addWorktree, commitSeat, diffStat, git, repoPath, seedRepo } from "./git.ts";
 import { inScope } from "./scope-guard.ts";
@@ -57,6 +58,15 @@ const root = resolve(here, "../../..");
 const cliEntry = join(root, "packages/server/src/cli.ts");
 const serveEntry = join(root, "packages/server/src/serve.ts");
 const scopeGuard = join(here, "scope-guard.ts");
+const boardTool = join(here, "board-tool.ts");
+const BOARD_NOTE = (others: ReadonlyArray<string>) => `
+
+Shared board:
+
+- These agents work on this repo at the same time, each in its own copy: ${others.join(", ")}. Their work and yours are merged afterwards.
+- board_post sends a message every one of them can read; board_read shows posts you have not seen. New posts also appear after your tool calls.
+- Use it when it helps the merged result. You decide what to say and whether to say anything.
+`;
 
 const microUsd = (usd: number) => Math.round(usd * 1_000_000);
 
@@ -168,7 +178,8 @@ const writeRelayModels = (
   );
 
 const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess) => {
-  const { extensions, provider } = access;
+  const { provider } = access;
+  const extensions = plan.board ? [...access.extensions, boardTool] : access.extensions;
   return [
     process.env.ASSAY_PI_BIN ?? "pi",
     "--mode",
@@ -184,7 +195,7 @@ const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess) => {
     "--model",
     seat.model ?? plan.model,
     "--tools",
-    "read,write,edit,bash",
+    plan.board ? "read,write,edit,bash,board_post,board_read" : "read,write,edit,bash",
   ];
 };
 
@@ -314,6 +325,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     output: Number(process.env.ASSAY_USD_PER_M_OUTPUT ?? 5),
   };
   const cardModels = [...new Set(seats.map((seat) => seat.model ?? plan.model))];
+  const boardServer: BoardServer | null = plan.board ? startBoard(join(runDir, "board.jsonl")) : null;
   const relay = upstream
     ? startRelay(
         upstream,
@@ -400,7 +412,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     writeFileSync(join(seatDir, "agent", "settings.json"), JSON.stringify({ packages: [], extensions: [] }));
     if (relay)
       writeRelayModels(join(seatDir, "agent"), relay, relay.seatKey(seat.runId), cardModels, relayPrice);
-    const prompt = readFileSync(resolve(planDir, seat.task), "utf8");
+    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${plan.board ? BOARD_NOTE(seats.map((other) => other.runId).filter((id) => id !== seat.runId)) : ""}`;
     const agent = startAgent({
       command: sandboxed(piCommand(plan, seat, access), hidden),
       cwd: worktree,
@@ -408,6 +420,9 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
         PI_CODING_AGENT_DIR: join(seatDir, "agent"),
         ASSAY_WORKSPACE: worktree,
         ASSAY_WRITABLE: seat.writable.join(","),
+        ...(boardServer
+          ? { ASSAY_BOARD_URL: boardServer.url, ASSAY_BOARD_KEY: boardServer.keyFor(seat.runId) }
+          : {}),
       }),
       prompt,
       eventsFile: join(seatDir, "events.jsonl"),
@@ -560,6 +575,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   } finally {
     control.stop();
     relay?.stop();
+    boardServer?.stop();
     ledger.kill();
   }
 };
