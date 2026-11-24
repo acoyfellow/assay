@@ -146,24 +146,29 @@ type ModelAccess = { provider: string; extensions: ReadonlyArray<string>; relay:
 
 const relayProvider = "assay-relay";
 
+const isGoogleModel = (id: string) => /^gemini-/i.test(id);
+
 const writeRelayModels = (
   agentDir: string,
   relay: Relay,
   seatKey: string,
   models: ReadonlyArray<string>,
   price: { input: number; output: number },
-) =>
+) => {
+  const google = models.every(isGoogleModel);
   writeFileSync(
     join(agentDir, "models.json"),
     JSON.stringify({
       providers: {
         [relayProvider]: {
           baseUrl: relay.url,
-          api: "anthropic-messages",
+          api: google ? "google-generative-ai" : "anthropic-messages",
           apiKey: seatKey,
           models: models.map((id) => ({
             id,
-            contextWindow: 200000,
+            api: isGoogleModel(id) ? "google-generative-ai" : "anthropic-messages",
+            reasoning: isGoogleModel(id),
+            contextWindow: isGoogleModel(id) ? 1048576 : 200000,
             maxTokens: 32000,
             cost: {
               input: price.input,
@@ -176,6 +181,7 @@ const writeRelayModels = (
       },
     }),
   );
+};
 
 const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess) => {
   const { provider } = access;
@@ -326,6 +332,11 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   };
   const cardModels = [...new Set(seats.map((seat) => seat.model ?? plan.model))];
   const boardServer: BoardServer | null = plan.board ? startBoard(join(runDir, "board.jsonl")) : null;
+  if (boardServer && plan.boardSeed) {
+    for (const seed of plan.boardSeed) boardServer.board.post(seed.from, seed.text, seed.kind ?? "note");
+  }
+  const boardPromptTemplate =
+    plan.board && plan.boardPrompt ? readFileSync(resolve(planDir, plan.boardPrompt), "utf8") : null;
   const relay = upstream
     ? startRelay(
         upstream,
@@ -412,7 +423,16 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     writeFileSync(join(seatDir, "agent", "settings.json"), JSON.stringify({ packages: [], extensions: [] }));
     if (relay)
       writeRelayModels(join(seatDir, "agent"), relay, relay.seatKey(seat.runId), cardModels, relayPrice);
-    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${plan.board ? BOARD_NOTE(seats.map((other) => other.runId).filter((id) => id !== seat.runId)) : ""}`;
+    const peers = seats.map((other) => other.runId).filter((id) => id !== seat.runId);
+    const boardSection = !plan.board
+      ? ""
+      : boardPromptTemplate !== null
+        ? `\n\n${boardPromptTemplate
+            .replaceAll("{seat}", seat.runId)
+            .replaceAll("{peers}", peers.join(", "))
+            .replaceAll("{peerCount}", String(peers.length))}`
+        : BOARD_NOTE(peers);
+    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${boardSection}`;
     const agent = startAgent({
       command: sandboxed(piCommand(plan, seat, access), hidden),
       cwd: worktree,

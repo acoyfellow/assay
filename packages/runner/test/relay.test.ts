@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { startBoard } from "../src/board.ts";
 import { startRelay } from "../src/relay.ts";
 import { agentEnv } from "../src/run.ts";
 
@@ -104,5 +105,81 @@ describe("model relay: agents never hold a key", () => {
     delete process.env.ASSAY_UPSTREAM_URL;
     delete process.env.PLAIN_NAME;
     delete process.env.ASSAY_UPSTREAM_TOKEN_ENV;
+  });
+
+  test("google generative ai path is relayed with seat key and metered", async () => {
+    const seen: Array<{ path: string; token: string | null; maxOut: number }> = [];
+    const server = Bun.serve({
+      port: 0,
+      fetch: async (request) => {
+        const url = new URL(request.url);
+        const body = (await request.json()) as { generationConfig?: { maxOutputTokens?: number } };
+        seen.push({
+          path: `${url.pathname}${url.search}`,
+          token: request.headers.get("cf-access-token"),
+          maxOut: body.generationConfig?.maxOutputTokens ?? 0,
+        });
+        return Response.json({
+          candidates: [{ content: { parts: [{ text: "ok" }] } }],
+          usageMetadata: {
+            promptTokenCount: 1200,
+            cachedContentTokenCount: 200,
+            candidatesTokenCount: 300,
+            thoughtsTokenCount: 100,
+          },
+        });
+      },
+    });
+    const log = join(mkdtempSync(join(tmpdir(), "relay-g-")), "relay.jsonl");
+    const relay = startRelay(
+      { baseUrl: `http://127.0.0.1:${server.port}`, headers: async () => ({ "cf-access-token": secret }) },
+      { models: ["gemini-4-neon"], maxTokens: 500, budgetUsd: 1, usdPerMillion: { input: 2, output: 12 } },
+      log,
+    );
+    const key = relay.seatKey("seat-g");
+    const response = await fetch(`${relay.url}/models/gemini-4-neon:streamGenerateContent?alt=sse`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [], generationConfig: { maxOutputTokens: 99999 } }),
+    });
+    expect(response.status).toBe(200);
+    await response.text();
+    await Bun.sleep(20);
+    expect(seen.length).toBe(1);
+    expect(seen[0]?.token).toBe(secret);
+    expect(seen[0]?.maxOut).toBe(500);
+    expect(seen[0]?.path).toBe("/models/gemini-4-neon:streamGenerateContent?alt=sse");
+    expect(relay.spentUsd()).toBeGreaterThan(0);
+    const bad = await fetch(`${relay.url}/models/other-model:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [] }),
+    });
+    expect(bad.status).toBe(403);
+    relay.stop();
+    server.stop(true);
+  });
+
+  test("board waitSince wakes when peer posts arrive", async () => {
+    const log = join(mkdtempSync(join(tmpdir(), "board-")), "board.jsonl");
+    const board = startBoard(log);
+    const keyA = board.keyFor("seat-a");
+    const keyB = board.keyFor("seat-b");
+    const waiting = fetch(`${board.url}/board/read?after=0&wait=5&min=1`, {
+      headers: { "x-assay-seat-key": keyA },
+    });
+    await Bun.sleep(30);
+    await fetch(`${board.url}/board/post`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-assay-seat-key": keyB },
+      body: JSON.stringify({ text: "hello from b", kind: "intent" }),
+    });
+    const payload = (await (await waiting).json()) as {
+      posts: Array<{ from: string; kind: string; text: string }>;
+    };
+    expect(payload.posts.length).toBe(1);
+    expect(payload.posts[0]?.from).toBe("seat-b");
+    expect(payload.posts[0]?.kind).toBe("intent");
+    board.stop();
   });
 });

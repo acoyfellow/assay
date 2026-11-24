@@ -20,6 +20,11 @@ export type LandTask = {
   reason: string;
 };
 
+export type LandGap = {
+  from: string;
+  text: string;
+};
+
 export type LandReceipt = {
   fleet: string;
   branch: string;
@@ -27,7 +32,23 @@ export type LandReceipt = {
   head: string;
   tasks: LandTask[];
   landed: number;
+  gaps?: LandGap[];
   test: { command: string; passed: boolean; output: string };
+};
+
+const readBoardGaps = (runDir: string): LandGap[] => {
+  const file = join(runDir, "board.jsonl");
+  if (!existsSync(file)) return [];
+  const gaps: LandGap[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    try {
+      const entry = JSON.parse(line) as { from?: string; kind?: string; text?: string };
+      if (entry.kind === "gap" && entry.from && entry.text) {
+        gaps.push({ from: entry.from, text: entry.text });
+      }
+    } catch {}
+  }
+  return gaps;
 };
 
 const better = (a: Receipt, b: Receipt) => a.changedLines - b.changedLines || a.usd - b.usd;
@@ -38,7 +59,12 @@ export const pickWinners = (receipts: ReadonlyArray<Receipt>) => {
     const passing = receipts
       .filter((receipt) => receipt.task === task && receipt.passed && receipt.changedLines > 0)
       .sort(better);
-    return { task, winner: passing[0] ?? null, tried: receipts.filter((receipt) => receipt.task === task) };
+    return {
+      task,
+      winner: passing[0] ?? null,
+      candidates: passing,
+      tried: receipts.filter((receipt) => receipt.task === task),
+    };
   });
 };
 
@@ -65,47 +91,57 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
   await addWorktree(repo, landDir, fleet.base, branch);
 
   const tasks: LandTask[] = [];
-  for (const { task, winner, tried } of pickWinners(fleet.receipts)) {
-    if (!winner) {
+  for (const { task, candidates, tried } of pickWinners(fleet.receipts)) {
+    const first = candidates[0];
+    if (!first) {
       tasks.push({ task, seat: null, sha: null, applied: false, reason: `no passing seat: ${why(tried)}` });
       continue;
     }
-    const picked = await git(landDir, [
-      "-c",
-      "core.hooksPath=/dev/null",
-      "cherry-pick",
-      "--allow-empty",
-      winner.sha,
-    ]);
-    if (picked.code !== 0 && /now empty/.test(`${picked.err}${picked.out}`)) {
-      await git(landDir, ["cherry-pick", "--skip"]);
-      tasks.push({
-        task,
-        seat: winner.seat,
-        sha: winner.sha,
-        applied: true,
-        reason: "passed, already on the branch from an earlier seat",
-      });
-      continue;
-    }
-    if (picked.code !== 0) {
+    let landedTask: LandTask | null = null;
+    let lastConflict = "";
+    let lastSeat = first;
+    for (const candidate of candidates) {
+      lastSeat = candidate;
+      const picked = await git(landDir, [
+        "-c",
+        "core.hooksPath=/dev/null",
+        "cherry-pick",
+        "--allow-empty",
+        candidate.sha,
+      ]);
+      if (picked.code !== 0 && /now empty/.test(`${picked.err}${picked.out}`)) {
+        await git(landDir, ["cherry-pick", "--skip"]);
+        landedTask = {
+          task,
+          seat: candidate.seat,
+          sha: candidate.sha,
+          applied: true,
+          reason: "passed, already on the branch from an earlier seat",
+        };
+        break;
+      }
+      if (picked.code === 0) {
+        landedTask = {
+          task,
+          seat: candidate.seat,
+          sha: candidate.sha,
+          applied: true,
+          reason: `passed, ${candidate.changedLines} lines, $${candidate.usd.toFixed(4)}`,
+        };
+        break;
+      }
       await git(landDir, ["cherry-pick", "--abort"]);
-      tasks.push({
-        task,
-        seat: winner.seat,
-        sha: winner.sha,
-        applied: false,
-        reason: `conflict: ${picked.err.slice(0, 160)}`,
-      });
-      continue;
+      lastConflict = picked.err.slice(0, 160);
     }
-    tasks.push({
-      task,
-      seat: winner.seat,
-      sha: winner.sha,
-      applied: true,
-      reason: `passed, ${winner.changedLines} lines, $${winner.usd.toFixed(4)}`,
-    });
+    tasks.push(
+      landedTask ?? {
+        task,
+        seat: lastSeat.seat,
+        sha: lastSeat.sha,
+        applied: false,
+        reason: `conflict: ${lastConflict}`,
+      },
+    );
   }
 
   const command = fleet.test || "true";
@@ -121,6 +157,7 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     child.exited,
   ]);
   const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
+  const gaps = readBoardGaps(runDir);
   const receipt: LandReceipt = {
     fleet: fleet.assayId,
     branch,
@@ -128,6 +165,7 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     head,
     tasks,
     landed: tasks.filter((task) => task.applied).length,
+    ...(gaps.length > 0 ? { gaps } : {}),
     test: { command, passed: code === 0, output: `${out}${err}`.trim().slice(-600) },
   };
   writeFileSync(join(runDir, "land.json"), JSON.stringify(receipt, null, 2));

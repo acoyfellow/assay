@@ -1,15 +1,21 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { Effect } from "effect";
 import { renderToString } from "foldkit/experimental/server";
-import { site } from "./head.ts";
 import { restMs } from "../src/timeline.ts";
 import { view } from "../src/view.ts";
+import { site } from "./head.ts";
 
 const model = { surface: "pi" as const, copied: "", clock: restMs, playing: false };
 
 const rendered = await Effect.runPromise(
   renderToString(
-    { init: () => ({ model, commands: [] }) as never, view: (state: typeof model, h: Parameters<typeof view>[1]) => ({ title: site.title, body: view(state, h) }) },
+    {
+      init: () => ({ model, commands: [] }) as never,
+      view: (state: typeof model, h: Parameters<typeof view>[1]) => ({
+        title: site.title,
+        body: view(state, h),
+      }),
+    },
     { isHydratable: false },
   ),
 );

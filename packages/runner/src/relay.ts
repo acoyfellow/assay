@@ -43,6 +43,14 @@ const addUsage = (total: Usage, raw: Record<string, number> | undefined) => {
   total.cacheRead = Math.max(total.cacheRead, raw.cache_read_input_tokens ?? 0);
   total.cacheWrite = Math.max(total.cacheWrite, raw.cache_creation_input_tokens ?? 0);
   total.output = Math.max(total.output, raw.output_tokens ?? 0);
+  const googlePrompt = raw.promptTokenCount ?? 0;
+  const googleCache = raw.cachedContentTokenCount ?? 0;
+  const googleOut = (raw.candidatesTokenCount ?? 0) + (raw.thoughtsTokenCount ?? 0);
+  if (googlePrompt > 0 || googleOut > 0) {
+    total.input = Math.max(total.input, Math.max(0, googlePrompt - googleCache));
+    total.cacheRead = Math.max(total.cacheRead, googleCache);
+    total.output = Math.max(total.output, googleOut);
+  }
 };
 
 const usageOf = (text: string): Usage => {
@@ -51,15 +59,22 @@ const usageOf = (text: string): Usage => {
     if (!line.startsWith("data:")) continue;
     try {
       const event = JSON.parse(line.slice(5).trim());
-      addUsage(total, event.message?.usage ?? event.usage);
+      addUsage(total, event.message?.usage ?? event.usage ?? event.usageMetadata);
     } catch {}
   }
   if (total.input + total.output + total.cacheRead === 0) {
     try {
-      addUsage(total, JSON.parse(text).usage);
+      const parsed = JSON.parse(text);
+      addUsage(total, parsed.usage ?? parsed.usageMetadata);
     } catch {}
   }
   return total;
+};
+
+const googleRoute = (pathname: string): { model: string; action: string } | null => {
+  const match = pathname.match(/models\/([^/:]+):(streamGenerateContent|generateContent)$/);
+  if (!match?.[1] || !match[2]) return null;
+  return { model: match[1], action: match[2] };
 };
 
 const refuse = (status: number, message: string) =>
@@ -92,7 +107,9 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
       const url = new URL(request.url);
       const key =
         request.headers.get("x-api-key") ??
+        request.headers.get("x-goog-api-key") ??
         request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+        url.searchParams.get("key") ??
         "";
       const seat = keys.get(key);
       const base = {
@@ -108,37 +125,59 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
         record({ ...base, status: 401, refused: "unknown seat key" });
         return refuse(401, "unknown seat key");
       }
-      if (request.method !== "POST" || !url.pathname.endsWith("/v1/messages")) {
+      const google = request.method === "POST" ? googleRoute(url.pathname) : null;
+      const anthropic = request.method === "POST" && url.pathname.endsWith("/v1/messages");
+      if (!anthropic && !google) {
         record({ ...base, status: 403, refused: `path ${url.pathname}` });
-        return refuse(403, "only POST /v1/messages is relayed");
+        return refuse(403, "only POST /v1/messages and Google generateContent paths are relayed");
       }
-      const body = (await request.json().catch(() => null)) as { model?: string; max_tokens?: number } | null;
-      if (!body?.model || !limits.models.includes(body.model)) {
-        record({ ...base, model: body?.model ?? "", status: 403, refused: "model not on the card" });
-        return refuse(403, `model ${body?.model} is not on the contract card (${limits.models.join(", ")})`);
+      const body = (await request.json().catch(() => null)) as {
+        model?: string;
+        max_tokens?: number;
+        generationConfig?: { maxOutputTokens?: number };
+      } | null;
+      const model = google ? google.model : (body?.model ?? "");
+      if (!body || !model || !limits.models.includes(model)) {
+        record({ ...base, model, status: 403, refused: "model not on the card" });
+        return refuse(403, `model ${model} is not on the contract card (${limits.models.join(", ")})`);
       }
-      const maxTokens = Math.min(body.max_tokens ?? limits.maxTokens, limits.maxTokens);
+      const requestedMax = google ? body.generationConfig?.maxOutputTokens : body.max_tokens;
+      const maxTokens = Math.min(requestedMax ?? limits.maxTokens, limits.maxTokens);
       const worstCase = costOf({ ...emptyUsage(), output: maxTokens });
       if (spent + pendingWorstCase + worstCase > limits.budgetUsd) {
-        record({ ...base, model: body.model, status: 402, refused: "budget spent" });
+        record({ ...base, model, status: 402, refused: "budget spent" });
         return refuse(402, `the assay budget of $${limits.budgetUsd} is spent`);
       }
       pendingWorstCase += worstCase;
+      const upstreamBase = upstream.baseUrl.replace(/\/+$/, "");
       const headers = new Headers({
         "content-type": "application/json",
-        "anthropic-version": request.headers.get("anthropic-version") ?? "2023-06-01",
         ...(await upstream.headers()),
       });
-      const beta = request.headers.get("anthropic-beta");
-      if (beta) headers.set("anthropic-beta", beta);
-      const response = await fetch(`${upstream.baseUrl.replace(/\/+$/, "")}/v1/messages`, {
+      let targetUrl = `${upstreamBase}/v1/messages`;
+      let payload: Record<string, unknown> = { ...body, max_tokens: maxTokens };
+      if (google) {
+        const search = new URLSearchParams(url.search);
+        search.delete("key");
+        const query = search.toString();
+        targetUrl = `${upstreamBase}/models/${google.model}:${google.action}${query ? `?${query}` : ""}`;
+        payload = {
+          ...body,
+          generationConfig: { ...(body.generationConfig ?? {}), maxOutputTokens: maxTokens },
+        };
+      } else {
+        headers.set("anthropic-version", request.headers.get("anthropic-version") ?? "2023-06-01");
+        const beta = request.headers.get("anthropic-beta");
+        if (beta) headers.set("anthropic-beta", beta);
+      }
+      const response = await fetch(targetUrl, {
         method: "POST",
         headers,
-        body: JSON.stringify({ ...body, max_tokens: maxTokens }),
+        body: JSON.stringify(payload),
       }).catch((error: Error) => refuse(502, `upstream: ${error.message}`));
       if (!response.body) {
         pendingWorstCase -= worstCase;
-        record({ ...base, model: body.model, status: response.status, refused: "" });
+        record({ ...base, model, status: response.status, refused: "" });
         return response;
       }
       const [toAgent, toMeter] = response.body.tee();
@@ -149,7 +188,7 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
         spent += usd;
         record({
           ...base,
-          model: body.model ?? "",
+          model,
           status: response.status,
           inputTokens: usage.input + usage.cacheRead + usage.cacheWrite,
           outputTokens: usage.output,

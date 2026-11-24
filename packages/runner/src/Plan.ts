@@ -37,6 +37,21 @@ export const Plan = Schema.Struct({
     description:
       "Give every agent a shared message board (board_post and board_read). The runner names each sender; messages are logged to board.jsonl in the run folder.",
   }),
+  boardPrompt: Schema.optional(Schema.String).annotate({
+    description:
+      "Path, relative to the plan, to board instructions appended to every seat prompt when board is true.",
+  }),
+  boardSeed: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        from: Schema.String,
+        kind: Schema.optional(Schema.String),
+        text: Schema.String,
+      }),
+    ),
+  ).annotate({
+    description: "Posts placed on the board before any seat starts.",
+  }),
   deps: Schema.optional(Schema.String).annotate({
     description:
       "Folder, relative to the plan, holding an installed node_modules. It is linked read-only into every agent's workspace and every grade, so agents can run the repo's own tests offline.",

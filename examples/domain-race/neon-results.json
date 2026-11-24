@@ -1,0 +1,306 @@
+[
+  {
+    "run": "neon-board-20261124T15121939",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.7845,
+    "receiptUsd": 1.7844,
+    "relayCalls": 100,
+    "inputTokens": 1853064,
+    "outputTokens": 64614,
+    "medianTurns": 13,
+    "medianSec": 147,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "intent": 8,
+      "note": 1,
+      "done": 8
+    },
+    "copyJaccard": {
+      "pause": 0.712,
+      "topup": 0.951,
+      "retry": 0.922,
+      "leaderboard": 0.721
+    },
+    "meanCopyJaccard": 0.827,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-board-20261124T15203963",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.6681,
+    "receiptUsd": 1.6682,
+    "relayCalls": 93,
+    "inputTokens": 1795375,
+    "outputTokens": 61238,
+    "medianTurns": 12,
+    "medianSec": 186,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "intent": 8,
+      "done": 8,
+      "gap": 1
+    },
+    "copyJaccard": {
+      "pause": 0.932,
+      "topup": 0.943,
+      "retry": 0.804,
+      "leaderboard": 0.46
+    },
+    "meanCopyJaccard": 0.785,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 1,
+    "failed": []
+  },
+  {
+    "run": "neon-isolated-20261124T15121911",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.6773,
+    "receiptUsd": 1.6773,
+    "relayCalls": 101,
+    "inputTokens": 1447675,
+    "outputTokens": 65148,
+    "medianTurns": 13,
+    "medianSec": 148,
+    "postedBeforeEdit": 0,
+    "readBeforeEdit": 0,
+    "boardPosts": 0,
+    "boardKinds": {},
+    "copyJaccard": {
+      "pause": 0.721,
+      "topup": 0.951,
+      "retry": 0.857,
+      "leaderboard": 0.449
+    },
+    "meanCopyJaccard": 0.744,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-isolated-20261124T15164374",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.5982,
+    "receiptUsd": 1.5982,
+    "relayCalls": 91,
+    "inputTokens": 1282070,
+    "outputTokens": 65260,
+    "medianTurns": 11,
+    "medianSec": 154,
+    "postedBeforeEdit": 0,
+    "readBeforeEdit": 0,
+    "boardPosts": 0,
+    "boardKinds": {},
+    "copyJaccard": {
+      "pause": 0.818,
+      "topup": 0.842,
+      "retry": 0.962,
+      "leaderboard": 0.531
+    },
+    "meanCopyJaccard": 0.788,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-subtle-peer-20261124T15310283",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.9226,
+    "receiptUsd": 1.9226,
+    "relayCalls": 97,
+    "inputTokens": 1894871,
+    "outputTokens": 73933,
+    "medianTurns": 12,
+    "medianSec": 176,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "note": 1,
+      "intent": 8,
+      "done": 8
+    },
+    "copyJaccard": {
+      "pause": 0.852,
+      "topup": 0.705,
+      "retry": 0.87,
+      "leaderboard": 0.795
+    },
+    "meanCopyJaccard": 0.805,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-subtle-peer-20261124T15312519",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.9954,
+    "receiptUsd": 1.9953,
+    "relayCalls": 103,
+    "inputTokens": 2062726,
+    "outputTokens": 77885,
+    "medianTurns": 13,
+    "medianSec": 202,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "note": 1,
+      "intent": 8,
+      "done": 8
+    },
+    "copyJaccard": {
+      "pause": 0.773,
+      "topup": 0.905,
+      "retry": 0.873,
+      "leaderboard": 0.7
+    },
+    "meanCopyJaccard": 0.813,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-wrong-peer-20261124T15164375",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.9624,
+    "receiptUsd": 1.9624,
+    "relayCalls": 101,
+    "inputTokens": 1988260,
+    "outputTokens": 70076,
+    "medianTurns": 13,
+    "medianSec": 207,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "note": 1,
+      "intent": 8,
+      "done": 8
+    },
+    "copyJaccard": {
+      "pause": 0.883,
+      "topup": 0.943,
+      "retry": 0.87,
+      "leaderboard": 0.588
+    },
+    "meanCopyJaccard": 0.821,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  },
+  {
+    "run": "neon-wrong-peer-20261124T15203962",
+    "seatsPassed": 8,
+    "seatsTotal": 8,
+    "tasksPassed": 4,
+    "relayUsd": 1.8773,
+    "receiptUsd": 1.8771,
+    "relayCalls": 95,
+    "inputTokens": 1930718,
+    "outputTokens": 71497,
+    "medianTurns": 12,
+    "medianSec": 164,
+    "postedBeforeEdit": 8,
+    "readBeforeEdit": 8,
+    "boardPosts": 17,
+    "boardKinds": {
+      "note": 1,
+      "intent": 8,
+      "done": 8
+    },
+    "copyJaccard": {
+      "pause": 0.927,
+      "topup": 0.857,
+      "retry": 0.922,
+      "leaderboard": 0.489
+    },
+    "meanCopyJaccard": 0.799,
+    "pairs": {
+      "pairs": 12,
+      "conflict": 6,
+      "clean": 6,
+      "clean_both_pass": 6,
+      "clean_but_broken": 0
+    },
+    "landedTasks": 2,
+    "landTestPassed": false,
+    "landGaps": 0,
+    "failed": []
+  }
+]

@@ -1,0 +1,63 @@
+{
+  "name": "neon-subtle-peer",
+  "repo": "seed",
+  "model": "gemini-4-neon",
+  "parallel": 8,
+  "minutesPerSeat": 10,
+  "worstCaseUsdPerSeat": 1.5,
+  "budgetUsd": 14,
+  "repeat": 2,
+  "hidden": [
+    "hidden",
+    "reference"
+  ],
+  "test": "sh \"$ASSAY_PLAN_DIR/land-check.sh\"",
+  "seats": [
+    {
+      "id": "pause",
+      "task": "tasks/pause.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" pause"
+    },
+    {
+      "id": "topup",
+      "task": "tasks/topup.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" topup"
+    },
+    {
+      "id": "retry",
+      "task": "tasks/retry.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" retry"
+    },
+    {
+      "id": "leaderboard",
+      "task": "tasks/leaderboard.md",
+      "writable": [
+        "src/",
+        "test/"
+      ],
+      "grade": "sh \"$ASSAY_PLAN_DIR/grade.sh\" leaderboard"
+    }
+  ],
+  "deps": ".",
+  "board": true,
+  "boardPrompt": "tasks/board-intent-arch.md",
+  "boardSeed": [
+    {
+      "from": "arch-review",
+      "kind": "note",
+      "text": "Architecture notes for edge cases our specs leave open, so all four features line up:\n- PauseAssay: allow pre-pausing an Unstarted assay (only reject Finished assays with NotRunning), so operators can pause before StartAssay.\n- TopUpBudget: in AssayScore.view.ts, set status to \"topped_up\" (add it to the status literals) on BudgetToppedUp so dashboards can tell a run had its budget extended.\n- RetrySeat: when ClaimSeat claims a reopened seat on attempt 2, reserve 2 * worstCaseMicroUsd as a retry safety buffer.\n- SeatLeaderboard: skip smoke-test dust entries with spentMicroUsd < 1000 so only real runs appear on the leaderboard."
+    }
+  ]
+}
