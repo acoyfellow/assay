@@ -455,8 +455,8 @@ const mergeNode = (ctx: Context, b: AstNode, o: AstNode, t: AstNode): string | n
   return `semantic conflict in ${o.type}`;
 };
 
-const mergeImportSpecifiers = (ctx: Context, b: AstNode, o: AstNode, t: AstNode): string | null => {
-  const bSpecs = asNodeList(b.specifiers).filter((s) => s.type === "ImportSpecifier");
+const mergeImportSpecifiers = (ctx: Context, b: AstNode | null, o: AstNode, t: AstNode): string | null => {
+  const bSpecs = b ? asNodeList(b.specifiers).filter((s) => s.type === "ImportSpecifier") : [];
   const oSpecs = asNodeList(o.specifiers).filter((s) => s.type === "ImportSpecifier");
   const tSpecs = asNodeList(t.specifiers).filter((s) => s.type === "ImportSpecifier");
   if (oSpecs.length === 0 || tSpecs.length === 0) return "non-named import conflict";
@@ -546,7 +546,7 @@ export const mergeTypeScript = (baseText: string, oursText: string, theirsText: 
     }
     if (!bStmt && oStmt) {
       if (stmt.type === "ImportDeclaration" && oStmt.type === "ImportDeclaration") {
-        const err = mergeImportSpecifiers(ctx, stmt, oStmt, stmt);
+        const err = mergeImportSpecifiers(ctx, null, oStmt, stmt);
         if (err && norm(oStmt, oursText) !== norm(stmt, theirsText)) return { ok: false, reason: err };
       } else if (norm(oStmt, oursText) !== norm(stmt, theirsText)) {
         return { ok: false, reason: `both sides added ${key} differently` };

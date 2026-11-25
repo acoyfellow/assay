@@ -15,8 +15,9 @@ echo "== domain stories"
 echo "== cli + mcp end to end"
 bun packages/server/test/e2e.ts
 
-echo "== fleet plan and fake fleet run"
+echo "== fleet plan, relay, land extras, and fake fleet run"
 bun packages/runner/test/plan.test.ts
+(cd packages/runner && bun test test/relay.test.ts test/land-extras.test.ts)
 bash proof/runner-gate.sh
 bash proof/recipes-gate.sh
 

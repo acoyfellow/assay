@@ -6,7 +6,7 @@
     "assay": "./src/cli.ts"
   },
   "scripts": {
-    "test": "bun test/plan.test.ts"
+    "test": "bun test test/plan.test.ts test/relay.test.ts test/land-extras.test.ts"
   },
   "dependencies": {
     "effect": "^4.1.4",

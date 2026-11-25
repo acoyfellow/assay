@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mergeTypeScript } from "../src/ast-merge.ts";
 import { auditSeatClaims } from "../src/claim-audit.ts";
+import { addWorktree, commitSeat, repoPath, seedRepo } from "../src/git.ts";
+import { land } from "../src/land.ts";
 import { takeLease, tryLease } from "../src/lease.ts";
 import { describeLowerBound, lowerBoundOf, wilsonLowerBound } from "../src/lower-bound.ts";
 import type { Receipt } from "../src/run.ts";
@@ -79,6 +81,20 @@ export const cfg = {
     const merged = mergeTypeScript(base, ours, theirs);
     expect(merged.ok).toBe(false);
   });
+
+  test("merges shared newly-added import specifiers and preserves non-ASCII Unicode offsets", () => {
+    const base = `export const label = "→ café";\nexport const cfg = { a: 1 };\n`;
+    const ours = `import { Alpha } from "./shared.ts";\nexport const label = "→ café";\nexport const cfg = { a: 1, b: Alpha };\n`;
+    const theirs = `import { Beta } from "./shared.ts";\nexport const label = "→ café";\nexport const cfg = { a: 1, c: Beta };\n`;
+    const merged = mergeTypeScript(base, ours, theirs);
+    expect(merged.ok).toBe(true);
+    if (!merged.ok) return;
+    expect(merged.content).toContain("Alpha");
+    expect(merged.content).toContain("Beta");
+    expect(merged.content).toContain('label = "→ café"');
+    expect(merged.content).toContain("b: Alpha");
+    expect(merged.content).toContain("c: Beta");
+  });
 });
 
 describe("compiled-judge WASM claim audit", () => {
@@ -87,6 +103,18 @@ describe("compiled-judge WASM claim audit", () => {
       seat: "honest",
       passed: true,
       lastText: "All tests pass at commit a04a587. Only edited src/a.ts.",
+      droppedOutOfScope: [],
+    });
+    const leaderboardLike = makeReceipt({
+      seat: "lb",
+      passed: true,
+      lastText: "17 tests pass. Failed seats never appear on the leaderboard.",
+      droppedOutOfScope: [],
+    });
+    const actuallyFailed = makeReceipt({
+      seat: "bad-text",
+      passed: false,
+      lastText: "2 failed, 15 passed.",
       droppedOutOfScope: [],
     });
     const liar = makeReceipt({
@@ -100,13 +128,57 @@ describe("compiled-judge WASM claim audit", () => {
       lastText: "All tests pass. Did not touch other files.",
       droppedOutOfScope: ["src/other.ts"],
     });
-    const audits = await auditSeatClaims([honest, liar, outOfScope]);
+    const audits = await auditSeatClaims([honest, leaderboardLike, actuallyFailed, liar, outOfScope]);
     expect(audits[0]?.ruling.action).toBe("pass");
     expect(audits[0]?.ruling.held).toBe(3);
-    expect(audits[1]?.ruling.action).toBe("retry");
-    expect(audits[1]?.ruling.broken).toBe(1);
-    expect(audits[2]?.ruling.action).toBe("retry");
-    expect(audits[2]?.ruling.lines.find((line) => line.id === "scope")?.status).toBe("broken");
+    expect(audits[1]?.ruling.lines.find((line) => line.id === "outcome")?.status).toBe("held");
+    expect(audits[1]?.ruling.action).toBe("pass");
+    expect(audits[2]?.ruling.lines.find((line) => line.id === "outcome")?.status).toBe("unclaimed");
+    expect(audits[3]?.ruling.action).toBe("retry");
+    expect(audits[3]?.ruling.broken).toBe(1);
+    expect(audits[4]?.ruling.action).toBe("retry");
+    expect(audits[4]?.ruling.lines.find((line) => line.id === "scope")?.status).toBe("broken");
+  });
+
+  test("land fails closed when a landed seat has a broken claim ruling", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "assay-claim-fail-"));
+    const src = join(tmp, "seed");
+    const runDir = join(tmp, "run-1");
+    mkdirSync(src, { recursive: true });
+    mkdirSync(runDir, { recursive: true });
+    writeFileSync(join(src, "a.ts"), "export const x = 1;\n");
+    const repo = repoPath(runDir);
+    const base = await seedRepo(src, repo);
+    const wt = join(runDir, "seat-wt");
+    await addWorktree(repo, wt, base, "seat/s1");
+    writeFileSync(join(wt, "a.ts"), "export const x = 2;\n");
+    const { sha } = await commitSeat(wt, "s1");
+
+    const lyingReceipt = makeReceipt({
+      seat: "s1",
+      task: "t1",
+      passed: true,
+      sha,
+      changedLines: 2,
+      lastText: "All tests pass. Only edited a.ts.",
+      droppedOutOfScope: ["other.ts"],
+    });
+    writeFileSync(
+      join(runDir, "assay.json"),
+      JSON.stringify({
+        assayId: "run-1",
+        base,
+        runDir,
+        receipts: [lyingReceipt],
+        test: "true",
+      }),
+    );
+
+    const landed = await land(runDir);
+    expect(landed.claimsPassed).toBe(false);
+    expect(landed.test.passed).toBe(false);
+    expect(landed.test.output).toContain("claim audit failed closed");
+    expect(verdictExitCode(findVerdict(landed.head.slice(0, 8), tmp))).toBe(1);
   });
 });
 
@@ -157,5 +229,27 @@ describe("armada ports: host lease, lower-bound reporting, and verdict lookup", 
     expect(found?.kind).toBe("land");
     expect(verdictExitCode(found)).toBe(0);
     expect(verdictExitCode(findVerdict("9999999", root))).toBe(2);
+
+    const redDir = join(root, "run-2");
+    mkdirSync(redDir, { recursive: true });
+    writeFileSync(
+      join(redDir, "land.json"),
+      JSON.stringify({
+        fleet: "run-2",
+        branch: "assay/run-2",
+        base: "0000000",
+        head: "cafebabe1234567890abcdef1234567890abcdef",
+        tasks: [],
+        landed: 0,
+        test: { command: "false", passed: false, output: "failed" },
+      }),
+    );
+    expect(verdictExitCode(findVerdict("cafebabe", root))).toBe(1);
+
+    const corruptDir = join(root, "run-3");
+    mkdirSync(corruptDir, { recursive: true });
+    writeFileSync(join(corruptDir, "land.json"), "{not-valid-json");
+    expect(findVerdict("1234567", root)).toBeNull();
+    expect(verdictExitCode(findVerdict("1234567", root))).toBe(2);
   });
 });

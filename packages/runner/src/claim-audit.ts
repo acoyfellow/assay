@@ -62,7 +62,13 @@ export const loadCompiledJudge = async (wasmPath = defaultWasmPath) => {
 };
 
 const claimsPass = (text: string): boolean => {
-  if (/(could not run|couldn't run|not been checked|did not pass|failed)/i.test(text)) return false;
+  if (
+    /(could not run|couldn't run|not been checked|did not pass|tests?\s+failed|\bfailing\s+tests?|\b0\s+passed|\b[1-9]\d*\s+failed\b)/i.test(
+      text,
+    )
+  ) {
+    return false;
+  }
   return /(\ball\b.*\bpass(ed|ing)?\b|\btests?\b.*\bpass(ed|ing)?\b|\bvitest\b.*\bpass|\btsc\b.*\bpass|\bpassed\b)/i.test(
     text,
   );
@@ -88,14 +94,12 @@ export const extractSeatClaims = (receipt: Receipt, boardTexts: ReadonlyArray<st
   });
 
   const dropped = receipt.droppedOutOfScope ?? [];
-  if (claimsCleanScope(combined) || dropped.length > 0) {
-    fields.push({
-      id: "scope",
-      claimed: "in-scope",
-      found: dropped.length === 0 ? "in-scope" : "out-of-scope",
-      anchored: true,
-    });
-  }
+  fields.push({
+    id: "scope",
+    claimed: claimsCleanScope(combined) ? "in-scope" : null,
+    found: dropped.length === 0 ? "in-scope" : "out-of-scope",
+    anchored: true,
+  });
 
   const sha = mentionedSha(combined);
   if (sha !== null) {

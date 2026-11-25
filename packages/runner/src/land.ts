@@ -39,6 +39,7 @@ export type LandReceipt = {
   landed: number;
   gaps?: LandGap[];
   claimAudit?: SeatClaimAudit[];
+  claimsPassed?: boolean;
   lowerBound?: LowerBoundReport;
   test: { command: string; passed: boolean; output: string };
 };
@@ -239,7 +240,24 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
     const { gaps, bySeat } = readBoardData(runDir);
     const claimAudit = await auditSeatClaims(fleet.receipts, bySeat);
+    const landedSeats = new Set(tasks.filter((task) => task.applied && task.seat).map((task) => task.seat));
+    const brokenLanded = claimAudit.filter(
+      (audit) => landedSeats.has(audit.seat) && audit.ruling.action === "retry",
+    );
+    const claimsPassed = brokenLanded.length === 0;
     const lowerBound = lowerBoundOf(fleet.receipts);
+    const claimWarning =
+      brokenLanded.length > 0
+        ? `\nclaim audit failed closed: ${brokenLanded
+            .map(
+              (audit) =>
+                `${audit.seat} (${audit.ruling.lines
+                  .filter((line) => line.status === "broken")
+                  .map((line) => line.id)
+                  .join(", ")})`,
+            )
+            .join("; ")}`
+        : "";
     const receipt: LandReceipt = {
       fleet: fleet.assayId,
       branch,
@@ -249,12 +267,18 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
       landed: tasks.filter((task) => task.applied).length,
       ...(gaps.length > 0 ? { gaps } : {}),
       claimAudit,
+      claimsPassed,
       lowerBound,
-      test: { command, passed: code === 0, output: `${out}${err}`.trim().slice(-600) },
+      test: {
+        command,
+        passed: code === 0 && claimsPassed,
+        output: `${out}${err}${claimWarning}`.trim().slice(-600),
+      },
     };
     writeFileSync(join(runDir, "land.json"), JSON.stringify(receipt, null, 2));
     for (const task of tasks)
       console.log(`${task.applied ? "LAND" : "SKIP"}  ${task.task.padEnd(20)} ${task.reason}`);
+    if (claimWarning) console.log(claimWarning.trim());
     console.log(
       `branch ${branch} at ${head.slice(0, 10)}: ${receipt.landed}/${tasks.length} tasks, tests ${receipt.test.passed ? "pass" : "FAIL"}`,
     );

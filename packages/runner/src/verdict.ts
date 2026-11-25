@@ -48,19 +48,27 @@ const runDirsUnder = (root: string): string[] => {
     .reverse();
 };
 
+const readJson = <T>(file: string): T | null => {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as T;
+  } catch {
+    return null;
+  }
+};
+
 export const findVerdict = (sha: string, runsRoot = "runs"): ShaVerdict | null => {
   for (const runDir of runDirsUnder(runsRoot)) {
     const landFile = join(runDir, "land.json");
     if (existsSync(landFile)) {
-      const land = JSON.parse(readFileSync(landFile, "utf8")) as LandReceipt;
-      if (matchesSha(sha, land.head)) {
+      const land = readJson<LandReceipt>(landFile);
+      if (land && matchesSha(sha, land.head)) {
         return {
           kind: "land",
           sha: land.head,
           runDir,
           fleet: land.fleet,
           branch: land.branch,
-          passed: land.test.passed,
+          passed: land.test?.passed === true && land.claimsPassed !== false,
           landed: land.landed,
           total: land.tasks.length,
           receipt: land,
@@ -69,12 +77,9 @@ export const findVerdict = (sha: string, runsRoot = "runs"): ShaVerdict | null =
     }
     const assayFile = join(runDir, "assay.json");
     if (existsSync(assayFile)) {
-      const assay = JSON.parse(readFileSync(assayFile, "utf8")) as {
-        assayId: string;
-        receipts: Receipt[];
-      };
-      const match = assay.receipts.find((receipt) => matchesSha(sha, receipt.sha));
-      if (match) {
+      const assay = readJson<{ assayId: string; receipts: Receipt[] }>(assayFile);
+      const match = assay?.receipts?.find((receipt) => matchesSha(sha, receipt.sha));
+      if (assay && match) {
         return {
           kind: "seat",
           sha: match.sha,
