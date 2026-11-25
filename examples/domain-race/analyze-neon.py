@@ -161,13 +161,38 @@ def analyze_run(run_dir):
         "pairs": pairs_summary,
         "landedTasks": land_receipt["landed"] if land_receipt else 0,
         "landTestPassed": land_receipt["test"]["passed"] if land_receipt else False,
+        "landStrategies": [t.get("strategy", "none") for t in land_receipt["tasks"]] if land_receipt else [],
+        "landBrokenClaims": sum(
+            1 for a in land_receipt.get("claimAudit", []) if a["ruling"]["action"] == "retry"
+        ) if land_receipt else 0,
         "landGaps": len(land_receipt.get("gaps", [])) if land_receipt else 0,
         "failed": failed_details,
     }
 
 
+require_all = "--require-all-landed" in sys.argv[2:]
+skip_pairs = require_all
 runs = sorted(
     d for d in glob.glob(os.path.join(ROOT, "neon-*")) if os.path.exists(os.path.join(d, "assay.json"))
 )
-results = [analyze_run(d) for d in runs]
-print(json.dumps(results, indent=2))
+if skip_pairs:
+    results = []
+    for d in runs:
+        lr = run_land(d)
+        results.append(
+            {
+                "run": os.path.basename(d),
+                "landedTasks": lr["landed"] if lr else 0,
+                "landTestPassed": lr["test"]["passed"] if lr else False,
+                "strategies": [t.get("strategy", "skip") for t in lr["tasks"]] if lr else [],
+                "brokenClaims": sum(1 for a in lr.get("claimAudit", []) if a["ruling"]["action"] == "retry") if lr else -1,
+                "lowerBound95": lr.get("lowerBound", {}).get("lowerBound95") if lr else 0,
+            }
+        )
+    print(json.dumps(results, indent=2))
+    bad = [r for r in results if r["landedTasks"] != 4 or not r["landTestPassed"]]
+    if len(results) < 8 or bad:
+        sys.exit(1)
+else:
+    results = [analyze_run(d) for d in runs]
+    print(json.dumps(results, indent=2))

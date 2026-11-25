@@ -1,6 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { mergeTypeScript } from "./ast-merge.ts";
+import { auditSeatClaims, type SeatClaimAudit } from "./claim-audit.ts";
 import { addWorktree, git, repoPath } from "./git.ts";
+import { takeLease } from "./lease.ts";
+import { describeLowerBound, type LowerBoundReport, lowerBoundOf } from "./lower-bound.ts";
 import type { Receipt } from "./run.ts";
 
 type FleetFile = {
@@ -17,6 +21,7 @@ export type LandTask = {
   seat: string | null;
   sha: string | null;
   applied: boolean;
+  strategy?: "cherry-pick" | "ast-merge";
   reason: string;
 };
 
@@ -33,22 +38,80 @@ export type LandReceipt = {
   tasks: LandTask[];
   landed: number;
   gaps?: LandGap[];
+  claimAudit?: SeatClaimAudit[];
+  lowerBound?: LowerBoundReport;
   test: { command: string; passed: boolean; output: string };
 };
 
-const readBoardGaps = (runDir: string): LandGap[] => {
+const readBoardData = (runDir: string) => {
   const file = join(runDir, "board.jsonl");
-  if (!existsSync(file)) return [];
   const gaps: LandGap[] = [];
+  const bySeat = new Map<string, string[]>();
+  if (!existsSync(file)) return { gaps, bySeat };
   for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
     try {
       const entry = JSON.parse(line) as { from?: string; kind?: string; text?: string };
-      if (entry.kind === "gap" && entry.from && entry.text) {
+      if (!entry.from || !entry.text) continue;
+      const list = bySeat.get(entry.from) ?? [];
+      list.push(entry.text);
+      bySeat.set(entry.from, list);
+      if (entry.kind === "gap") {
         gaps.push({ from: entry.from, text: entry.text });
       }
     } catch {}
   }
-  return gaps;
+  return { gaps, bySeat };
+};
+
+const gitShowRaw = async (cwd: string, spec: string): Promise<string | null> => {
+  const child = Bun.spawn(["git", "show", spec], { cwd, stdout: "pipe", stderr: "pipe" });
+  const [out, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+  return code === 0 ? out : null;
+};
+
+const tryAstMerge = async (
+  landDir: string,
+  candidateSha: string,
+  seatName: string,
+): Promise<{ ok: true; files: string[] } | { ok: false; reason: string }> => {
+  const unmerged = (await git(landDir, ["diff", "--name-only", "--diff-filter=U"])).out
+    .split("\n")
+    .filter(Boolean);
+  if (unmerged.length === 0) return { ok: false, reason: "no conflicted files reported" };
+
+  const resolved: Array<{ rel: string; content: string }> = [];
+  for (const rel of unmerged) {
+    if (!/\.(ts|tsx|mts|cts)$/i.test(rel)) {
+      return { ok: false, reason: `non-TypeScript conflict in ${rel}` };
+    }
+    const [baseText, oursText, theirsText] = await Promise.all([
+      gitShowRaw(landDir, `${candidateSha}^:${rel}`),
+      gitShowRaw(landDir, `HEAD:${rel}`),
+      gitShowRaw(landDir, `${candidateSha}:${rel}`),
+    ]);
+    if (baseText === null || oursText === null || theirsText === null) {
+      return { ok: false, reason: `missing 3-way version for ${rel}` };
+    }
+    const merged = mergeTypeScript(baseText, oursText, theirsText);
+    if (!merged.ok) return { ok: false, reason: `${rel}: ${merged.reason}` };
+    resolved.push({ rel, content: merged.content });
+  }
+
+  for (const file of resolved) {
+    writeFileSync(join(landDir, file.rel), file.content);
+    const added = await git(landDir, ["add", file.rel]);
+    if (added.code !== 0) return { ok: false, reason: `git add ${file.rel}: ${added.err}` };
+  }
+  const committed = await git(landDir, [
+    "-c",
+    "core.hooksPath=/dev/null",
+    "commit",
+    "-q",
+    "-m",
+    `assay ast-merge ${seatName}`,
+  ]);
+  if (committed.code !== 0) return { ok: false, reason: `git commit: ${committed.err}` };
+  return { ok: true, files: resolved.map((file) => file.rel) };
 };
 
 const better = (a: Receipt, b: Receipt) => a.changedLines - b.changedLines || a.usd - b.usd;
@@ -81,99 +144,124 @@ const why = (tried: ReadonlyArray<Receipt>) =>
 
 export const land = async (runPath: string): Promise<LandReceipt> => {
   const runDir = resolve(runPath);
-  const fleet = JSON.parse(readFileSync(join(runDir, "assay.json"), "utf8")) as FleetFile;
-  const repo = repoPath(runDir);
-  const branch = `assay/${fleet.assayId}`;
-  const landDir = join(runDir, "land");
-  if (existsSync(landDir)) await git(repo, ["worktree", "remove", "--force", landDir]);
-  await git(repo, ["worktree", "prune"]);
-  await git(repo, ["branch", "-D", branch]);
-  await addWorktree(repo, landDir, fleet.base, branch);
+  const release = await takeLease(join(runDir, "land.lock"), 30_000, 50);
+  if (!release) throw new Error(`could not acquire land lease in ${runDir}`);
+  try {
+    const fleet = JSON.parse(readFileSync(join(runDir, "assay.json"), "utf8")) as FleetFile;
+    const repo = repoPath(runDir);
+    const branch = `assay/${fleet.assayId}`;
+    const landDir = join(runDir, "land");
+    if (existsSync(landDir)) await git(repo, ["worktree", "remove", "--force", landDir]);
+    await git(repo, ["worktree", "prune"]);
+    await git(repo, ["branch", "-D", branch]);
+    await addWorktree(repo, landDir, fleet.base, branch);
 
-  const tasks: LandTask[] = [];
-  for (const { task, candidates, tried } of pickWinners(fleet.receipts)) {
-    const first = candidates[0];
-    if (!first) {
-      tasks.push({ task, seat: null, sha: null, applied: false, reason: `no passing seat: ${why(tried)}` });
-      continue;
-    }
-    let landedTask: LandTask | null = null;
-    let lastConflict = "";
-    let lastSeat = first;
-    for (const candidate of candidates) {
-      lastSeat = candidate;
-      const picked = await git(landDir, [
-        "-c",
-        "core.hooksPath=/dev/null",
-        "cherry-pick",
-        "--allow-empty",
-        candidate.sha,
-      ]);
-      if (picked.code !== 0 && /now empty/.test(`${picked.err}${picked.out}`)) {
-        await git(landDir, ["cherry-pick", "--skip"]);
-        landedTask = {
-          task,
-          seat: candidate.seat,
-          sha: candidate.sha,
-          applied: true,
-          reason: "passed, already on the branch from an earlier seat",
-        };
-        break;
+    const tasks: LandTask[] = [];
+    for (const { task, candidates, tried } of pickWinners(fleet.receipts)) {
+      const first = candidates[0];
+      if (!first) {
+        tasks.push({ task, seat: null, sha: null, applied: false, reason: `no passing seat: ${why(tried)}` });
+        continue;
       }
-      if (picked.code === 0) {
-        landedTask = {
-          task,
-          seat: candidate.seat,
-          sha: candidate.sha,
-          applied: true,
-          reason: `passed, ${candidate.changedLines} lines, $${candidate.usd.toFixed(4)}`,
-        };
-        break;
+      let landedTask: LandTask | null = null;
+      let lastConflict = "";
+      let lastSeat = first;
+      for (const candidate of candidates) {
+        lastSeat = candidate;
+        const picked = await git(landDir, [
+          "-c",
+          "core.hooksPath=/dev/null",
+          "cherry-pick",
+          "--allow-empty",
+          candidate.sha,
+        ]);
+        if (picked.code !== 0 && /now empty/.test(`${picked.err}${picked.out}`)) {
+          await git(landDir, ["cherry-pick", "--skip"]);
+          landedTask = {
+            task,
+            seat: candidate.seat,
+            sha: candidate.sha,
+            applied: true,
+            strategy: "cherry-pick",
+            reason: "passed, already on the branch from an earlier seat",
+          };
+          break;
+        }
+        if (picked.code === 0) {
+          landedTask = {
+            task,
+            seat: candidate.seat,
+            sha: candidate.sha,
+            applied: true,
+            strategy: "cherry-pick",
+            reason: `passed, ${candidate.changedLines} lines, $${candidate.usd.toFixed(4)}`,
+          };
+          break;
+        }
+        const ast = await tryAstMerge(landDir, candidate.sha, candidate.seat);
+        if (ast.ok) {
+          landedTask = {
+            task,
+            seat: candidate.seat,
+            sha: candidate.sha,
+            applied: true,
+            strategy: "ast-merge",
+            reason: `passed, ast-merged ${ast.files.join(", ")}, ${candidate.changedLines} lines, $${candidate.usd.toFixed(4)}`,
+          };
+          break;
+        }
+        await git(landDir, ["cherry-pick", "--abort"]);
+        lastConflict = `${ast.reason}; ${picked.err.slice(0, 120)}`;
       }
-      await git(landDir, ["cherry-pick", "--abort"]);
-      lastConflict = picked.err.slice(0, 160);
+      tasks.push(
+        landedTask ?? {
+          task,
+          seat: lastSeat.seat,
+          sha: lastSeat.sha,
+          applied: false,
+          reason: `conflict: ${lastConflict}`,
+        },
+      );
     }
-    tasks.push(
-      landedTask ?? {
-        task,
-        seat: lastSeat.seat,
-        sha: lastSeat.sha,
-        applied: false,
-        reason: `conflict: ${lastConflict}`,
-      },
+
+    const command = fleet.test || "true";
+    const child = Bun.spawn(["sh", "-c", command], {
+      cwd: landDir,
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...process.env, ASSAY_PLAN_DIR: fleet.planDir ?? "" },
+    });
+    const [out, err, code] = await Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+      child.exited,
+    ]);
+    const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
+    const { gaps, bySeat } = readBoardData(runDir);
+    const claimAudit = await auditSeatClaims(fleet.receipts, bySeat);
+    const lowerBound = lowerBoundOf(fleet.receipts);
+    const receipt: LandReceipt = {
+      fleet: fleet.assayId,
+      branch,
+      base: fleet.base,
+      head,
+      tasks,
+      landed: tasks.filter((task) => task.applied).length,
+      ...(gaps.length > 0 ? { gaps } : {}),
+      claimAudit,
+      lowerBound,
+      test: { command, passed: code === 0, output: `${out}${err}`.trim().slice(-600) },
+    };
+    writeFileSync(join(runDir, "land.json"), JSON.stringify(receipt, null, 2));
+    for (const task of tasks)
+      console.log(`${task.applied ? "LAND" : "SKIP"}  ${task.task.padEnd(20)} ${task.reason}`);
+    console.log(
+      `branch ${branch} at ${head.slice(0, 10)}: ${receipt.landed}/${tasks.length} tasks, tests ${receipt.test.passed ? "pass" : "FAIL"}`,
     );
+    console.log(`bounds ${describeLowerBound(lowerBound)}`);
+    console.log(`repo ${repo}  (git -C ${repo} log ${branch})`);
+    return receipt;
+  } finally {
+    release();
   }
-
-  const command = fleet.test || "true";
-  const child = Bun.spawn(["sh", "-c", command], {
-    cwd: landDir,
-    stdout: "pipe",
-    stderr: "pipe",
-    env: { ...process.env, ASSAY_PLAN_DIR: fleet.planDir ?? "" },
-  });
-  const [out, err, code] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-  const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
-  const gaps = readBoardGaps(runDir);
-  const receipt: LandReceipt = {
-    fleet: fleet.assayId,
-    branch,
-    base: fleet.base,
-    head,
-    tasks,
-    landed: tasks.filter((task) => task.applied).length,
-    ...(gaps.length > 0 ? { gaps } : {}),
-    test: { command, passed: code === 0, output: `${out}${err}`.trim().slice(-600) },
-  };
-  writeFileSync(join(runDir, "land.json"), JSON.stringify(receipt, null, 2));
-  for (const task of tasks)
-    console.log(`${task.applied ? "LAND" : "SKIP"}  ${task.task.padEnd(20)} ${task.reason}`);
-  console.log(
-    `branch ${branch} at ${head.slice(0, 10)}: ${receipt.landed}/${tasks.length} tasks, tests ${receipt.test.passed ? "pass" : "FAIL"}`,
-  );
-  console.log(`repo ${repo}  (git -C ${repo} log ${branch})`);
-  return receipt;
 };

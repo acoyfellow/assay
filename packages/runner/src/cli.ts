@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { controlDir, type SeatView } from "./control.ts";
 import { land } from "./land.ts";
 import { runFleet } from "./run.ts";
+import { findVerdict, verdictExitCode } from "./verdict.ts";
 
 const usage = `usage:
   assay run <plan.json> [--out runs]   start the agents
@@ -11,7 +12,8 @@ const usage = `usage:
   assay steer <seat> "<message>"       send a message to one agent mid-task
   assay steer --all "<message>"        send a message to every working agent
   assay stop <seat>                    stop one agent; the others keep going
-  assay land <run-dir>                 put one passing diff per task on branch assay/<run> and run the tests`;
+  assay land <run-dir>                 put one passing diff per task on branch assay/<run> and run the tests
+  assay verdict <sha> [--runs runs] [--json]   print the stored verdict for a commit (exit 0 pass, 1 fail, 2 none)`;
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -69,6 +71,25 @@ const main = async () => {
   if (command === "land" && args[0]) {
     const receipt = await land(args[0]);
     process.exit(receipt.test.passed ? 0 : 1);
+  }
+  if (command === "verdict" && args[0]) {
+    const runsRoot = flag("--runs") ?? "runs";
+    const asJson = args.includes("--json");
+    const verdict = findVerdict(args[0], runsRoot);
+    if (asJson) {
+      console.log(JSON.stringify(verdict, null, 2));
+    } else if (!verdict) {
+      console.error(`${args[0]} has no verdict under ${runsRoot}`);
+    } else if (verdict.kind === "land") {
+      console.log(
+        `${verdict.passed ? "PASS" : "FAIL"}  land ${verdict.sha.slice(0, 10)} (${verdict.branch}): ${verdict.landed}/${verdict.total} tasks`,
+      );
+    } else {
+      console.log(
+        `${verdict.passed ? "PASS" : "FAIL"}  seat ${verdict.sha.slice(0, 10)} (${verdict.fleet}/${verdict.seat}, task ${verdict.task})`,
+      );
+    }
+    process.exit(verdictExitCode(verdict));
   }
   if (command === "status" || command === "ps") {
     const body = (await call("/seats")) as { fleet: string; seats: SeatView[] };
