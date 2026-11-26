@@ -65,6 +65,7 @@ export const installSteps = [
       out("pass", "LAND  catalog-search  passed, 49 lines, $0.0406"),
       out("pass", "LAND  discount-cap    passed, 75 lines, $0.0593"),
       out("plain", "branch assay/tally-real: 3/3 tasks, tests pass"),
+      out("dim", "imprint sha256:0839f5c4d088 (20 files, 2.2KB map, verified)"),
     ],
   },
 ] as const satisfies ReadonlyArray<{

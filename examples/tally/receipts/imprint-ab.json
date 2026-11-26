@@ -1,0 +1,84 @@
+{
+  "model": "claude-haiku-5-5",
+  "harness": "Pi",
+  "benchmarks": [
+    {
+      "id": "domain-race",
+      "name": "domain-race",
+      "note": "4 concurrent domain features AST-merged onto one branch (vitest + tsc)",
+      "baseline": {
+        "seats": 8,
+        "passed": 8,
+        "landed": 4,
+        "tasks": 4,
+        "turns": 78,
+        "meanTurns": 9.75,
+        "toolCalls": 117,
+        "wallSeconds": 173.6,
+        "seatSeconds": 706.2,
+        "usd": 0.88,
+        "changedLines": 1151,
+        "contentSha256": "sha256:b238fc29f519db4d5b4eb6ea767408a5597dde36d00cba4097b6018813b97712",
+        "trackedFiles": 30,
+        "mapBytes": 5913,
+        "verified": true
+      },
+      "imprint": {
+        "seats": 8,
+        "passed": 8,
+        "landed": 4,
+        "tasks": 4,
+        "turns": 92,
+        "meanTurns": 11.5,
+        "toolCalls": 134,
+        "wallSeconds": 89.7,
+        "seatSeconds": 474.5,
+        "usd": 0.8803,
+        "changedLines": 1043,
+        "contentSha256": "sha256:39eb202731b819d67bf9835ae5239fd06967a8d0c3ad5a530e3013289c53be70",
+        "trackedFiles": 30,
+        "mapBytes": 5783,
+        "verified": true
+      }
+    },
+    {
+      "id": "tally",
+      "name": "tally",
+      "note": "3 tasks on a 20-file shop repo (node --test)",
+      "baseline": {
+        "seats": 6,
+        "passed": 6,
+        "landed": 3,
+        "tasks": 3,
+        "turns": 35,
+        "meanTurns": 5.83,
+        "toolCalls": 37,
+        "wallSeconds": 37.0,
+        "seatSeconds": 170.1,
+        "usd": 0.2164,
+        "changedLines": 399,
+        "contentSha256": "sha256:79df1df623fda6df08c4d0ec84cb5b9ffea9b860fd259447c047758fa1d0b35f",
+        "trackedFiles": 20,
+        "mapBytes": 2287,
+        "verified": true
+      },
+      "imprint": {
+        "seats": 6,
+        "passed": 6,
+        "landed": 3,
+        "tasks": 3,
+        "turns": 29,
+        "meanTurns": 4.83,
+        "toolCalls": 37,
+        "wallSeconds": 38.7,
+        "seatSeconds": 171.4,
+        "usd": 0.2345,
+        "changedLines": 364,
+        "contentSha256": "sha256:0839f5c4d088db0a61560dc6d6260dd8cb252acae59de8b4e27d0d903dc1519c",
+        "trackedFiles": 20,
+        "mapBytes": 2261,
+        "verified": true
+      }
+    }
+  ]
+}

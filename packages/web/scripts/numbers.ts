@@ -75,6 +75,10 @@ const fleet = {
   })),
 };
 
+const imprintAb = JSON.parse(
+  readFileSync(new URL("../../../examples/tally/receipts/imprint-ab.json", import.meta.url), "utf8"),
+);
+
 const numbers = {
   model: "Claude Haiku 4.5",
   harness: "Pi",
@@ -82,6 +86,7 @@ const numbers = {
   run1: { arms: armsOf(run1), total: totalUsd(run1) },
   run2: { arms: armsOf(run2), total: totalUsd(run2) },
   fleet,
+  imprint: imprintAb,
 };
 
 writeFileSync(new URL("../src/numbers.json", import.meta.url), `${JSON.stringify(numbers, null, 2)}\n`);

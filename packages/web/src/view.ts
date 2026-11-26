@@ -703,6 +703,143 @@ const armRow = (h: H, before: Arm, after: Arm): Html =>
     ],
   );
 
+type ImprintEntry = (typeof numbers.imprint.benchmarks)[number];
+
+const pct = (before: number, after: number): string => {
+  if (before === 0) return "0%";
+  const delta = Math.round(((after - before) / before) * 100);
+  return delta > 0 ? `+${delta}%` : `${delta}%`;
+};
+
+const imprintCard = (h: H, entry: ImprintEntry): Html => {
+  const b = entry.baseline;
+  const i = entry.imprint;
+  const headline =
+    entry.id === "domain-race"
+      ? `${pct(b.wallSeconds, i.wallSeconds)} wall time`
+      : `${pct(b.turns, i.turns)} turns`;
+  const rows: ReadonlyArray<[string, string, string, boolean]> = [
+    [
+      "Pass / land",
+      `${b.passed}/${b.seats} · ${b.landed}/${b.tasks}`,
+      `${i.passed}/${i.seats} · ${i.landed}/${i.tasks}`,
+      true,
+    ],
+    [
+      "Fleet wall time",
+      `${b.wallSeconds}s`,
+      `${i.wallSeconds}s (${pct(b.wallSeconds, i.wallSeconds)})`,
+      i.wallSeconds < b.wallSeconds,
+    ],
+    [
+      "Total seat time",
+      `${b.seatSeconds}s`,
+      `${i.seatSeconds}s (${pct(b.seatSeconds, i.seatSeconds)})`,
+      i.seatSeconds < b.seatSeconds,
+    ],
+    [
+      "Total turns",
+      `${b.turns} (${b.meanTurns}/seat)`,
+      `${i.turns} (${i.meanTurns}/seat)`,
+      i.turns < b.turns,
+    ],
+    [
+      "Diff size",
+      `${b.changedLines} lines`,
+      `${i.changedLines} lines (${pct(b.changedLines, i.changedLines)})`,
+      i.changedLines < b.changedLines,
+    ],
+    ["Spend", `$${b.usd.toFixed(4)}`, `$${i.usd.toFixed(4)}`, i.usd <= b.usd + 0.001],
+  ];
+  return h.article(
+    [h.Class("flex min-w-0 flex-col gap-4 rounded-[24px] bg-g0 p-6 sm:p-7")],
+    [
+      h.div(
+        [h.Class("flex flex-wrap items-center justify-between gap-2")],
+        [
+          h.h3([h.Class("m-0 text-[18px] font-medium")], [`${entry.name} · ${b.seats + i.seats} seats`]),
+          h.span([h.Class("rounded-full bg-ok-deep px-3 py-1 font-mono text-[12px] text-ok")], [headline]),
+        ],
+      ),
+      h.p([h.Class("m-0 text-[14px] text-g6")], [entry.note]),
+      h.div(
+        [h.Class("overflow-x-auto")],
+        [
+          h.table(
+            [h.Class("w-full min-w-[320px] border-collapse text-left font-mono text-[12.5px]")],
+            [
+              h.thead(
+                [],
+                [
+                  h.tr(
+                    [h.Class("text-g5")],
+                    ["Metric", "Baseline", "ASSAY_IMPRINT=1"].map((label) =>
+                      h.th([h.Class("py-2 pr-3 font-normal")], [label]),
+                    ),
+                  ),
+                ],
+              ),
+              h.tbody(
+                [],
+                rows.map(([metric, baseVal, impVal, better]) =>
+                  h.tr(
+                    [h.Class("border-t border-g2")],
+                    [
+                      h.td([h.Class("py-2 pr-3 font-sans text-[13px] text-k1")], [metric]),
+                      h.td([h.Class("py-2 pr-3 text-g6")], [baseVal]),
+                      h.td([h.Class(better ? "py-2 font-medium text-ok" : "py-2 text-k1")], [impVal]),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      h.p(
+        [h.Class("mt-auto mb-0 border-t border-g2 pt-3 font-mono text-[11.5px] text-g5")],
+        [
+          `land digest: ${i.contentSha256.slice(0, 19)} · ${i.trackedFiles} files · ${(i.mapBytes / 1024).toFixed(1)}KB map`,
+        ],
+      ),
+    ],
+  );
+};
+
+const imprintBench = (h: H): Html =>
+  band(
+    h,
+    "Commit-bound context.",
+    " With Imprint.",
+    `Set imprint: true in a plan (or ASSAY_IMPRINT=1) to seed every seat with a commit-bound AST symbol and import map from imprint.coey.dev, redacting hidden paths, and seal each landed branch with a verified sha256 content digest. Measured across 28 ${numbers.imprint.model} seats on ${numbers.imprint.harness}:`,
+    [
+      h.div(
+        [h.Class("mt-10 grid gap-4 lg:grid-cols-2"), h.DataAttribute("bench", "imprint-ab")],
+        numbers.imprint.benchmarks.map((entry) => imprintCard(h, entry)),
+      ),
+      h.p(
+        [h.Class("mt-5 mb-0 px-2 text-sm text-g6")],
+        [
+          "Run any plan with ",
+          h.code(
+            [h.Class("rounded bg-g1 px-1.5 py-0.5 font-mono text-[12.5px] text-k1")],
+            ["ASSAY_IMPRINT=1"],
+          ),
+          ". Powered by ",
+          h.a(
+            [h.Href("https://imprint.coey.dev"), h.Class("text-k1 underline underline-offset-[5px]")],
+            ["@acoyfellow/imprint"],
+          ),
+          ". ",
+          h.a(
+            [h.Href("/docs/bench/"), h.Class("text-k1 underline underline-offset-[5px]")],
+            ["Bench details"],
+          ),
+        ],
+      ),
+    ],
+  );
+
 const bench = (h: H): Html =>
   band(
     h,
@@ -808,6 +945,7 @@ export const view = (model: Model, h: H): Html =>
           getStarted(h, model),
           recipes(h),
           howItWorks(h),
+          imprintBench(h),
           bench(h),
         ],
       ),
