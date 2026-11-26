@@ -36,7 +36,11 @@ export type BaseImprint = {
 export const contentDigestOf = (manifestDigest: string, mapDigest: string): string =>
   `sha256:${new Bun.CryptoHasher("sha256").update(`${manifestDigest}:${mapDigest}`).digest("hex")}`;
 
-const normalizeRel = (value: string): string => value.split("\\").join("/").replace(/^[.][/]/, "");
+const normalizeRel = (value: string): string =>
+  value
+    .split("\\")
+    .join("/")
+    .replace(/^[.][/]/, "");
 
 const hiddenPrefixesInRepo = (sourceRepoDir: string, hiddenAbsPaths: ReadonlyArray<string>): string[] => {
   const root = resolve(sourceRepoDir);
