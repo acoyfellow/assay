@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { mergeTypeScript } from "./ast-merge.ts";
 import { auditSeatClaims, type SeatClaimAudit } from "./claim-audit.ts";
 import { addWorktree, git, repoPath } from "./git.ts";
+import { imprintLand, type LandImprint } from "./imprint.ts";
 import { takeLease } from "./lease.ts";
 import { describeLowerBound, type LowerBoundReport, lowerBoundOf } from "./lower-bound.ts";
 import type { Receipt } from "./run.ts";
@@ -41,6 +42,7 @@ export type LandReceipt = {
   claimAudit?: SeatClaimAudit[];
   claimsPassed?: boolean;
   lowerBound?: LowerBoundReport;
+  imprint?: LandImprint;
   test: { command: string; passed: boolean; output: string };
 };
 
@@ -238,6 +240,7 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
       child.exited,
     ]);
     const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
+    const landImprint = await imprintLand(landDir, fleet.base, head);
     const { gaps, bySeat } = readBoardData(runDir);
     const claimAudit = await auditSeatClaims(fleet.receipts, bySeat);
     const landedSeats = new Set(tasks.filter((task) => task.applied && task.seat).map((task) => task.seat));
@@ -269,6 +272,7 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
       claimAudit,
       claimsPassed,
       lowerBound,
+      imprint: landImprint,
       test: {
         command,
         passed: code === 0 && claimsPassed,
@@ -281,6 +285,9 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     if (claimWarning) console.log(claimWarning.trim());
     console.log(
       `branch ${branch} at ${head.slice(0, 10)}: ${receipt.landed}/${tasks.length} tasks, tests ${receipt.test.passed ? "pass" : "FAIL"}`,
+    );
+    console.log(
+      `imprint ${landImprint.contentSha256.slice(0, 19)} (${landImprint.trackedFiles} files, ${(landImprint.mapBytes / 1024).toFixed(1)}KB map, ${landImprint.verified ? "verified" : "UNVERIFIED"})`,
     );
     console.log(`bounds ${describeLowerBound(lowerBound)}`);
     console.log(`repo ${repo}  (git -C ${repo} log ${branch})`);

@@ -56,6 +56,21 @@ export const Plan = Schema.Struct({
     description:
       "Folder, relative to the plan, holding an installed node_modules. It is linked read-only into every agent's workspace and every grade, so agents can run the repo's own tests offline.",
   }),
+  imprint: Schema.optional(
+    Schema.Union([
+      Schema.Boolean,
+      Schema.Struct({
+        map: Schema.optional(Schema.Boolean),
+        slice: Schema.optional(Schema.Boolean),
+        depth: Schema.optional(Schema.Number),
+        maxMapBytes: Schema.optional(Schema.Number),
+        maxSliceBytes: Schema.optional(Schema.Number),
+      }),
+    ]),
+  ).annotate({
+    description:
+      "Prime every seat with a commit-bound @acoyfellow/imprint AST symbol/import map and scoped writable-file neighborhood (filtering out hidden paths).",
+  }),
   test: Schema.optional(Schema.String).annotate({
     description: "Full test command run on the landed branch. Exit 0 means the branch is good.",
   }),

@@ -30,6 +30,7 @@
         "assay": "./src/cli.ts",
       },
       "dependencies": {
+        "@acoyfellow/imprint": "github:acoyfellow/imprint",
         "effect": "^4.1.4",
         "oxc-parser": "^0.160.0",
       },
@@ -75,6 +76,8 @@
     },
   },
   "packages": {
+    "@acoyfellow/imprint": ["@acoyfellow/imprint@github:acoyfellow/imprint#8cfa181", { "dependencies": { "oxc-parser": "^0.160.0" }, "bin": { "imprint": "./src/cli.ts" } }, "acoyfellow-imprint-8cfa181", "sha512-mRz1F+rh3WKzzoC31zCyyoR1zTs6JAG3YiIDgybwVXhT7hWf5CdfX+7bpLjFlQkLOVnsPUf/yqpt6hgAgmzOfw=="],
+
     "@alchemy.run/domain": ["@alchemy.run/domain@2.0.0-beta.87", "", { "peerDependencies": { "@alchemy.run/cloudflare": "2.0.0-beta.87", "@alchemy.run/effect-cluster": "2.0.0-beta.87", "@alchemy.run/rivet": "2.0.0-beta.87", "@distilled.cloud/cloudflare": "1.0.0-rc.20", "@effect/sql-pg": "^4.1.4", "alchemy": "2.0.0-beta.87", "effect": "^4.1.4", "foldkit": "^0.170.0" }, "optionalPeers": ["@alchemy.run/cloudflare", "@alchemy.run/effect-cluster", "@alchemy.run/rivet", "@distilled.cloud/cloudflare", "@effect/sql-pg", "foldkit"] }, "sha512-kgnSf8k0qOBSh9Yisc/SxtkdmR7a5DRVvqq7VW9cGeSwyHg7YtmL1ai35tvXPHfSk+wiEfTOjm87wsArrrHI5Q=="],
 
     "@alchemy.run/node-utils": ["@alchemy.run/node-utils@2.0.0-beta.87", "", { "dependencies": { "chokidar": "^5.0.0", "rolldown": "1.2.16" } }, "sha512-GhQSAY89Sz0P046tuHnLqoCUj79PMu1WUAOnIRLCwO4E4yPZ76IkEDrdl3hjCb7YHuqYA1Da6ZfV59TIQgGkSg=="],

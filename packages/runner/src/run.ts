@@ -4,6 +4,7 @@ import { type Agent, startAgent } from "./agent.ts";
 import { type BoardServer, startBoard } from "./board.ts";
 import { type SeatView, startControl } from "./control.ts";
 import { addWorktree, commitSeat, diffStat, git, repoPath, seedRepo } from "./git.ts";
+import { type BaseImprint, type ImprintPlanConfig, prepareBaseImprint } from "./imprint.ts";
 import { inScope } from "./scope-guard.ts";
 
 const dropOutOfScope = async (worktree: string, base: string, writable: ReadonlyArray<string>) => {
@@ -274,7 +275,17 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     console.log("WARNING: agents can read the hidden tests on this machine (ASSAY_ALLOW_READABLE_TESTS=1)");
   }
   const repo = repoPath(runDir);
-  const base = await seedRepo(resolve(planDir, plan.repo), repo);
+  const sourceRepoDir = resolve(planDir, plan.repo);
+  const base = await seedRepo(sourceRepoDir, repo);
+  const imprintEnabled = Boolean(plan.imprint) || process.env.ASSAY_IMPRINT === "1";
+  const imprintConfig: ImprintPlanConfig =
+    typeof plan.imprint === "object" && plan.imprint !== null ? plan.imprint : {};
+  const baseImprint: BaseImprint | null = imprintEnabled
+    ? await prepareBaseImprint(repo, base, sourceRepoDir, hidden)
+    : null;
+  if (baseImprint) {
+    writeFileSync(join(runDir, "imprint-base.json"), JSON.stringify(baseImprint.summary, null, 2));
+  }
 
   const live = new Map<string, Live>(
     seats.map((seat) => [
@@ -432,7 +443,8 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
             .replaceAll("{peers}", peers.join(", "))
             .replaceAll("{peerCount}", String(peers.length))}`
         : BOARD_NOTE(peers);
-    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${boardSection}`;
+    const imprintSection = baseImprint ? await baseImprint.promptForSeat(seat.writable, imprintConfig) : "";
+    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${boardSection}${imprintSection}`;
     const agent = startAgent({
       command: sandboxed(piCommand(plan, seat, access), hidden),
       cwd: worktree,
@@ -547,8 +559,11 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
         })),
       ),
     ]);
+    const imprintBanner = baseImprint
+      ? `, imprint ${baseImprint.summary.mappedFiles}/${baseImprint.summary.trackedFiles} files (${(baseImprint.summary.mapBytes / 1024).toFixed(1)}KB map)`
+      : "";
     console.log(
-      `assay ${assayId}: ${seats.length} agents, hidden tests blocked by ${isolation()}, model calls via ${relay ? "relay (agents hold no key)" : "agent provider"}, ${plan.parallel ?? 4} at a time, model ${plan.model}, control ${control.url}`,
+      `assay ${assayId}: ${seats.length} agents, hidden tests blocked by ${isolation()}, model calls via ${relay ? "relay (agents hold no key)" : "agent provider"}, ${plan.parallel ?? 4} at a time, model ${plan.model}${imprintBanner}, control ${control.url}`,
     );
     const receipts: Receipt[] = [];
     const passedTasks = new Set<string>();

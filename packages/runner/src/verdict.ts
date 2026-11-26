@@ -27,11 +27,15 @@ export type ShaVerdict =
     };
 
 const HEX_PREFIX = /^[0-9a-f]{7,40}$/i;
+const CONTENT_SHA256 = /^sha256:[0-9a-f]{12,64}$/i;
 
 const matchesSha = (query: string, candidate: string | null | undefined): boolean => {
   if (!candidate) return false;
   const q = query.trim().toLowerCase();
   const c = candidate.trim().toLowerCase();
+  if (CONTENT_SHA256.test(q) && CONTENT_SHA256.test(c)) {
+    return c === q || c.startsWith(q) || q.startsWith(c);
+  }
   if (!HEX_PREFIX.test(q) || !HEX_PREFIX.test(c)) return q === c && q.length > 0;
   return c === q || c.startsWith(q) || q.startsWith(c);
 };
@@ -61,7 +65,7 @@ export const findVerdict = (sha: string, runsRoot = "runs"): ShaVerdict | null =
     const landFile = join(runDir, "land.json");
     if (existsSync(landFile)) {
       const land = readJson<LandReceipt>(landFile);
-      if (land && matchesSha(sha, land.head)) {
+      if (land && (matchesSha(sha, land.head) || matchesSha(sha, land.imprint?.contentSha256))) {
         return {
           kind: "land",
           sha: land.head,
