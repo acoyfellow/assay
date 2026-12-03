@@ -5,7 +5,16 @@ import { type BoardServer, startBoard } from "./board.ts";
 import { type SeatView, startControl } from "./control.ts";
 import { addWorktree, commitSeat, diffStat, git, repoPath, seedRepo } from "./git.ts";
 import { type BaseImprint, type ImprintPlanConfig, prepareBaseImprint } from "./imprint.ts";
+import {
+  createAssayLessonStore,
+  type DistilledLessonReceipt,
+  firstDivergencePrompt,
+  matchLessonsForTask,
+  promoteVerifiedTaskLesson,
+} from "./lessons.ts";
 import { inScope } from "./scope-guard.ts";
+import { gradeDirectoryInSpore, type SporeGradeReceipt } from "./spore.ts";
+import { summarizeWardenLog, type WardenReceipt } from "./warden.ts";
 
 const dropOutOfScope = async (worktree: string, base: string, writable: ReadonlyArray<string>) => {
   await git(worktree, ["add", "-A", "--", ".", ":(exclude)node_modules", ":(exclude)**/node_modules/**"]);
@@ -42,6 +51,10 @@ export type Receipt = {
   sha: string;
   changedLines: number;
   droppedOutOfScope?: ReadonlyArray<string>;
+  warden?: WardenReceipt;
+  spore?: SporeGradeReceipt;
+  lessonsMatched?: ReadonlyArray<string>;
+  modelUsed?: string;
   lastText: string;
 };
 
@@ -52,6 +65,7 @@ export type FleetSummary = {
   runDir: string;
   score: unknown;
   receipts: Receipt[];
+  lessonsPromoted?: ReadonlyArray<DistilledLessonReceipt>;
 };
 
 const here = dirname(new URL(import.meta.url).pathname);
@@ -59,6 +73,7 @@ const root = resolve(here, "../../..");
 const cliEntry = join(root, "packages/server/src/cli.ts");
 const serveEntry = join(root, "packages/server/src/serve.ts");
 const scopeGuard = join(here, "scope-guard.ts");
+const wardenGuard = join(here, "warden-guard.ts");
 const boardTool = join(here, "board-tool.ts");
 const BOARD_NOTE = (others: ReadonlyArray<string>) => `
 
@@ -184,9 +199,19 @@ const writeRelayModels = (
   );
 };
 
-const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess) => {
+const modelForSeat = (plan: Plan, seat: ExpandedSeat): string => {
+  if (seat.model) return seat.model;
+  if (plan.cascade) return seat.round === 1 ? plan.cascade.fast : plan.cascade.strong;
+  return plan.model;
+};
+
+const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess, wardenEnabled: boolean) => {
   const { provider } = access;
-  const extensions = plan.board ? [...access.extensions, boardTool] : access.extensions;
+  const extensions = [
+    ...access.extensions,
+    ...(plan.board ? [boardTool] : []),
+    ...(wardenEnabled ? [wardenGuard] : []),
+  ];
   return [
     process.env.ASSAY_PI_BIN ?? "pi",
     "--mode",
@@ -200,7 +225,7 @@ const piCommand = (plan: Plan, seat: ExpandedSeat, access: ModelAccess) => {
     "--provider",
     provider,
     "--model",
-    seat.model ?? plan.model,
+    modelForSeat(plan, seat),
     "--tools",
     plan.board ? "read,write,edit,bash,board_post,board_read" : "read,write,edit,bash",
   ];
@@ -286,6 +311,23 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   if (baseImprint) {
     writeFileSync(join(runDir, "imprint-base.json"), JSON.stringify(baseImprint.summary, null, 2));
   }
+  const wardenEnabled = Boolean(plan.warden) || process.env.ASSAY_WARDEN === "1";
+  const wardenMaxSteps =
+    typeof plan.warden === "object" && plan.warden !== null ? (plan.warden.maxSteps ?? 64) : 64;
+  const wardenMode =
+    typeof plan.warden === "object" && plan.warden !== null ? (plan.warden.mode ?? "enforce") : "enforce";
+  const lessonsEnabled = Boolean(plan.lessons) || process.env.ASSAY_LESSONS === "1";
+  const lessonsPath =
+    typeof plan.lessons === "string"
+      ? resolve(planDir, plan.lessons)
+      : lessonsEnabled
+        ? join(planDir, ".assay-lessons.jsonl")
+        : null;
+  const lessonStore = lessonsEnabled ? createAssayLessonStore(lessonsPath) : null;
+  const sporeUrl = plan.spore?.url ?? process.env.ASSAY_SPORE_URL;
+  const sporeGradeEnabled = Boolean(sporeUrl && (plan.spore?.gradeInSpore ?? true));
+  const priorFailures = new Map<string, string>();
+  const lessonsPromoted: DistilledLessonReceipt[] = [];
 
   const live = new Map<string, Live>(
     seats.map((seat) => [
@@ -341,7 +383,12 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     input: Number(process.env.ASSAY_USD_PER_M_INPUT ?? 1),
     output: Number(process.env.ASSAY_USD_PER_M_OUTPUT ?? 5),
   };
-  const cardModels = [...new Set(seats.map((seat) => seat.model ?? plan.model))];
+  const cardModels = [
+    ...new Set([
+      ...seats.map((seat) => modelForSeat(plan, seat)),
+      ...(plan.cascade ? [plan.cascade.fast, plan.cascade.strong] : []),
+    ]),
+  ];
   const boardServer: BoardServer | null = plan.board ? startBoard(join(runDir, "board.jsonl")) : null;
   if (boardServer && plan.boardSeed) {
     for (const seed of plan.boardSeed) boardServer.board.post(seed.from, seed.text, seed.kind ?? "note");
@@ -444,14 +491,32 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
             .replaceAll("{peerCount}", String(peers.length))}`
         : BOARD_NOTE(peers);
     const imprintSection = baseImprint ? await baseImprint.promptForSeat(seat.writable, imprintConfig) : "";
-    const prompt = `${readFileSync(resolve(planDir, seat.task), "utf8")}${boardSection}${imprintSection}`;
+    const baseTaskPrompt = readFileSync(resolve(planDir, seat.task), "utf8");
+    const matchedLessons = lessonStore
+      ? matchLessonsForTask(lessonStore, seat.id, baseTaskPrompt, seat.writable)
+      : null;
+    const priorFailureOutput = seat.round > 1 ? priorFailures.get(seat.id) : undefined;
+    const divergenceSection =
+      lessonsEnabled && priorFailureOutput
+        ? (firstDivergencePrompt(priorFailureOutput, hidden)?.promptBlock ?? "")
+        : "";
+    const prompt = `${baseTaskPrompt}${boardSection}${imprintSection}${matchedLessons?.promptBlock ?? ""}${divergenceSection}`;
+    const wardenLogPath = join(seatDir, "warden.jsonl");
+    const seatModel = modelForSeat(plan, seat);
     const agent = startAgent({
-      command: sandboxed(piCommand(plan, seat, access), hidden),
+      command: sandboxed(piCommand(plan, seat, access, wardenEnabled), hidden),
       cwd: worktree,
       env: agentEnv({
         PI_CODING_AGENT_DIR: join(seatDir, "agent"),
         ASSAY_WORKSPACE: worktree,
         ASSAY_WRITABLE: seat.writable.join(","),
+        ...(wardenEnabled
+          ? {
+              ASSAY_WARDEN_LOG: wardenLogPath,
+              ASSAY_WARDEN_MAX_STEPS: String(wardenMaxSteps),
+              ASSAY_WARDEN_MODE: wardenMode,
+            }
+          : {}),
         ...(boardServer
           ? { ASSAY_BOARD_URL: boardServer.url, ASSAY_BOARD_KEY: boardServer.keyFor(seat.runId) }
           : {}),
@@ -495,12 +560,33 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     const gradeDir = join(seatDir, "grade");
     await addWorktree(repo, gradeDir, sha, `grade/${seat.runId}`);
     linkDeps(gradeDir);
-    const graded =
-      end.state === "died"
-        ? { out: "", err: "agent died", code: 1 }
-        : await shell(seat.grade, gradeDir, { ASSAY_PLAN_DIR: planDir }, 5);
+    let sporeReceipt: SporeGradeReceipt | undefined;
+    let graded: { out: string; err: string; code: number };
+    if (end.state === "died") {
+      graded = { out: "", err: "agent died", code: 1 };
+    } else if (sporeGradeEnabled && sporeUrl) {
+      sporeReceipt = await gradeDirectoryInSpore({
+        url: sporeUrl,
+        box: `assay-${assayId}-${seat.runId}`.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 60),
+        dirPath: gradeDir,
+        cmd: seat.grade,
+        diffLines: changedLines,
+        expectedFiles: seat.writable,
+        ...(plan.spore?.shadow !== undefined ? { shadow: plan.spore.shadow } : {}),
+        ...(plan.spore?.timeoutMs !== undefined ? { timeoutMs: plan.spore.timeoutMs } : {}),
+      });
+      graded = {
+        out: sporeReceipt.stdout,
+        err: sporeReceipt.stderr,
+        code: sporeReceipt.passed ? 0 : Math.max(1, sporeReceipt.exitCode),
+      };
+    } else {
+      graded = await shell(seat.grade, gradeDir, { ASSAY_PLAN_DIR: planDir }, 5);
+    }
     const passed = end.state === "stopped" && graded.code === 0;
     const gradeOutput = `${graded.out}${graded.err}`.trim().slice(-400);
+    if (!passed && gradeOutput) priorFailures.set(seat.id, gradeOutput);
+    const wardenSummary = wardenEnabled ? (summarizeWardenLog(wardenLogPath) ?? undefined) : undefined;
     if (end.state !== "died") {
       const reason =
         end.state === "killed"
@@ -533,6 +619,12 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
       sha,
       changedLines,
       droppedOutOfScope: dropped,
+      modelUsed: seatModel,
+      ...(wardenSummary ? { warden: wardenSummary } : {}),
+      ...(sporeReceipt ? { spore: sporeReceipt } : {}),
+      ...(matchedLessons && matchedLessons.matched.length > 0
+        ? { lessonsMatched: matchedLessons.matched.map((item) => item.id) }
+        : {}),
       lastText: usage.lastText,
     };
     writeFileSync(join(seatDir, "receipt.json"), JSON.stringify(receipt, null, 2));
@@ -582,6 +674,25 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
       );
       receipts.push(...results);
       for (const receipt of results) if (receipt.passed) passedTasks.add(receipt.task);
+      if (lessonStore) {
+        for (const receipt of results) {
+          const priorFailure = priorFailures.get(receipt.task);
+          if (receipt.passed && priorFailure) {
+            const seatDef = plan.seats.find((s) => s.id === receipt.task);
+            const promoted = await promoteVerifiedTaskLesson(lessonStore, {
+              task: receipt.task,
+              writable: seatDef?.writable ?? [],
+              failureOutput: priorFailure,
+              hiddenPaths: hidden,
+              passedSummary: receipt.lastText,
+              model: receipt.modelUsed ?? plan.model,
+              verifiedPass: true,
+            });
+            lessonsPromoted.push(promoted);
+            priorFailures.delete(receipt.task);
+          }
+        }
+      }
       const broke = results.every((receipt) => receipt.gradeOutput === "not started: over budget");
       if (broke && round < roundsOf(plan)) {
         console.log(`stopped after round ${round}: budget spent`);
@@ -593,7 +704,15 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     }
     await Bun.sleep(300);
     const score = await ledgerMust(api, ["assay-score", "get", "--key", assayId]);
-    const summary: FleetSummary = { assayId, planHash, base, runDir, score, receipts };
+    const summary: FleetSummary = {
+      assayId,
+      planHash,
+      base,
+      runDir,
+      score,
+      receipts,
+      ...(lessonsPromoted.length > 0 ? { lessonsPromoted } : {}),
+    };
     writeFileSync(
       join(runDir, "assay.json"),
       JSON.stringify({ ...summary, planDir, test: plan.test ?? "" }, null, 2),

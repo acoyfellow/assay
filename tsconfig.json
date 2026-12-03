@@ -1,4 +1,10 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/domain" }, { "path": "./packages/server" }, { "path": "./packages/runner" }, { "path": "./packages/web" }]
+  "references": [
+    { "path": "./packages/domain" },
+    { "path": "./packages/server" },
+    { "path": "./packages/runner" },
+    { "path": "./packages/do" },
+    { "path": "./packages/web" }
+  ]
 }

@@ -9,6 +9,15 @@
         "typescript": "^7.0.2",
       },
     },
+    "packages/do": {
+      "name": "@assay/do",
+      "dependencies": {
+        "sundog": "github:acoyfellow/sundog",
+      },
+      "devDependencies": {
+        "typescript": "^7.0.2",
+      },
+    },
     "packages/domain": {
       "name": "@assay/domain",
       "dependencies": {
@@ -33,6 +42,7 @@
         "@acoyfellow/imprint": "github:acoyfellow/imprint",
         "effect": "^4.1.4",
         "oxc-parser": "^0.160.0",
+        "sundog": "github:acoyfellow/sundog",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -76,13 +86,15 @@
     },
   },
   "packages": {
-    "@acoyfellow/imprint": ["@acoyfellow/imprint@github:acoyfellow/imprint#8cfa181", { "dependencies": { "oxc-parser": "^0.160.0" }, "bin": { "imprint": "./src/cli.ts" } }, "acoyfellow-imprint-8cfa181", "sha512-mRz1F+rh3WKzzoC31zCyyoR1zTs6JAG3YiIDgybwVXhT7hWf5CdfX+7bpLjFlQkLOVnsPUf/yqpt6hgAgmzOfw=="],
+    "@acoyfellow/imprint": ["@acoyfellow/imprint@github:acoyfellow/imprint#eebf721", { "dependencies": { "oxc-parser": "^0.160.0" }, "bin": { "imprint": "./src/cli.ts" } }, "acoyfellow-imprint-eebf721", "sha512-Xyp52BIPKcMax6Mj+dgIhILvWF54SRB+CxnNSh9EVHxqQnBg/6kdQell/HwJjD2EfAKVyKCtGJMsvU5A411qzw=="],
 
     "@alchemy.run/domain": ["@alchemy.run/domain@2.0.0-beta.87", "", { "peerDependencies": { "@alchemy.run/cloudflare": "2.0.0-beta.87", "@alchemy.run/effect-cluster": "2.0.0-beta.87", "@alchemy.run/rivet": "2.0.0-beta.87", "@distilled.cloud/cloudflare": "1.0.0-rc.20", "@effect/sql-pg": "^4.1.4", "alchemy": "2.0.0-beta.87", "effect": "^4.1.4", "foldkit": "^0.170.0" }, "optionalPeers": ["@alchemy.run/cloudflare", "@alchemy.run/effect-cluster", "@alchemy.run/rivet", "@distilled.cloud/cloudflare", "@effect/sql-pg", "foldkit"] }, "sha512-kgnSf8k0qOBSh9Yisc/SxtkdmR7a5DRVvqq7VW9cGeSwyHg7YtmL1ai35tvXPHfSk+wiEfTOjm87wsArrrHI5Q=="],
 
     "@alchemy.run/node-utils": ["@alchemy.run/node-utils@2.0.0-beta.87", "", { "dependencies": { "chokidar": "^5.0.0", "rolldown": "1.2.16" } }, "sha512-GhQSAY89Sz0P046tuHnLqoCUj79PMu1WUAOnIRLCwO4E4yPZ76IkEDrdl3hjCb7YHuqYA1Da6ZfV59TIQgGkSg=="],
 
     "@alchemy.run/sigil": ["@alchemy.run/sigil@0.1.0-alpha.4", "", { "peerDependencies": { "@types/react": ">=19.2.0", "react-devtools-core": ">=6.1.2" }, "optionalPeers": ["@types/react", "react-devtools-core"] }, "sha512-d6Uo16C2P6Wk7TNoYt4qzjjNGyjsrJLjq8bBotl86Nmcp/U6+R34/n4CZomqFERF2wMinut2DBqWNeUQPTBtFQ=="],
+
+    "@assay/do": ["@assay/do@workspace:packages/do"],
 
     "@assay/domain": ["@assay/domain@workspace:packages/domain"],
 
@@ -414,6 +426,8 @@
 
     "std-env": ["std-env@4.3.0", "", {}, "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag=="],
 
+    "sundog": ["sundog@github:acoyfellow/sundog#cfc680a", { "bin": { "sundog": "./bin/sundog.mjs" } }, "acoyfellow-sundog-cfc680a", "sha512-Ir3VmXYsSgOiIGPhtN80ZZp9Vf+ndge+RE4LzLXpHRE12A0GjT5PxrAawdT4OPlG9VBHYZgEIbEIEjutsYMh9w=="],
+
     "tailwindcss": ["tailwindcss@4.3.5", "", {}, "sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ=="],
 
     "tapable": ["tapable@2.3.4", "", {}, "sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg=="],
@@ -445,6 +459,8 @@
     "yaml": ["yaml@2.9.1", "", { "bin": { "yaml": "bin.mjs" } }, "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw=="],
 
     "@alchemy.run/node-utils/rolldown": ["rolldown@1.2.16", "", { "dependencies": { "@oxc-project/types": "=0.156.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.2.16", "@rolldown/binding-android-arm64": "1.2.16", "@rolldown/binding-darwin-arm64": "1.2.16", "@rolldown/binding-darwin-x64": "1.2.16", "@rolldown/binding-freebsd-x64": "1.2.16", "@rolldown/binding-linux-arm-gnueabihf": "1.2.16", "@rolldown/binding-linux-arm64-gnu": "1.2.16", "@rolldown/binding-linux-arm64-musl": "1.2.16", "@rolldown/binding-linux-ppc64-gnu": "1.2.16", "@rolldown/binding-linux-s390x-gnu": "1.2.16", "@rolldown/binding-linux-x64-gnu": "1.2.16", "@rolldown/binding-linux-x64-musl": "1.2.16", "@rolldown/binding-openharmony-arm64": "1.2.16", "@rolldown/binding-win32-arm64-msvc": "1.2.16", "@rolldown/binding-win32-x64-msvc": "1.2.16" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-bWvlMpFKiTfDKfnK7FC2MPgPeWCf/Kpwsq49ApdW+FQaBZb6O6dZ4MAPbPUjp7hYQrw/RobqCzn64BRrQecGHw=="],
+
+    "@assay/runner/sundog": ["sundog@github:acoyfellow/sundog#46e0d19", { "bin": { "sundog": "./bin/sundog.mjs" } }, "acoyfellow-sundog-46e0d19", "sha512-Y6d8ucnMwocZkVnWs7P9mSQLjmoS8kTq0kn7soJ+uKy7arOxWWtiswO3IKbRE+X9Nqv9tIr7+gbkQfC/Mt/UCw=="],
 
     "@tailwindcss/oxide-wasm32-wasi/@emnapi/core": ["@emnapi/core@1.11.3", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.3", "tslib": "^2.4.0" }, "bundled": true }, "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg=="],
 

@@ -6,12 +6,13 @@
     "assay": "./src/cli.ts"
   },
   "scripts": {
-    "test": "bun test test/plan.test.ts test/relay.test.ts test/land-extras.test.ts test/imprint.test.ts"
+    "test": "bun test test/plan.test.ts test/relay.test.ts test/land-extras.test.ts test/imprint.test.ts test/warden-lessons-spore.test.ts"
   },
   "dependencies": {
     "@acoyfellow/imprint": "github:acoyfellow/imprint",
     "effect": "^4.1.4",
-    "oxc-parser": "^0.160.0"
+    "oxc-parser": "^0.160.0",
+    "sundog": "github:acoyfellow/sundog"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

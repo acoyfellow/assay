@@ -71,6 +71,42 @@ export const Plan = Schema.Struct({
     description:
       "Prime every seat with a commit-bound @acoyfellow/imprint AST symbol/import map and scoped writable-file neighborhood (filtering out hidden paths).",
   }),
+  warden: Schema.optional(
+    Schema.Union([
+      Schema.Boolean,
+      Schema.Struct({
+        maxSteps: Schema.optional(Schema.Number),
+        mode: Schema.optional(Schema.Literals(["enforce", "audit"])),
+      }),
+    ]),
+  ).annotate({
+    description:
+      "Guard every seat tool call (bash, read, write, edit) with Sundog's 16.6 KB INT8 HandwiredHybridGuard and 32-byte cross-turn state.",
+  }),
+  lessons: Schema.optional(Schema.Union([Schema.Boolean, Schema.String])).annotate({
+    description:
+      "Attach verified Sundog lessons to matching seats, inject Round 2+ first-divergence diagnostics, and promote newly verified FAIL->PASS fixes.",
+  }),
+  cascade: Schema.optional(
+    Schema.Struct({
+      fast: Schema.String,
+      strong: Schema.String,
+    }),
+  ).annotate({
+    description:
+      "Run Round 1 seats on the fast model and escalate only failing tasks to the strong model on Round 2+.",
+  }),
+  spore: Schema.optional(
+    Schema.Struct({
+      url: Schema.String,
+      gradeInSpore: Schema.optional(Schema.Boolean),
+      shadow: Schema.optional(Schema.Boolean),
+      timeoutMs: Schema.optional(Schema.Number),
+    }),
+  ).annotate({
+    description:
+      "Grade seats inside isolated airgapped Spore Durable Objects (Linux 7.x Wasm, 0 container-seconds) with kernel-trace scoring.",
+  }),
   test: Schema.optional(Schema.String).annotate({
     description: "Full test command run on the landed branch. Exit 0 means the branch is good.",
   }),

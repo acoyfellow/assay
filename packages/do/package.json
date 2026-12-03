@@ -1,0 +1,16 @@
+{
+  "name": "@assay/do",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "bun test test/do.test.ts"
+  },
+  "dependencies": {
+    "sundog": "github:acoyfellow/sundog"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

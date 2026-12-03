@@ -1,0 +1,28 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "assay-do",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "bfcb6ac5b3ceaf42a09607f6f7925823",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "assay-do.coey.dev", "custom_domain": true }],
+  "vars": {
+    "SPORE_URL": "https://spore.customer0.dev"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ASSAY_DO",
+        "class_name": "AssayDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AssayDO"]
+    }
+  ]
+}
