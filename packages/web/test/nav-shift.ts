@@ -15,7 +15,7 @@ const boxes = async (path: string) => {
 };
 
 const first = await boxes("/docs/");
-const second = await boxes("/docs/bench/");
+const second = await boxes("/docs/model/");
 const shifted = first.filter((box, index) => box !== second[index]);
 console.log("links", first.length, "shifted", shifted.length);
 for (const box of shifted) console.log("shift", box);

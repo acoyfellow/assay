@@ -1,7 +1,16 @@
 import { chromium } from "playwright";
 
 const base = process.argv[2] ?? "https://assay.coey.dev";
-const paths = ["/", "/docs/", "/docs/quick-start/", "/docs/model/", "/docs/cli-and-mcp/", "/docs/bench/"];
+const paths = [
+  "/",
+  "/docs/",
+  "/docs/quick-start/",
+  "/docs/model/",
+  "/docs/cli-and-mcp/",
+  "/benchmarks/",
+  "/benchmarks/imprint/",
+  "/labs/",
+];
 const problems: string[] = [];
 const browser = await chromium.launch();
 const context = await browser.newContext();

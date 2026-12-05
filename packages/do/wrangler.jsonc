@@ -9,7 +9,8 @@
   "preview_urls": false,
   "routes": [{ "pattern": "assay-do.coey.dev", "custom_domain": true }],
   "vars": {
-    "SPORE_URL": "https://spore.customer0.dev"
+    "SPORE_URL": "https://spore.customer0.dev",
+    "ACCRETE_URL": "https://accrete.customer0.dev"
   },
   "durable_objects": {
     "bindings": [

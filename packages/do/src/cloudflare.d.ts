@@ -4,6 +4,7 @@ declare module "cloudflare:workers" {
     protected readonly env: Env;
     constructor(ctx: DurableObjectState, env: Env);
     fetch(request: Request): Response | Promise<Response>;
+    alarm?(): void | Promise<void>;
   }
 }
 
@@ -17,6 +18,9 @@ interface SqlStorage {
 
 interface DurableObjectStorage {
   readonly sql: SqlStorage;
+  getAlarm(): Promise<number | null>;
+  setAlarm(scheduledTime: number | Date): Promise<void>;
+  deleteAlarm(): Promise<void>;
 }
 
 interface DurableObjectState {

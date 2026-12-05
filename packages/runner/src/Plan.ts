@@ -102,10 +102,26 @@ export const Plan = Schema.Struct({
       gradeInSpore: Schema.optional(Schema.Boolean),
       shadow: Schema.optional(Schema.Boolean),
       timeoutMs: Schema.optional(Schema.Number),
+      rail: Schema.optional(
+        Schema.Struct({
+          box: Schema.optional(Schema.String),
+          healthPath: Schema.optional(Schema.String),
+        }),
+      ),
     }),
   ).annotate({
     description:
-      "Grade seats inside isolated airgapped Spore Durable Objects (Linux 7.x Wasm, 0 container-seconds) with kernel-trace scoring.",
+      "Grade attempts inside isolated airgapped Spore Durable Objects (Linux 7.x Wasm, 0 container-seconds) with kernel-trace scoring and optional Rail-in-Spore preview verification.",
+  }),
+  accrete: Schema.optional(
+    Schema.Struct({
+      url: Schema.String,
+      tokenEnv: Schema.optional(Schema.String),
+      tools: Schema.optional(Schema.Array(Schema.String)),
+    }),
+  ).annotate({
+    description:
+      "Offload repeated npm/JS tools (tsc, eslint, custom scripts) to an Accrete Worker isolate with 0 container-seconds on repeat calls.",
   }),
   test: Schema.optional(Schema.String).annotate({
     description: "Full test command run on the landed branch. Exit 0 means the branch is good.",

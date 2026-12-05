@@ -26,6 +26,23 @@ export type SporeExecResult = {
     readonly flagged?: boolean;
     readonly blocked?: boolean;
   };
+  readonly receipt?: {
+    readonly entryHash?: string;
+    readonly proofUrl?: string;
+  };
+};
+
+export type SporeRailProof = {
+  readonly url: string;
+  readonly box: string;
+  readonly ok: boolean;
+  readonly commit: string;
+  readonly previewUrl: string;
+  readonly healthStatus: number;
+  readonly promoted: boolean;
+  readonly proofUrl: string;
+  readonly receiptHash: string;
+  readonly source: "spore-rail" | "spore-exec-fallback";
 };
 
 export type SporeStatus = {
@@ -333,5 +350,66 @@ export const gradeDirectoryInSpore = async (opts: {
     durationMs: result.durationMs ?? 0,
     score,
     ...(result.step !== undefined ? { step: result.step } : {}),
+  };
+};
+
+export const verifySporeRail = async (
+  opts: {
+    readonly url: string;
+    readonly box: string;
+    readonly dirPath: string;
+    readonly commit: string;
+    readonly checkCmd?: string;
+    readonly healthPath?: string;
+  },
+  fetchFn: typeof fetch = fetch,
+): Promise<SporeRailProof> => {
+  const base = opts.url.replace(/\/+$/, "");
+  await sporeReset(base, opts.box, true);
+  await uploadDirectoryToSpore(base, opts.box, opts.dirPath);
+  const railRes = await fetchFn(`${base}/api/rail/run?box=${encodeURIComponent(opts.box)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      commit: opts.commit,
+      ...(opts.checkCmd ? { checkCmd: opts.checkCmd } : {}),
+      ...(opts.healthPath ? { healthPath: opts.healthPath } : {}),
+    }),
+  });
+  if (railRes.ok) {
+    const body = (await railRes.json()) as Record<string, unknown>;
+    const proofPath = String(body.proofUrl ?? "");
+    const proofUrl = proofPath.startsWith("http")
+      ? proofPath
+      : proofPath
+        ? `${base}${proofPath.startsWith("/") ? "" : "/"}${proofPath}`
+        : "";
+    return {
+      url: base,
+      box: opts.box,
+      ok: body.ok === true,
+      commit: String(body.commit ?? opts.commit),
+      previewUrl: String(body.previewUrl ?? ""),
+      healthStatus: Number(body.healthStatus ?? (body.ok === true ? 200 : 500)),
+      promoted: body.promoted === true,
+      proofUrl,
+      receiptHash: String(body.receiptHash ?? ""),
+      source: "spore-rail",
+    };
+  }
+  const execResult = await sporeExec(base, opts.box, { cmd: opts.checkCmd ?? "ls -la /workspace" });
+  const hash = execResult.receipt?.entryHash ?? "";
+  const proofPath = execResult.receipt?.proofUrl ?? (hash ? `/p/${hash}` : "");
+  return {
+    url: base,
+    box: opts.box,
+    ok: execResult.exitCode === 0,
+    commit: opts.commit,
+    previewUrl: `${base}/box/${encodeURIComponent(opts.box)}`,
+    healthStatus: execResult.exitCode === 0 ? 200 : 500,
+    promoted: false,
+    proofUrl: proofPath.startsWith("http") ? proofPath : proofPath ? `${base}${proofPath}` : "",
+    receiptHash: hash,
+    source: "spore-exec-fallback",
   };
 };

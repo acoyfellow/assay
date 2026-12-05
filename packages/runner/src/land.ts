@@ -7,6 +7,7 @@ import { imprintLand, type LandImprint } from "./imprint.ts";
 import { takeLease } from "./lease.ts";
 import { describeLowerBound, type LowerBoundReport, lowerBoundOf } from "./lower-bound.ts";
 import type { Receipt } from "./run.ts";
+import { type SporeRailProof, verifySporeRail } from "./spore.ts";
 
 type FleetFile = {
   planDir?: string;
@@ -43,6 +44,7 @@ export type LandReceipt = {
   claimsPassed?: boolean;
   lowerBound?: LowerBoundReport;
   imprint?: LandImprint;
+  railProof?: SporeRailProof;
   test: { command: string; passed: boolean; output: string };
 };
 
@@ -241,6 +243,16 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     ]);
     const head = (await git(landDir, ["rev-parse", "HEAD"])).out;
     const landImprint = await imprintLand(landDir, fleet.base, head);
+    const railUrl = process.env.ASSAY_SPORE_RAIL_URL?.trim();
+    const railProof = railUrl
+      ? await verifySporeRail({
+          url: railUrl,
+          box: process.env.ASSAY_SPORE_RAIL_BOX?.trim() || `land-${fleet.assayId}`.slice(0, 40),
+          dirPath: landDir,
+          commit: head,
+          ...(process.env.ASSAY_SPORE_RAIL_CHECK ? { checkCmd: process.env.ASSAY_SPORE_RAIL_CHECK } : {}),
+        })
+      : undefined;
     const { gaps, bySeat } = readBoardData(runDir);
     const claimAudit = await auditSeatClaims(fleet.receipts, bySeat);
     const landedSeats = new Set(tasks.filter((task) => task.applied && task.seat).map((task) => task.seat));
@@ -273,6 +285,7 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
       claimsPassed,
       lowerBound,
       imprint: landImprint,
+      ...(railProof ? { railProof } : {}),
       test: {
         command,
         passed: code === 0 && claimsPassed,
@@ -289,6 +302,11 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     console.log(
       `imprint ${landImprint.contentSha256.slice(0, 19)} (${landImprint.trackedFiles} files, ${(landImprint.mapBytes / 1024).toFixed(1)}KB map, ${landImprint.verified ? "verified" : "UNVERIFIED"})`,
     );
+    if (railProof) {
+      console.log(
+        `spore-rail ${railProof.ok ? "pass" : "FAIL"} (${railProof.source}, ${railProof.proofUrl || railProof.receiptHash || railProof.box})`,
+      );
+    }
     console.log(`bounds ${describeLowerBound(lowerBound)}`);
     console.log(`repo ${repo}  (git -C ${repo} log ${branch})`);
     return receipt;

@@ -46,4 +46,4 @@ The tools are `AssayApi_StartAssay_send`, `AssayApi_ClaimSeat_send`, `AssayApi_R
 
 ## Which one
 
-After one fix, both passed the bench task 5 of 5. MCP used fewer turns. See [the bench](/docs/bench/).
+After one fix, both passed the bench task 5 of 5. MCP used fewer turns. See [the benchmark](/benchmarks/cli-vs-mcp/).

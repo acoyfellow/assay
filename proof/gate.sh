@@ -17,7 +17,7 @@ bun packages/server/test/e2e.ts
 
 echo "== fleet plan, relay, land extras, and fake fleet run"
 bun packages/runner/test/plan.test.ts
-(cd packages/runner && bun test test/relay.test.ts test/land-extras.test.ts test/imprint.test.ts test/warden-lessons-spore.test.ts)
+(cd packages/runner && bun test test/relay.test.ts test/land-extras.test.ts test/imprint.test.ts test/warden-lessons-spore.test.ts test/accrete-rail.test.ts)
 (cd packages/do && bun test)
 bash proof/runner-gate.sh
 bash proof/recipes-gate.sh

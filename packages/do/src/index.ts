@@ -13,14 +13,46 @@ import {
 export interface Env {
   readonly ASSAY_DO: DurableObjectNamespace<AssayDO>;
   readonly SPORE_URL?: string;
+  readonly ACCRETE_URL?: string;
 }
+
+type LoopPhase = "armed" | "driving" | "gated" | "stopped";
+
+type ArmLoopInput = {
+  readonly id?: string;
+  readonly northStar: string;
+};
+
+type AccreteRunInput = {
+  readonly url?: string;
+  readonly kind?: "cold" | "script" | "self";
+  readonly token?: string;
+  readonly workspace?: string;
+  readonly seed?: Readonly<Record<string, string>>;
+  readonly steps?: ReadonlyArray<Record<string, unknown>>;
+};
+
+type LockLoopInput = {
+  readonly goal: string;
+  readonly gate: string;
+  readonly scope: ReadonlyArray<string>;
+  readonly proof: string;
+  readonly budgetUsd?: number;
+  readonly heartbeatMs?: number;
+  readonly maxTicks?: number;
+  readonly imprintSha?: string;
+  readonly accrete?: AccreteRunInput;
+  readonly sporeDispatch?: DispatchSporeInput;
+  readonly minPassed?: number;
+};
 
 type StartAssayInput = {
   readonly id?: string;
   readonly name: string;
   readonly model: string;
   readonly budgetUsd: number;
-  readonly seats: ReadonlyArray<{ readonly seat: string; readonly task: string }>;
+  readonly seats?: ReadonlyArray<{ readonly seat: string; readonly task: string }>;
+  readonly attempts?: ReadonlyArray<{ readonly attempt: string; readonly task: string }>;
 };
 
 type DispatchSporeInput = {
@@ -120,6 +152,26 @@ export class AssayDO extends DurableObject<Env> {
         payload_json TEXT NOT NULL,
         ts TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS loops (
+        id TEXT PRIMARY KEY,
+        phase TEXT NOT NULL DEFAULT 'armed',
+        north_star TEXT NOT NULL,
+        goal TEXT NOT NULL DEFAULT '',
+        gate TEXT NOT NULL DEFAULT '',
+        scope_json TEXT NOT NULL DEFAULT '[]',
+        proof TEXT NOT NULL DEFAULT '',
+        budget_micro_usd INTEGER NOT NULL DEFAULT 1000000,
+        heartbeat_ms INTEGER NOT NULL DEFAULT 5000,
+        ticks INTEGER NOT NULL DEFAULT 0,
+        max_ticks INTEGER NOT NULL DEFAULT 10,
+        imprint_sha TEXT NOT NULL DEFAULT '',
+        config_json TEXT NOT NULL DEFAULT '{}',
+        gate_passed INTEGER NOT NULL DEFAULT 0,
+        chain_digest TEXT NOT NULL DEFAULT '',
+        receipt_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
     `);
   }
 
@@ -154,6 +206,8 @@ export class AssayDO extends DurableObject<Env> {
     const id = input.id?.trim() || `${input.name}-${Date.now().toString(36)}`;
     const now = new Date().toISOString();
     const budgetMicro = Math.round(Number(input.budgetUsd || 1) * 1_000_000);
+    const items =
+      input.attempts?.map((entry) => ({ seat: entry.attempt, task: entry.task })) ?? input.seats ?? [];
     this.ctx.storage.sql.exec(
       "INSERT OR REPLACE INTO assays (id, name, model, budget_micro_usd, spent_micro_usd, status, digest, created_at) VALUES (?, ?, ?, ?, 0, 'running', '', ?)",
       id,
@@ -162,7 +216,7 @@ export class AssayDO extends DurableObject<Env> {
       budgetMicro,
       now,
     );
-    for (const seat of input.seats) {
+    for (const seat of items) {
       this.ctx.storage.sql.exec(
         "INSERT OR REPLACE INTO seats (assay_id, seat, task, status, passed, turns, spent_micro_usd, rank, score_json, spore_box, grade_output, updated_at) VALUES (?, ?, ?, 'queued', 0, 0, 0, 1000000000000000, '{}', '', '', ?)",
         id,
@@ -171,7 +225,7 @@ export class AssayDO extends DurableObject<Env> {
         now,
       );
     }
-    this.emit(id, "assay.started", { name: input.name, model: input.model, seats: input.seats.length });
+    this.emit(id, "assay.started", { name: input.name, model: input.model, attempts: items.length });
     return this.getAssayStatus(id);
   }
 
@@ -449,6 +503,260 @@ export class AssayDO extends DurableObject<Env> {
     };
   }
 
+  private async runAccrete(input: AccreteRunInput) {
+    const base = trimSlash(input.url || this.env.ACCRETE_URL || "https://accrete.customer0.dev");
+    const started = performance.now();
+    let res: Response;
+    if (input.steps && input.steps.length > 0) {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (input.token) headers.authorization = `Bearer ${input.token}`;
+      res = await fetch(`${base}/task`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          workspace: input.workspace || `assay-do-${Date.now().toString(36)}`,
+          seed: input.seed ?? {},
+          steps: input.steps,
+        }),
+      });
+    } else {
+      const path =
+        input.kind === "script"
+          ? "/api/script/run"
+          : input.kind === "self"
+            ? "/api/run/self"
+            : "/api/run/cold";
+      res = await fetch(`${base}${path}`, { method: "POST" });
+    }
+    const text = await res.text();
+    let body: Record<string, unknown> = {};
+    try {
+      body = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      body = { ok: false, error: text.slice(0, 200) };
+    }
+    const logs = Array.isArray(body.logs) ? (body.logs as Array<Record<string, unknown>>) : [];
+    const toolLog = logs.find((entry) => entry.op === "tool") ?? logs[0] ?? {};
+    const containerSeconds = logs.reduce((sum, entry) => sum + Number(entry.containerSeconds ?? 0), 0);
+    return {
+      url: base,
+      ok: res.ok && body.ok === true,
+      placement: String(toolLog.placement ?? "unknown"),
+      tool: String(toolLog.tool ?? "unknown"),
+      hash: String(toolLog.hash ?? ""),
+      containerSeconds,
+      ms: Number(toolLog.ms ?? Math.round(performance.now() - started)),
+    };
+  }
+
+  private getLoop(id: string) {
+    const row = this.ctx.storage.sql.exec("SELECT * FROM loops WHERE id = ?", id).toArray()[0];
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      phase: String(row.phase) as LoopPhase,
+      northStar: String(row.north_star),
+      contract: {
+        goal: String(row.goal),
+        gate: String(row.gate),
+        scope: JSON.parse(String(row.scope_json)) as string[],
+        proof: String(row.proof),
+        budgetUsd: Number(row.budget_micro_usd) / 1_000_000,
+        imprintSha: String(row.imprint_sha),
+      },
+      heartbeatMs: Number(row.heartbeat_ms),
+      ticks: Number(row.ticks),
+      maxTicks: Number(row.max_ticks),
+      gatePassed: Number(row.gate_passed) === 1,
+      chainDigest: String(row.chain_digest),
+      receipt: JSON.parse(String(row.receipt_json)) as Record<string, unknown>,
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+
+  private armLoop(input: ArmLoopInput) {
+    const northStar = (input.northStar ?? "").trim();
+    if (northStar.length < 4) throw new Error("northStar is required");
+    const id = input.id?.trim() || `loop-${Date.now().toString(36)}`;
+    const now = new Date().toISOString();
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO loops (id, phase, north_star, goal, gate, scope_json, proof, budget_micro_usd, heartbeat_ms, ticks, max_ticks, imprint_sha, config_json, gate_passed, chain_digest, receipt_json, created_at, updated_at) VALUES (?, 'armed', ?, '', '', '[]', '', 1000000, 5000, 0, 10, '', '{}', 0, '', '{}', ?, ?)",
+      id,
+      northStar,
+      now,
+      now,
+    );
+    this.emit(id, "loop.armed", { id, northStar });
+    return this.getLoop(id);
+  }
+
+  private async lockLoop(id: string, input: LockLoopInput) {
+    const existing = this.getLoop(id);
+    if (!existing) throw new Error(`loop ${id} not found`);
+    if (!input.goal?.trim() || !input.gate?.trim() || !input.proof?.trim() || !input.scope?.length) {
+      throw new Error("lock requires goal, gate, scope[], and proof");
+    }
+    const now = new Date().toISOString();
+    const heartbeatMs = Math.max(500, Math.min(300_000, Math.round(input.heartbeatMs ?? 5000)));
+    const maxTicks = Math.max(1, Math.min(100, Math.round(input.maxTicks ?? 10)));
+    const budgetMicro = Math.round(Number(input.budgetUsd ?? 1) * 1_000_000);
+    const config = {
+      ...(input.accrete ? { accrete: input.accrete } : {}),
+      ...(input.sporeDispatch ? { sporeDispatch: input.sporeDispatch } : {}),
+      minPassed: input.minPassed ?? 1,
+    };
+    this.ctx.storage.sql.exec(
+      "UPDATE loops SET phase = 'driving', goal = ?, gate = ?, scope_json = ?, proof = ?, budget_micro_usd = ?, heartbeat_ms = ?, max_ticks = ?, imprint_sha = ?, config_json = ?, gate_passed = 0, updated_at = ? WHERE id = ?",
+      input.goal.trim(),
+      input.gate.trim(),
+      JSON.stringify(input.scope),
+      input.proof.trim(),
+      budgetMicro,
+      heartbeatMs,
+      maxTicks,
+      input.imprintSha ?? "",
+      JSON.stringify(config),
+      now,
+      id,
+    );
+    if (input.sporeDispatch) {
+      this.startAssay({
+        id,
+        name: id,
+        model: "cloud-terraloop",
+        budgetUsd: input.budgetUsd ?? 1,
+        attempts: input.sporeDispatch.candidates.map((cand) => ({ attempt: cand.seat, task: cand.task })),
+      });
+    }
+    await this.ctx.storage.setAlarm(Date.now() + heartbeatMs);
+    this.emit(id, "loop.locked", { id, heartbeatMs, maxTicks, imprintSha: input.imprintSha ?? "" });
+    return this.getLoop(id);
+  }
+
+  private async tickLoop(id: string, trigger: "alarm" | "manual") {
+    const row = this.ctx.storage.sql.exec("SELECT * FROM loops WHERE id = ?", id).toArray()[0];
+    if (!row) return null;
+    const phase = String(row.phase) as LoopPhase;
+    if (phase !== "driving") return this.getLoop(id);
+
+    const ticks = Number(row.ticks) + 1;
+    const maxTicks = Number(row.max_ticks);
+    const heartbeatMs = Number(row.heartbeat_ms);
+    const imprintSha = String(row.imprint_sha);
+    const config = JSON.parse(String(row.config_json)) as {
+      accrete?: AccreteRunInput;
+      sporeDispatch?: DispatchSporeInput;
+      minPassed?: number;
+    };
+
+    const accreteReceipt = config.accrete ? await this.runAccrete(config.accrete) : null;
+    const sporeReceipt = config.sporeDispatch ? await this.dispatchSpore(id, config.sporeDispatch) : null;
+
+    const accreteOk = accreteReceipt ? accreteReceipt.ok : true;
+    const minPassed = config.minPassed ?? 1;
+    const sporeOk = sporeReceipt ? sporeReceipt.passed >= minPassed : true;
+    const gatePassed = accreteOk && sporeOk;
+
+    const receipt = {
+      trigger,
+      tick: ticks,
+      imprintSha,
+      accrete: accreteReceipt,
+      spore: sporeReceipt
+        ? {
+            winner: sporeReceipt.winner,
+            passed: sporeReceipt.passed,
+            total: sporeReceipt.total,
+            digest: sporeReceipt.digest,
+            attempts: sporeReceipt.results.map((r) => ({
+              attempt: r.seat,
+              box: r.box,
+              passed: r.passed,
+              rank: r.score.rank,
+              sporeEntryHash: r.sporeEntryHash,
+              wardenAction: r.warden.action,
+            })),
+          }
+        : null,
+      gatePassed,
+    };
+
+    const chainDigest = await sha256Hex(
+      JSON.stringify({
+        loopId: id,
+        goal: String(row.goal),
+        gate: String(row.gate),
+        imprintSha,
+        accreteHash: accreteReceipt?.hash ?? "",
+        sporeDigest: sporeReceipt?.digest ?? "",
+        gatePassed,
+      }),
+    );
+
+    const nextPhase: LoopPhase = gatePassed ? "gated" : ticks >= maxTicks ? "stopped" : "driving";
+    const now = new Date().toISOString();
+    this.ctx.storage.sql.exec(
+      "UPDATE loops SET phase = ?, ticks = ?, gate_passed = ?, chain_digest = ?, receipt_json = ?, updated_at = ? WHERE id = ?",
+      nextPhase,
+      ticks,
+      gatePassed ? 1 : 0,
+      chainDigest,
+      JSON.stringify(receipt),
+      now,
+      id,
+    );
+    this.emit(id, gatePassed ? "loop.gated" : "loop.tick", {
+      id,
+      trigger,
+      tick: ticks,
+      phase: nextPhase,
+      gatePassed,
+      chainDigest,
+    });
+
+    await this.syncAlarm(heartbeatMs);
+    return this.getLoop(id);
+  }
+
+  private async stopLoop(id: string) {
+    const existing = this.getLoop(id);
+    if (!existing) return null;
+    const now = new Date().toISOString();
+    this.ctx.storage.sql.exec("UPDATE loops SET phase = 'stopped', updated_at = ? WHERE id = ?", now, id);
+    this.emit(id, "loop.stopped", { id });
+    await this.syncAlarm();
+    return this.getLoop(id);
+  }
+
+  private async syncAlarm(fallbackMs = 5000) {
+    const driving = this.ctx.storage.sql
+      .exec("SELECT heartbeat_ms FROM loops WHERE phase = 'driving' ORDER BY heartbeat_ms ASC LIMIT 1")
+      .toArray();
+    if (driving.length === 0) {
+      await this.ctx.storage.deleteAlarm();
+      return;
+    }
+    const nextMs = Math.max(500, Number(driving[0]?.heartbeat_ms ?? fallbackMs));
+    await this.ctx.storage.setAlarm(Date.now() + nextMs);
+  }
+
+  override async alarm(): Promise<void> {
+    const rows = this.ctx.storage.sql
+      .exec("SELECT id FROM loops WHERE phase = 'driving' ORDER BY updated_at ASC")
+      .toArray();
+    for (const row of rows) {
+      try {
+        await this.tickLoop(String(row.id), "alarm");
+      } catch (error) {
+        this.emit(String(row.id), "loop.alarm_error", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    await this.syncAlarm();
+  }
+
   private async handleMcp(request: Request): Promise<Response> {
     const rpc = (await request.json()) as {
       id?: string | number | null;
@@ -512,7 +820,7 @@ export class AssayDO extends DurableObject<Env> {
           },
           {
             name: "assay_dispatch_spore",
-            description: "Fork airgapped Spore Linux DOs, grade candidates, score traces, and seal digest.",
+            description: "Fork airgapped Spore Linux DOs, grade attempts, score traces, and seal digest.",
             inputSchema: {
               type: "object",
               properties: {
@@ -522,6 +830,72 @@ export class AssayDO extends DurableObject<Env> {
                 candidates: { type: "array" },
               },
               required: ["assayId", "baseFiles", "gradeCmd", "candidates"],
+            },
+          },
+          {
+            name: "terraloop_arm",
+            description: "Arm a Cloud Terraloop inside AssayDO SQLite with a north star.",
+            inputSchema: {
+              type: "object",
+              properties: { id: { type: "string" }, northStar: { type: "string" } },
+              required: ["northStar"],
+            },
+          },
+          {
+            name: "terraloop_lock",
+            description: "Lock goal, gate, scope, proof, and start the DO Alarm heartbeat.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                loopId: { type: "string" },
+                goal: { type: "string" },
+                gate: { type: "string" },
+                scope: { type: "array" },
+                proof: { type: "string" },
+                heartbeatMs: { type: "number" },
+                maxTicks: { type: "number" },
+                imprintSha: { type: "string" },
+              },
+              required: ["loopId", "goal", "gate", "scope", "proof"],
+            },
+          },
+          {
+            name: "terraloop_status",
+            description: "Read the durable Cloud Terraloop phase, ticks, gate verdict, and chain digest.",
+            inputSchema: {
+              type: "object",
+              properties: { loopId: { type: "string" } },
+              required: ["loopId"],
+            },
+          },
+          {
+            name: "terraloop_tick",
+            description: "Run one heartbeat tick now and check the binary stop gate.",
+            inputSchema: {
+              type: "object",
+              properties: { loopId: { type: "string" } },
+              required: ["loopId"],
+            },
+          },
+          {
+            name: "terraloop_stop",
+            description: "Stop a Cloud Terraloop and delete its DO Alarm.",
+            inputSchema: {
+              type: "object",
+              properties: { loopId: { type: "string" } },
+              required: ["loopId"],
+            },
+          },
+          {
+            name: "accrete_run",
+            description:
+              "Run a compiled Accrete isolate tool (0 container-seconds) and return its hash receipt.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                url: { type: "string" },
+                kind: { type: "string" },
+              },
             },
           },
         ],
@@ -536,7 +910,7 @@ export class AssayDO extends DurableObject<Env> {
       else if (name === "assay_warden_check") {
         out = this.checkWarden(
           String(args.assayId ?? ""),
-          String(args.seat ?? ""),
+          String(args.seat ?? args.attempt ?? ""),
           String(args.tool ?? "bash"),
           String(args.text ?? ""),
         );
@@ -544,6 +918,18 @@ export class AssayDO extends DurableObject<Env> {
         out = { lessons: matchLessonRows(this.allLessons(), String(args.query ?? "")) };
       } else if (name === "assay_dispatch_spore") {
         out = await this.dispatchSpore(String(args.assayId ?? ""), args as unknown as DispatchSporeInput);
+      } else if (name === "terraloop_arm") {
+        out = this.armLoop(args as unknown as ArmLoopInput);
+      } else if (name === "terraloop_lock") {
+        out = await this.lockLoop(String(args.loopId ?? ""), args as unknown as LockLoopInput);
+      } else if (name === "terraloop_status") {
+        out = this.getLoop(String(args.loopId ?? ""));
+      } else if (name === "terraloop_tick") {
+        out = await this.tickLoop(String(args.loopId ?? ""), "manual");
+      } else if (name === "terraloop_stop") {
+        out = await this.stopLoop(String(args.loopId ?? ""));
+      } else if (name === "accrete_run") {
+        out = await this.runAccrete(args as unknown as AccreteRunInput);
       } else {
         return json(
           { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: `Unknown tool: ${name}` } },
@@ -590,6 +976,40 @@ export class AssayDO extends DurableObject<Env> {
 
     if (path === "/mcp" && request.method === "POST") {
       return this.handleMcp(request);
+    }
+
+    if (path === "/api/loops/arm" && request.method === "POST") {
+      const body = (await request.json()) as ArmLoopInput;
+      return json(this.armLoop(body), 201);
+    }
+
+    const loopLockMatch = path.match(/^\/api\/loops\/([^/]+)\/lock$/);
+    if (loopLockMatch?.[1] && request.method === "POST") {
+      const body = (await request.json()) as LockLoopInput;
+      return json(await this.lockLoop(decodeURIComponent(loopLockMatch[1]), body));
+    }
+
+    const loopTickMatch = path.match(/^\/api\/loops\/([^/]+)\/tick$/);
+    if (loopTickMatch?.[1] && request.method === "POST") {
+      const ticked = await this.tickLoop(decodeURIComponent(loopTickMatch[1]), "manual");
+      return ticked ? json(ticked) : json({ error: "loop not found" }, 404);
+    }
+
+    const loopStopMatch = path.match(/^\/api\/loops\/([^/]+)\/stop$/);
+    if (loopStopMatch?.[1] && request.method === "POST") {
+      const stopped = await this.stopLoop(decodeURIComponent(loopStopMatch[1]));
+      return stopped ? json(stopped) : json({ error: "loop not found" }, 404);
+    }
+
+    const loopGetMatch = path.match(/^\/api\/loops\/([^/]+)$/);
+    if (loopGetMatch?.[1] && request.method === "GET") {
+      const loop = this.getLoop(decodeURIComponent(loopGetMatch[1]));
+      return loop ? json(loop) : json({ error: "loop not found" }, 404);
+    }
+
+    if (path === "/api/accrete/run" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as AccreteRunInput;
+      return json(await this.runAccrete(body));
     }
 
     if (path === "/api/assays" && request.method === "POST") {
@@ -666,7 +1086,14 @@ export default {
         service: "assay-do",
         ok: true,
         sporeUrl: env.SPORE_URL ?? "https://spore.customer0.dev",
+        accreteUrl: env.ACCRETE_URL ?? "https://accrete.customer0.dev",
         endpoints: [
+          "POST /api/loops/arm?board=<name>",
+          "POST /api/loops/:id/lock?board=<name>",
+          "GET  /api/loops/:id?board=<name>",
+          "POST /api/loops/:id/tick?board=<name>",
+          "POST /api/loops/:id/stop?board=<name>",
+          "POST /api/accrete/run?board=<name>",
           "POST /api/assays?board=<name>",
           "GET  /api/assays/:id?board=<name>",
           "POST /api/assays/:id/seats/:seat/warden?board=<name>",

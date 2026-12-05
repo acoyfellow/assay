@@ -6,6 +6,8 @@ dist
 .tmp
 *.tsbuildinfo
 packages/web/public/docs
+packages/web/public/benchmarks
+packages/web/public/labs
 packages/web/public/llms.txt
 packages/web/src/numbers.json
 packages/web/public/sitemap.xml

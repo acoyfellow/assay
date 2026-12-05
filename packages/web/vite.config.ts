@@ -8,12 +8,14 @@ import { headTags, homeJsonLd, site } from "./scripts/head.ts";
 
 const publicDir = fileURLToPath(new URL("./public", import.meta.url));
 
+const staticSections = ["/docs", "/benchmarks", "/labs", "/brand"];
+
 const docsIndex = (): Plugin => ({
   name: "assay-docs-index",
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       const path = (request.url ?? "").split("?")[0] ?? "";
-      if (!path.startsWith("/docs") && !path.startsWith("/brand")) return next();
+      if (!staticSections.some((prefix) => path.startsWith(prefix))) return next();
       const file = join(publicDir, path.endsWith("/") ? path : `${path}/`, "index.html");
       if (!existsSync(file)) return next();
       response.setHeader("content-type", "text/html; charset=utf-8");

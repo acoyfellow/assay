@@ -4,11 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="assay-head" />
+    <style>html,body{background:#ececeb;color:#111112}</style>
     <link rel="preload" href="/fonts/Allo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body class="font-sans antialiased">
-    <div id="root">
+    <div id="root"></div>
+    <noscript>
       <main style="max-width: 640px; margin: 0 auto; padding: 64px 24px; font-family: sans-serif">
         <h1>Coding agents, checked by tests they never see.</h1>
         <p>Write a plan, run one command. Each agent gets its own copy of your repo and can only write the files you allow. When it stops, a test it never saw checks the work.</p>
@@ -21,8 +23,8 @@
         </ol>
         <p><a href="/docs/quick-start/">Quick start</a> · <a href="/docs/">Docs</a> · <a href="/llms.txt">llms.txt</a></p>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/entry.ts"></script>
-    <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));</script>
+    <script>if ("serviceWorker" in navigator && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));</script>
   </body>
 </html>

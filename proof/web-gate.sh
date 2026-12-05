@@ -16,6 +16,7 @@ echo "== vite build"
 (cd packages/web && bun run build)
 
 echo "== preview"
+mkdir -p "$root/.tmp"
 (cd packages/web && bun run preview > "$root/.tmp/preview.log" 2>&1) &
 preview=$!
 trap 'kill $preview 2>/dev/null; pkill -f "vite preview --port 4174" 2>/dev/null || true' EXIT
