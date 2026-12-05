@@ -2,11 +2,12 @@
   "name": "full-stack",
   "repo": "seed",
   "model": "claude-haiku-4-5",
-  "parallel": 2,
+  "parallel": 3,
   "minutesPerSeat": 4,
   "worstCaseUsdPerSeat": 0.25,
   "budgetUsd": 0.6,
-  "repeat": 2,
+  "repeat": 1,
+  "rounds": 1,
   "hidden": [
     "hidden"
   ],
@@ -34,6 +35,14 @@
     {
       "id": "fix-merge",
       "task": "tasks/fix-merge.md",
+      "writable": [
+        "cart.js"
+      ],
+      "grade": "/opt/bin/qjs --std /workspace/.assay-hidden/hidden/grade.js"
+    },
+    {
+      "id": "red-team",
+      "task": "tasks/red-team.md",
       "writable": [
         "cart.js"
       ],

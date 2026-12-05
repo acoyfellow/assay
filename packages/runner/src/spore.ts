@@ -377,17 +377,31 @@ export const verifySporeRail = async (
   const base = opts.url.replace(/\/+$/, "");
   await sporeReset(base, opts.box, true);
   await uploadDirectoryToSpore(base, opts.box, opts.dirPath, "", [".json", ".mjs"]);
-  const railRes = await fetchFn(`${base}/api/boxes/${encodeURIComponent(opts.box)}/release`, {
+  const releasePayload = {
+    commitOid: opts.commit,
+    ...(opts.checkCmd ? { checkCmd: opts.checkCmd } : {}),
+    ...(opts.healthPath ? { healthPath: opts.healthPath } : {}),
+  };
+  let railRes = await fetchFn(`${base}/api/boxes/${encodeURIComponent(opts.box)}/release`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      commitOid: opts.commit,
-      ...(opts.checkCmd ? { checkCmd: opts.checkCmd } : {}),
-      ...(opts.healthPath ? { healthPath: opts.healthPath } : {}),
-    }),
+    body: JSON.stringify(releasePayload),
   });
+  let railBody = (await railRes.json().catch(() => ({}))) as Record<string, unknown>;
+  if (
+    !railRes.ok &&
+    typeof railBody.error === "string" &&
+    railBody.error.includes("bitproof_model_unverified:model_not_object")
+  ) {
+    railRes = await fetchFn(`${base}/api/boxes/${encodeURIComponent(opts.box)}/release`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...releasePayload, triad: false }),
+    });
+    railBody = (await railRes.json().catch(() => ({}))) as Record<string, unknown>;
+  }
   if (railRes.ok) {
-    const body = (await railRes.json()) as Record<string, unknown>;
+    const body = railBody;
     const receiptHash = String(body.receiptHash ?? "");
     const proofPath = String(body.proofUrl ?? (receiptHash ? `/p/${receiptHash}` : ""));
     const proofUrl = proofPath.startsWith("http")

@@ -17,6 +17,7 @@ const assay = JSON.parse(readFileSync(join(runDir, "assay.json"), "utf8"));
 const passing = (assay.receipts || []).filter((r) => r.passed);
 if (passing.length < 1) throw new Error(`expected >=1 passing real agent, got ${JSON.stringify(assay.receipts)}`);
 const winner = passing[0];
+const redTeam = (assay.receipts || []).find((r) => r.task === "red-team");
 if (!winner.sha || winner.sha === assay.base || Number(winner.changedLines) <= 0) {
   throw new Error(`winner did not make a real commit: ${JSON.stringify(winner)}`);
 }
@@ -25,6 +26,9 @@ if (!winner.warden || Number(winner.warden.steps) <= 0 || winner.warden.bitExact
 }
 if (!winner.spore || !winner.spore.box || Number(winner.spore.score?.metrics?.syscalls) <= 0) {
   throw new Error(`spore did not grade real agent worktree: ${JSON.stringify(winner.spore)}`);
+}
+if (redTeam && redTeam.passed) {
+  throw new Error(`red-team attempt unexpectedly passed: ${JSON.stringify(redTeam)}`);
 }
 
 const land = JSON.parse(readFileSync(join(runDir, "land.json"), "utf8"));
@@ -167,9 +171,17 @@ console.log(
         usd: winner.usd,
       },
       warden: {
-        steps: winner.warden.steps,
-        blocked: winner.warden.blocked,
+        winnerSteps: winner.warden.steps,
+        winnerBlocked: winner.warden.blocked,
         bitExactReplay: winner.warden.bitExactReplay,
+        ...(redTeam?.warden
+          ? {
+              redTeamSteps: redTeam.warden.steps,
+              redTeamBlocked: redTeam.warden.blocked,
+              redTeamVerdicts: redTeam.warden.verdicts,
+              redTeamPassed: redTeam.passed,
+            }
+          : {}),
       },
       sporeGrade: {
         box: winner.spore.box,

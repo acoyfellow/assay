@@ -260,6 +260,11 @@ const line = (receipt: Receipt) =>
     `$${receipt.usd.toFixed(4)}`,
     `${Math.round(receipt.ms / 1000)}s`,
     receipt.steers ? `steered ${receipt.steers}` : "",
+    receipt.warden && receipt.warden.blocked > 0
+      ? `warden BLOCKED ${receipt.warden.blocked} (${Object.keys(receipt.warden.verdicts)
+          .filter((v) => v !== "ALLOW")
+          .join(",")})`
+      : "",
     receipt.killedBy ? `killed by ${receipt.killedBy}` : "",
     receipt.outcome === "skipped" ? receipt.gradeOutput : "",
   ]
