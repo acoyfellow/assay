@@ -82,6 +82,11 @@ const doReq = async (path, opts = {}) => {
   return JSON.parse(text);
 };
 
+const landDir = join(runDir, "land");
+const agentCartJs = readFileSync(join(landDir, "cart.js"), "utf8");
+const agentWorkerJs = readFileSync(join(landDir, "worker.js"), "utf8");
+const agentTsconfig = readFileSync(join(landDir, "tsconfig.json"), "utf8");
+
 await doReq("/api/loops/arm", {
   method: "POST",
   body: JSON.stringify({
@@ -92,15 +97,31 @@ await doReq("/api/loops/arm", {
 await doReq(`/api/loops/${loopId}/lock`, {
   method: "POST",
   body: JSON.stringify({
-    goal: `Real agent commit ${land.head.slice(0, 10)} promoted live at ${liveBase}`,
-    gate: "accrete.ok && containerSeconds === 0",
+    goal: `Real agent commit ${land.head.slice(0, 10)} promoted live at ${liveBase} and typechecked by Accrete tsc`,
+    gate: "accrete.tool.startsWith('tsc@') && accrete.ok && accrete.containerSeconds === 0",
     scope: ["/workspace/cart.js"],
-    proof: `live ${liveBase}/merge + accrete isolate`,
+    proof: `live ${liveBase}/merge + accrete tsc on real agent cart.js + worker.js`,
     budgetUsd: 0.6,
     heartbeatMs: 1200,
     maxTicks: 4,
     imprintSha: land.imprint.contentSha256,
-    accrete: { kind: "cold" },
+    accrete: {
+      workspace: `assay-fs-${Date.now().toString(36)}`,
+      seed: {
+        "tsconfig.json": agentTsconfig,
+        "cart.js": agentCartJs,
+        "worker.js": agentWorkerJs,
+      },
+      steps: [
+        {
+          op: "tool",
+          name: "tsc",
+          args: ["-p", "tsconfig.json"],
+          inputs: ["tsconfig.json", "cart.js", "worker.js"],
+          stdoutTo: "reports/tsc.txt",
+        },
+      ],
+    },
   }),
 });
 
@@ -113,8 +134,14 @@ for (let i = 0; i < 25; i++) {
 if (!loop || loop.phase !== "gated" || !loop.gatePassed || loop.receipt?.trigger !== "alarm") {
   throw new Error(`AssayDO loop did not gate via DO alarm: ${JSON.stringify(loop)}`);
 }
-if (!loop.receipt?.accrete?.ok || loop.receipt.accrete.containerSeconds !== 0) {
-  throw new Error(`Accrete isolate check failed: ${JSON.stringify(loop.receipt?.accrete)}`);
+if (
+  !loop.receipt?.accrete?.ok ||
+  !String(loop.receipt.accrete.tool || "").startsWith("tsc@") ||
+  loop.receipt.accrete.placement !== "built-tool" ||
+  loop.receipt.accrete.containerSeconds !== 0 ||
+  String(loop.receipt.accrete.diagnostics || "").trim() !== ""
+) {
+  throw new Error(`Accrete tsc check on agent code failed: ${JSON.stringify(loop.receipt?.accrete)}`);
 }
 
 const ticksAtGate = loop.ticks;

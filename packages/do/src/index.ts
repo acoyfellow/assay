@@ -15,6 +15,7 @@ export interface Env {
   readonly ASSETS?: { fetch(request: Request): Promise<Response> };
   readonly SPORE_URL?: string;
   readonly ACCRETE_URL?: string;
+  readonly ACCRETE_TOKEN?: string;
 }
 
 type LoopPhase = "armed" | "driving" | "gated" | "stopped";
@@ -508,9 +509,13 @@ export class AssayDO extends DurableObject<Env> {
     const base = trimSlash(input.url || this.env.ACCRETE_URL || "https://accrete.customer0.dev");
     const started = performance.now();
     let res: Response;
+    let stdoutTo = "";
     if (input.steps && input.steps.length > 0) {
       const headers: Record<string, string> = { "content-type": "application/json" };
-      if (input.token) headers.authorization = `Bearer ${input.token}`;
+      const token = input.token || this.env.ACCRETE_TOKEN || "";
+      if (token) headers.authorization = `Bearer ${token}`;
+      const firstToolStep = input.steps.find((s) => s.op === "tool") as { stdoutTo?: string } | undefined;
+      stdoutTo = typeof firstToolStep?.stdoutTo === "string" ? firstToolStep.stdoutTo : "";
       res = await fetch(`${base}/task`, {
         method: "POST",
         headers,
@@ -539,14 +544,20 @@ export class AssayDO extends DurableObject<Env> {
     const logs = Array.isArray(body.logs) ? (body.logs as Array<Record<string, unknown>>) : [];
     const toolLog = logs.find((entry) => entry.op === "tool") ?? logs[0] ?? {};
     const containerSeconds = logs.reduce((sum, entry) => sum + Number(entry.containerSeconds ?? 0), 0);
+    const files =
+      typeof body.files === "object" && body.files !== null ? (body.files as Record<string, string>) : {};
+    const diagnostics = stdoutTo ? String(files[stdoutTo] ?? "").trim() : "";
+    const toolName = String(toolLog.tool ?? "unknown");
+    const cleanDiagnostics = !(toolName.startsWith("tsc@") && diagnostics.length > 0);
     return {
       url: base,
-      ok: res.ok && body.ok === true,
+      ok: res.ok && body.ok === true && cleanDiagnostics,
       placement: String(toolLog.placement ?? "unknown"),
-      tool: String(toolLog.tool ?? "unknown"),
+      tool: toolName,
       hash: String(toolLog.hash ?? ""),
       containerSeconds,
       ms: Number(toolLog.ms ?? Math.round(performance.now() - started)),
+      ...(stdoutTo ? { diagnostics } : {}),
     };
   }
 
