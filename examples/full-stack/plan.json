@@ -1,0 +1,43 @@
+{
+  "name": "full-stack",
+  "repo": "seed",
+  "model": "claude-haiku-4-5",
+  "parallel": 2,
+  "minutesPerSeat": 4,
+  "worstCaseUsdPerSeat": 0.25,
+  "budgetUsd": 0.6,
+  "repeat": 2,
+  "hidden": [
+    "hidden"
+  ],
+  "imprint": true,
+  "warden": {
+    "maxSteps": 64,
+    "mode": "enforce"
+  },
+  "lessons": true,
+  "spore": {
+    "url": "https://spore.customer0.dev",
+    "gradeInSpore": true,
+    "rail": {
+      "healthPath": "/health"
+    }
+  },
+  "accrete": {
+    "url": "https://accrete.customer0.dev",
+    "tools": [
+      "json5"
+    ]
+  },
+  "test": "node --test",
+  "seats": [
+    {
+      "id": "fix-merge",
+      "task": "tasks/fix-merge.md",
+      "writable": [
+        "cart.js"
+      ],
+      "grade": "/opt/bin/qjs --std /workspace/.assay-hidden/hidden/grade.js"
+    }
+  ]
+}

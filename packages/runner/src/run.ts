@@ -570,6 +570,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
         box: `assay-${assayId}-${seat.runId}`.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 60),
         dirPath: gradeDir,
         cmd: seat.grade,
+        hiddenDirs: hidden,
         diffLines: changedLines,
         expectedFiles: seat.writable,
         ...(plan.spore?.shadow !== undefined ? { shadow: plan.spore.shadow } : {}),

@@ -1,0 +1,6 @@
+{
+  "healthPath": "/health",
+  "rootPath": "/",
+  "maxLatencyMs": 2500,
+  "requireZeroContainers": true
+}

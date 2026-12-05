@@ -283,9 +283,10 @@ const collectTextFiles = (
   rootDir: string,
   maxFiles = 120,
   maxFileBytes = 256 * 1024,
+  excludeExtensions: ReadonlyArray<string> = [],
 ): Array<{ path: string; bytes: Uint8Array }> => {
   const out: Array<{ path: string; bytes: Uint8Array }> = [];
-  const skip = new Set([".git", "node_modules", "dist", ".wrangler", ".tmp"]);
+  const skip = new Set([".git", ".imprint", "node_modules", "dist", ".wrangler", ".tmp"]);
   const walk = (dir: string) => {
     if (out.length >= maxFiles) return;
     for (const entry of readdirSync(dir)) {
@@ -295,6 +296,7 @@ const collectTextFiles = (
       if (st.isDirectory()) {
         walk(full);
       } else if (st.isFile() && st.size <= maxFileBytes) {
+        if (excludeExtensions.some((ext) => entry.endsWith(ext))) continue;
         out.push({ path: relative(rootDir, full).replace(/\\/g, "/"), bytes: readFileSync(full) });
         if (out.length >= maxFiles) return;
       }
@@ -308,10 +310,13 @@ export const uploadDirectoryToSpore = async (
   baseUrl: string,
   box: string,
   dirPath: string,
+  prefix = "",
+  excludeExtensions: ReadonlyArray<string> = [],
 ): Promise<number> => {
-  const files = collectTextFiles(dirPath);
+  const files = collectTextFiles(dirPath, 120, 256 * 1024, excludeExtensions);
+  const cleanPrefix = prefix ? `${prefix.replace(/^\/+|\/+$/g, "")}/` : "";
   for (const file of files) {
-    await sporeWriteFile(baseUrl, box, file.path, file.bytes);
+    await sporeWriteFile(baseUrl, box, `${cleanPrefix}${file.path}`, file.bytes);
   }
   return files.length;
 };
@@ -321,6 +326,7 @@ export const gradeDirectoryInSpore = async (opts: {
   readonly box: string;
   readonly dirPath: string;
   readonly cmd: string;
+  readonly hiddenDirs?: ReadonlyArray<string>;
   readonly diffLines?: number;
   readonly expectedFiles?: ReadonlyArray<string>;
   readonly shadow?: boolean;
@@ -328,6 +334,10 @@ export const gradeDirectoryInSpore = async (opts: {
 }): Promise<SporeGradeReceipt> => {
   await sporeReset(opts.url, opts.box, true);
   await uploadDirectoryToSpore(opts.url, opts.box, opts.dirPath);
+  for (const hiddenDir of opts.hiddenDirs ?? []) {
+    const base = hiddenDir.replace(/\/+$/, "").split("/").pop() || "hidden";
+    await uploadDirectoryToSpore(opts.url, opts.box, hiddenDir, `.assay-hidden/${base}`);
+  }
   const execOpts = {
     cmd: opts.cmd,
     ...(opts.shadow !== undefined ? { shadow: opts.shadow } : {}),
@@ -366,7 +376,7 @@ export const verifySporeRail = async (
 ): Promise<SporeRailProof> => {
   const base = opts.url.replace(/\/+$/, "");
   await sporeReset(base, opts.box, true);
-  await uploadDirectoryToSpore(base, opts.box, opts.dirPath);
+  await uploadDirectoryToSpore(base, opts.box, opts.dirPath, "", [".json", ".mjs"]);
   const railRes = await fetchFn(`${base}/api/boxes/${encodeURIComponent(opts.box)}/release`, {
     method: "POST",
     headers: { "content-type": "application/json" },
