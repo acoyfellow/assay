@@ -2,7 +2,7 @@
 
 Coding agents, checked by tests they never see. The passing work lands on your branch.
 
-[assay.coey.dev](https://assay.coey.dev) · [Docs](https://assay.coey.dev/docs/) · [Recipes](https://assay.coey.dev/docs/recipes/) · [llms.txt](https://assay.coey.dev/llms.txt)
+[assay.customer0.dev](https://assay.customer0.dev) · [Docs](https://assay.customer0.dev/docs/) · [Recipes](https://assay.customer0.dev/docs/recipes/) · [llms.txt](https://assay.customer0.dev/llms.txt)
 
 ## Three rules
 
@@ -77,7 +77,7 @@ Each has a plan, tasks, a hidden test, a known good fix and the receipts from a 
 | `packages/server` | The ledger CLI and MCP server, both made from one Api |
 | `packages/runner` | Agents in git worktrees, the model relay, the control server, `land` |
 | `packages/pi` | assay mode for Pi |
-| `packages/web` | assay.coey.dev |
+| `packages/web` | assay.customer0.dev |
 | `examples/` | The tally repo and the recipes |
 | `proof/` | The gates |
 

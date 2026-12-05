@@ -23,7 +23,7 @@ const routes = [
 const widths = [375, 1280];
 const numbers = JSON.parse(readFileSync(new URL("../src/numbers.json", import.meta.url), "utf8"));
 const result = readFileSync(new URL("../../../bench/cli-vs-mcp/RESULT.md", import.meta.url), "utf8");
-const internal = [/cfdata/i, /opencode/i, /customer0/i, /jcoeyman/i];
+const internal = [/cfdata/i, /opencode/i, /assay(-do)?\.coey\.dev/i, /jcoeyman/i];
 const problems: Array<string> = [];
 
 mkdirSync(shots, { recursive: true });

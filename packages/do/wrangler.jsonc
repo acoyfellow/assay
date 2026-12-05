@@ -1,13 +1,20 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "assay-do",
+  "name": "assay",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  "account_id": "bfcb6ac5b3ceaf42a09607f6f7925823",
+  "account_id": "29db7c74093386544fed8046ef083a4b",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "assay-do.coey.dev", "custom_domain": true }],
+  "routes": [{ "pattern": "assay.customer0.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/health", "/api/*", "/mcp"]
+  },
   "vars": {
     "SPORE_URL": "https://spore.customer0.dev",
     "ACCRETE_URL": "https://accrete.customer0.dev"

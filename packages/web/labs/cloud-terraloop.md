@@ -16,7 +16,7 @@ A **terraloop** is a locked contract plus a heartbeat that keeps checking work u
 
 ## Live proof
 
-`packages/do/scripts/prove-cloud-terraloop.mjs` runs the full chain live against `https://assay-do.coey.dev`:
+`packages/do/scripts/prove-cloud-terraloop.mjs` runs the full chain live against `https://assay.customer0.dev`:
 
 ```text
 1. POST /api/loops/arm        -> phase: "armed"
@@ -31,6 +31,6 @@ A **terraloop** is a locked contract plus a heartbeat that keeps checking work u
 With `terraloop-mode`, once a local contract is locked you can hand it to `AssayDO`:
 
 ```text
-terraloop_control action=cloud_handoff cloudUrl="https://assay-do.coey.dev" board="my-repo"
+terraloop_control action=cloud_handoff cloudUrl="https://assay.customer0.dev" board="my-repo"
 terraloop_control action=cloud_status  loopId="<id>" board="my-repo"
 ```

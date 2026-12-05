@@ -1,5 +1,5 @@
 export const site = {
-  origin: "https://assay.coey.dev",
+  origin: "https://assay.customer0.dev",
   name: "assay",
   title: "assay · coding agents, checked by tests they never see",
   description:

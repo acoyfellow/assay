@@ -367,18 +367,19 @@ export const verifySporeRail = async (
   const base = opts.url.replace(/\/+$/, "");
   await sporeReset(base, opts.box, true);
   await uploadDirectoryToSpore(base, opts.box, opts.dirPath);
-  const railRes = await fetchFn(`${base}/api/rail/run?box=${encodeURIComponent(opts.box)}`, {
+  const railRes = await fetchFn(`${base}/api/boxes/${encodeURIComponent(opts.box)}/release`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      commit: opts.commit,
+      commitOid: opts.commit,
       ...(opts.checkCmd ? { checkCmd: opts.checkCmd } : {}),
       ...(opts.healthPath ? { healthPath: opts.healthPath } : {}),
     }),
   });
   if (railRes.ok) {
     const body = (await railRes.json()) as Record<string, unknown>;
-    const proofPath = String(body.proofUrl ?? "");
+    const receiptHash = String(body.receiptHash ?? "");
+    const proofPath = String(body.proofUrl ?? (receiptHash ? `/p/${receiptHash}` : ""));
     const proofUrl = proofPath.startsWith("http")
       ? proofPath
       : proofPath
@@ -389,11 +390,11 @@ export const verifySporeRail = async (
       box: opts.box,
       ok: body.ok === true,
       commit: String(body.commit ?? opts.commit),
-      previewUrl: String(body.previewUrl ?? ""),
+      previewUrl: String(body.liveUrl ?? body.previewUrl ?? ""),
       healthStatus: Number(body.healthStatus ?? (body.ok === true ? 200 : 500)),
-      promoted: body.promoted === true,
+      promoted: body.ok === true || body.promoted === true,
       proofUrl,
-      receiptHash: String(body.receiptHash ?? ""),
+      receiptHash,
       source: "spore-rail",
     };
   }

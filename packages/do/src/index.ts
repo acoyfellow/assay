@@ -12,6 +12,7 @@ import {
 
 export interface Env {
   readonly ASSAY_DO: DurableObjectNamespace<AssayDO>;
+  readonly ASSETS?: { fetch(request: Request): Promise<Response> };
   readonly SPORE_URL?: string;
   readonly ACCRETE_URL?: string;
 }
@@ -1081,9 +1082,9 @@ export class AssayDO extends DurableObject<Env> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/" || url.pathname === "/health") {
+    if (url.pathname === "/health") {
       return json({
-        service: "assay-do",
+        service: "assay",
         ok: true,
         sporeUrl: env.SPORE_URL ?? "https://spore.customer0.dev",
         accreteUrl: env.ACCRETE_URL ?? "https://accrete.customer0.dev",
@@ -1107,8 +1108,12 @@ export default {
         ],
       });
     }
-    const board = url.searchParams.get("board") || "default";
-    const stub = env.ASSAY_DO.get(env.ASSAY_DO.idFromName(board));
-    return stub.fetch(request);
+    if (url.pathname.startsWith("/api/") || url.pathname === "/mcp") {
+      const board = url.searchParams.get("board") || "default";
+      const stub = env.ASSAY_DO.get(env.ASSAY_DO.idFromName(board));
+      return stub.fetch(request);
+    }
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+    return json({ service: "assay", ok: true });
   },
 };

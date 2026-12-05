@@ -1,4 +1,4 @@
-const BASE = (process.env.ASSAY_DO_URL || "https://assay-do.coey.dev").replace(/\/+$/, "");
+const BASE = (process.env.ASSAY_DO_URL || "https://assay.customer0.dev").replace(/\/+$/, "");
 const BOARD = `cloud-loop-${Date.now().toString(36)}`;
 const LOOP_ID = `cart-terraloop-${Date.now().toString(36)}`;
 

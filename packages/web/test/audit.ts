@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const base = process.argv[2] ?? "https://assay.coey.dev";
+const base = process.argv[2] ?? "https://assay.customer0.dev";
 const paths = [
   "/",
   "/docs/",

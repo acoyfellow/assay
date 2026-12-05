@@ -29,7 +29,7 @@ POST /mcp?board=<name>
 ## Try the Warden
 
 ```sh
-curl -X POST "https://assay-do.coey.dev/api/assays/demo/seats/a1/warden?board=try" \
+curl -X POST "https://assay.customer0.dev/api/assays/demo/seats/a1/warden?board=try" \
   -H "content-type: application/json" \
   -d '{"tool":"bash","text":"qjs /workspace/grade.js"}'
 ```

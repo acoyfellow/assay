@@ -112,7 +112,7 @@ Rules that make a grader worth trusting:
 Give a coding agent this page and `/llms.txt`, then ask:
 
 ```text
-Read https://assay.coey.dev/docs/recipes/. Copy examples/recipes/backlog to assay/.
+Read https://assay.customer0.dev/docs/recipes/. Copy examples/recipes/backlog to assay/.
 Point repo at this project. Turn these tickets into tasks and checks: <tickets>.
 Write assay/proof.json with a known good fix per seat.
 Run bash proof/recipes-gate.sh assay until it passes. Do not start it.

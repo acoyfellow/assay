@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /brand/patterns/
 
-Sitemap: https://assay.coey.dev/sitemap.xml
+Sitemap: https://assay.customer0.dev/sitemap.xml
