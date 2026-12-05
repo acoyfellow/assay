@@ -4,6 +4,7 @@ dist
 .wrangler
 .DS_Store
 .tmp
+.assay-runs
 *.tsbuildinfo
 packages/web/public/docs
 packages/web/public/benchmarks

@@ -2,11 +2,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { controlDir, type SeatView } from "./control.ts";
 import { land } from "./land.ts";
+import { runQuickAssay } from "./quick.ts";
 import { runFleet } from "./run.ts";
 import { findVerdict, verdictExitCode } from "./verdict.ts";
 
 const usage = `usage:
-  assay run <plan.json> [--out runs]   start the agents
+  assay "<prompt>" [--n 2] [--budget 0.50] [--model ...] [--test "<cmd>"] [--scope a,b] [--branch name]
+                                       run guarded parallel attempts in the current repo and land a clean branch
+  assay run <plan.json> [--out runs]   start a plan file
   assay status [--run <id>]            every agent: stage, turns, spend, last tool
   assay watch <seat>                   stream one agent's events
   assay steer <seat> "<message>"       send a message to one agent mid-task
@@ -15,7 +18,10 @@ const usage = `usage:
   assay land <run-dir>                 put one passing diff per task on branch assay/<run> and run the tests
   assay verdict <sha> [--runs runs] [--json]   print the stored verdict for a commit (exit 0 pass, 1 fail, 2 none)`;
 
-const [command, ...args] = process.argv.slice(2);
+const SUBCOMMANDS = new Set(["run", "land", "verdict", "status", "ps", "watch", "steer", "stop", "kill"]);
+
+const argv = process.argv.slice(2);
+const [command, ...args] = argv;
 
 const flag = (name: string) => {
   const index = args.indexOf(name);
@@ -66,7 +72,65 @@ const table = (seats: ReadonlyArray<SeatView>) => {
   }
 };
 
+const parseQuickArgs = (tokens: ReadonlyArray<string>) => {
+  const promptParts: string[] = [];
+  let attempts: number | undefined;
+  let budgetUsd: number | undefined;
+  let model: string | undefined;
+  let test: string | undefined;
+  let scope: string[] | undefined;
+  let branch: string | undefined;
+  let noLand = false;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i] ?? "";
+    if (token === "--n" || token === "--attempts") attempts = Number(tokens[++i]);
+    else if (token === "--budget") budgetUsd = Number(tokens[++i]);
+    else if (token === "--model") model = tokens[++i];
+    else if (token === "--test") test = tokens[++i];
+    else if (token === "--scope") {
+      scope = (tokens[++i] ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else if (token === "--branch") branch = tokens[++i];
+    else if (token === "--no-land") noLand = true;
+    else if (!token.startsWith("--")) promptParts.push(token);
+  }
+  return {
+    prompt: promptParts.join(" ").trim(),
+    ...(attempts !== undefined ? { attempts } : {}),
+    ...(budgetUsd !== undefined ? { budgetUsd } : {}),
+    ...(model !== undefined ? { model } : {}),
+    ...(test !== undefined ? { test } : {}),
+    ...(scope !== undefined ? { scope } : {}),
+    ...(branch !== undefined ? { branch } : {}),
+    noLand,
+  };
+};
+
 const main = async () => {
+  if (command && !command.startsWith("-") && !SUBCOMMANDS.has(command)) {
+    const parsed = parseQuickArgs(argv);
+    const result = await runQuickAssay(parsed.prompt, parsed);
+    console.log("");
+    if (result.branch && result.commit) {
+      console.log(`branch  ${result.branch} (${result.commit.slice(0, 10)})`);
+      if (result.diffStat) console.log(result.diffStat);
+      console.log(`inspect git diff HEAD..${result.branch}`);
+    } else {
+      console.log(`no branch landed (${result.passed}/${result.attempts} attempts passed)`);
+    }
+    if (result.previewUrl) console.log(`preview ${result.previewUrl}`);
+    if (result.accrete) {
+      console.log(
+        `accrete ${result.accrete.tool} (${result.accrete.containerSeconds} container-s, ${result.accrete.ok ? "ok" : "fail"})`,
+      );
+    }
+    console.log(
+      `summary ${result.passed}/${result.attempts} passed · $${result.usd.toFixed(4)} · warden blocked ${result.wardenBlocked}`,
+    );
+    process.exit(result.ok ? 0 : 1);
+  }
   if (command === "run" && args[0]) return void (await runFleet(args[0], flag("--out") ?? "runs"));
   if (command === "land" && args[0]) {
     const receipt = await land(args[0]);

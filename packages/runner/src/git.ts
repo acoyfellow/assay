@@ -35,10 +35,18 @@ const noHooks = ["-c", "core.hooksPath=/dev/null"];
 export const commitAll = (cwd: string, message: string) =>
   must(cwd, [...noHooks, "commit", "-q", "--allow-empty", "-m", message]);
 
+const SKIP_SEED_DIRS = new Set([".git", "node_modules", ".tmp", ".wrangler", ".assay-runs", ".imprint"]);
+
 export const seedRepo = async (source: string, into: string): Promise<string> => {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
-  cpSync(source, into, { recursive: true, filter: (path) => !path.endsWith("/.git") });
+  cpSync(source, into, {
+    recursive: true,
+    filter: (path) => {
+      const part = path.split("/").pop() ?? "";
+      return !SKIP_SEED_DIRS.has(part);
+    },
+  });
   await must(into, ["init", "-q", "-b", "main"]);
   await must(into, ["add", "-A"]);
   await commitAll(into, "seed");

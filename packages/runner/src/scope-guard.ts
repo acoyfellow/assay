@@ -18,7 +18,13 @@ const insideRoot = (path: string): string | null => {
 };
 
 export const inScope = (rel: string, allowedPaths: ReadonlyArray<string>): boolean =>
-  allowedPaths.some((allowed) => (allowed.endsWith("/") ? rel.startsWith(allowed) : rel === allowed));
+  allowedPaths.some((allowed) =>
+    allowed === "*" || allowed === "." || allowed === "./"
+      ? true
+      : allowed.endsWith("/")
+        ? rel.startsWith(allowed)
+        : rel === allowed,
+  );
 
 export const allowsWrite = (path: string): boolean => {
   const rel = insideRoot(path);
