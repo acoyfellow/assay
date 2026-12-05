@@ -263,31 +263,72 @@ const footer = (h: H): Html =>
 const steps = [
   [
     "plan",
-    "Isolate",
-    "Each agent gets its own copy of your repo. It can write only the files you allow, and it holds no model key.",
+    "One command, zero config",
+    'Run assay "fix X" in any git repo (or /assay inside Pi). Each attempt runs in an isolated worktree behind Sundog Warden and holds no API keys.',
   ],
   [
     "grader",
-    "Grade in secret",
-    "When an agent stops, a test it never saw runs on its work. The test is proven first: it fails the untouched repo.",
+    "Verify at zero container-s",
+    "Imprint maps the commit, Spore grades hidden tests inside airgapped Linux DOs, and Accrete runs tsc in a Worker isolate.",
   ],
   [
     "receipt",
-    "Land what passed",
-    "Passing work goes onto one branch and your tests run there. You get one receipt per agent and merge when ready.",
+    "Land & promote live",
+    "Passing work lands on assay/<slug> without touching your working tree, promotes via Spore Rail, and closes with an AssayDO alarm receipt.",
   ],
 ] as const;
 
 const threeSteps = (h: H): Html =>
   h.section(
-    [h.Class("mx-auto max-w-6xl px-5 py-16 sm:py-20"), h.DataAttribute("band", "steps")],
+    [h.Class("mx-auto max-w-6xl px-5 py-14 sm:py-16"), h.DataAttribute("band", "steps")],
     [
-      h.h2(
-        [h.Class("display m-0 text-[30px] leading-[1.1] font-normal sm:text-[38px]")],
-        [h.span([h.Class("text-g5")], ["Three steps. "]), "One command."],
+      h.div(
+        [h.Class("rounded-[28px] bg-g0 p-5 shadow-shell sm:p-8")],
+        [
+          h.div(
+            [h.Class("mb-5 flex flex-wrap items-end justify-between gap-4")],
+            [
+              h.div(
+                [h.Class("flex flex-col gap-2")],
+                [
+                  h.h2(
+                    [h.Class("display m-0 text-[28px] leading-[1.1] font-normal sm:text-[36px]")],
+                    [h.span([h.Class("text-g5")], ["Uncut live run. "]), "All six pieces, zero containers."],
+                  ),
+                  h.p(
+                    [h.Class("m-0 max-w-[68ch] text-[15px] text-g6")],
+                    [
+                      "45-second real capture ($0.04): Imprint map, Sundog Warden catching a live BLOCK_EXFIL, Spore airgapped DO grading, Spore Rail flipping the live Worker from broken to fixed, Accrete tsc (0 container-s), and an AssayDO alarm sealing the receipt.",
+                    ],
+                  ),
+                ],
+              ),
+              h.a(
+                [h.Href("/demo-live.mp4"), h.Class("text-[14px] text-k1 underline underline-offset-[5px]")],
+                ["Download MP4"],
+              ),
+            ],
+          ),
+          h.div(
+            [h.Class("overflow-hidden rounded-[20px] border border-g2 bg-[#09090b]")],
+            [
+              h.video(
+                [
+                  h.Controls(true),
+                  h.Playsinline(true),
+                  h.Preload("metadata"),
+                  h.Poster("/demo-live-poster.png"),
+                  h.Src("/demo-live.mp4"),
+                  h.Class("block aspect-video w-full bg-[#09090b]"),
+                ],
+                [],
+              ),
+            ],
+          ),
+        ],
       ),
       h.ol(
-        [h.Class("m-0 mt-10 grid list-none gap-4 p-0 md:grid-cols-3")],
+        [h.Class("m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-3")],
         steps.map(([drawing, title, body]) => rule(h, drawing, title, body)),
       ),
     ],

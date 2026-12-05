@@ -6,17 +6,30 @@ order: 2
 
 You need [Bun](https://bun.sh), Git, Node 22 or later, and [Pi](https://pi.dev) with a model provider set up.
 
-## 1. Get the code
+## 1. Install once, run in any repo
 
 ```sh
 git clone https://github.com/acoyfellow/assay
 cd assay
 bun install
+bash scripts/install-local.sh
 ```
 
-## 2. Look at the example
+`install-local.sh` installs two entrypoints backed by the same runner:
 
-`examples/tally` is a small shop repo with three tasks.
+- **Terminal CLI (`~/.local/bin/assay`)**: sit in any git repo and run one command:
+  ```sh
+  assay "fix the flaky retry backoff"
+  ```
+- **Pi extension (`~/.pi/agent/extensions/assay`)**: run `/reload` in Pi, then use `/assay "fix the flaky retry backoff"` (or let Pi call the `assay_do` tool).
+
+No `plan.json` required. Assay infers your test command, enables Imprint + Sundog Warden + key-isolated relay by default, runs Accrete `tsc` (`0` container-s) or Spore Rail preview when the repo fits, and lands the passing diff onto a clean branch `assay/<slug>` without touching your working tree.
+
+Set `ANTHROPIC_API_KEY` (or configure `~/.assay/relay.json` for a custom Anthropic-compatible gateway).
+
+## 2. Multi-task plans with hidden tests
+
+For benchmarks or hidden-grader fleets, use a plan file. `examples/tally` is a small shop repo with three tasks.
 
 | Path | What it is |
 |---|---|
