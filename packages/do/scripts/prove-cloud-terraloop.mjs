@@ -97,6 +97,7 @@ const locked = await req(`/api/loops/${LOOP_ID}/lock`, {
               "}",
             ].join("\n"),
           },
+          prepCmd: "ls /workspace >/dev/null",
         },
         {
           seat: "sneaky-exfil",
