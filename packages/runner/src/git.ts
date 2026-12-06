@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 export type GitResult = { readonly code: number; readonly out: string; readonly err: string };
@@ -48,6 +48,10 @@ export const seedRepo = async (source: string, into: string): Promise<string> =>
     },
   });
   await must(into, ["init", "-q", "-b", "main"]);
+  const excludeFile = join(into, ".git", "info", "exclude");
+  if (existsSync(excludeFile)) {
+    appendFileSync(excludeFile, "\nnode_modules\n**/node_modules\n");
+  }
   await must(into, ["add", "-A"]);
   await commitAll(into, "seed");
   return must(into, ["rev-parse", "HEAD"]);
@@ -59,7 +63,7 @@ export const addWorktree = async (repo: string, path: string, base: string, bran
 };
 
 export const commitSeat = async (worktree: string, seat: string) => {
-  await must(worktree, ["add", "-A", "--", ".", ":(exclude)node_modules", ":(exclude)**/node_modules/**"]);
+  await must(worktree, ["add", "-A"]);
   const status = await must(worktree, ["status", "--porcelain"]);
   if (status === "" && (await git(worktree, ["diff", "--cached", "--quiet"])).code === 0) {
     return { changed: false, sha: await must(worktree, ["rev-parse", "HEAD"]) };
