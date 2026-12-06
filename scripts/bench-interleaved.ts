@@ -5,6 +5,25 @@ import { ensureRelayEnv } from "../packages/runner/src/quick.ts";
 
 const root = resolve(import.meta.dir, "..");
 
+export function findAssayJsonPath(labelDir: string): string {
+  const directPath = join(labelDir, "assay.json");
+  try {
+    readFileSync(directPath);
+    return directPath;
+  } catch {}
+
+  const entries = readdirSync(labelDir);
+  for (const entry of entries) {
+    const candidatePath = join(labelDir, entry, "assay.json");
+    try {
+      readFileSync(candidatePath);
+      return candidatePath;
+    } catch {}
+  }
+
+  throw new Error(`No assay.json found in ${labelDir}`);
+}
+
 export function summarizeInterleaved(
   rows: Array<{
     label: string;
@@ -93,7 +112,7 @@ export async function runInterleaved() {
 
     await proc.exited;
 
-    const assayJsonPath = join(outDir, label, "assay.json");
+    const assayJsonPath = findAssayJsonPath(join(outDir, label));
     const assayData = JSON.parse(readFileSync(assayJsonPath, "utf-8"));
 
     const passed = assayData.score.passed ?? 0;
@@ -128,8 +147,8 @@ export async function runInterleaved() {
     summary,
   };
 
+  mkdirSync(resolve(root, "examples/tally/receipts"), { recursive: true });
   const receiptPath = join(root, "examples/tally/receipts/imprint-interleaved.json");
-  mkdirSync(join(root, "examples/tally/receipts"), { recursive: true });
   writeFileSync(receiptPath, `${JSON.stringify(output, null, 2)}\n`);
   console.log(JSON.stringify(output, null, 2));
 
