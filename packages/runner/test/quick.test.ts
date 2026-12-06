@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { ensureRelayEnv, inferRepo, slugifyPrompt } from "../src/quick.ts";
 import { git } from "../src/git.ts";
+import { ensureRelayEnv, inferRepo, slugifyPrompt } from "../src/quick.ts";
 import { inScope } from "../src/scope-guard.ts";
 
 describe("zero-config daily driver (assay quick mode)", () => {
