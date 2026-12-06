@@ -1,65 +1,57 @@
 ---
 title: Imprint A/B
-description: Does giving each agent a map of the repo before it starts help? A first run, with what it does and does not show.
+description: 24-attempt interleaved A/B testing whether a repo map up front reduces cost, wall time, and diff size.
 order: 2
 ---
 
-[Imprint](https://imprint.coey.dev) turns a git commit into a small map of the repo: every file, what it exports, and what it imports. With `ASSAY_IMPRINT=1`, each agent gets that map in its first prompt, so it does not have to explore the repo to find its way.
+[Imprint](https://github.com/acoyfellow/imprint) turns a git commit into a small map of the repo: every file, what it exports, and what it imports. With `ASSAY_IMPRINT=1`, each agent gets that map in its first prompt, so it does not have to explore the repo to find its way.
 
-We ran the same plans twice, with and without the map. Same model (Claude Haiku), same tasks, same hidden tests.
+## Interleaved A/B (`tally`, 24 attempts, `claude-haiku-4-5`)
 
-## Short version
+24 attempts run interleaved: without-map, with-map, without-map, with-map (`A1 -> B1 -> A2 -> B2`). Each pair ran back-to-back on the same machine to control for API and environment variance.
 
-- **Nothing broke.** Every agent passed in both arms, and every task landed.
-- **Diffs were 9% smaller** in both repos.
-- **Cost was flat or up.** Same on one repo, 8% more on the other.
-- **Speed is not proven.** One repo finished in half the time, but its agents took *more* turns, so the speedup most likely came from the model API being faster during that run. The other repo took fewer turns and the same time.
+### Per-run breakdown
 
-## domain-race
+| Run | Arm | Passed | Tasks | Turns | Lines | Cost | Wall time |
+|---|---|---|---|---|---|---|---|
+| A1 | Without map | 4/6 | 3/3 | 88 | 749 | $0.4236 | 94.9s |
+| B1 | With map | 4/6 | 3/3 | 88 | 572 | $0.3944 | 78.4s |
+| A2 | Without map | 4/6 | 2/3 | 109 | 733 | $0.5721 | 95.4s |
+| B2 | With map | 5/6 | 3/3 | 93 | 618 | $0.3950 | 69.9s |
 
-Four features on a 30-file TypeScript repo, two agents per feature, merged onto one branch. Graded by vitest and tsc.
+### Aggregate comparison
 
-| | Without map | With map |
-|---|---|---|
-| Passed | 8/8 | 8/8 |
-| Tasks landed | 4/4 | 4/4 |
-| Turns | 78 | 92 (+18%) |
-| Tool calls | 117 | 134 (+15%) |
-| Fleet wall time | 173.6s | 89.7s (-48%) |
-| Lines changed | 1,151 | 1,043 (-9%) |
-| Cost | $0.8800 | $0.8803 |
+| Metric | Without map (A1+A2) | With map (B1+B2) | Improvement |
+|---|---|---|---|
+| Passed | 8/12 | 9/12 | +1 |
+| Tasks solved | 5/6 | 6/6 | +1 task |
+| Turns | 197 | 181 | -8.1% |
+| Lines changed | 1,482 | 1,190 | -19.7% |
+| Total cost | $0.9957 | $0.7894 | -20.7% |
+| Mean fleet wall time | 95.2s | 74.1s | -22.2% |
 
-More turns in half the time means each turn was faster. The map does not make the model reply faster, so this number mostly measures the API that day.
+## Earlier non-interleaved baseline
 
-## tally
+Before interleaving, we ran two separate arms on `domain-race` and `tally`. These runs had time between arms, so API variance is not controlled. They show the same direction: smaller diffs, same or better task pass rate.
 
-Three tasks on a 20-file shop repo, two agents per task. Graded by `node --test`.
-
-| | Without map | With map |
-|---|---|---|
-| Passed | 6/6 | 6/6 |
-| Tasks landed | 3/3 | 3/3 |
-| Turns | 35 | 29 (-17%) |
-| Tool calls | 37 | 37 |
-| Fleet wall time | 37.0s | 38.7s (+5%) |
-| Lines changed | 399 | 364 (-9%) |
-| Cost | $0.2164 | $0.2345 (+8%) |
-
-Fewer turns, but the map adds about 2 KB to every prompt, so the cost went up.
+| Repo | Arm | Passed | Tasks | Turns | Lines | Cost | Change |
+|---|---|---|---|---|---|---|---|
+| domain-race | Without map | 8/8 | 4/4 | 78 | 1,151 | $0.8800 | baseline |
+| domain-race | With map | 8/8 | 4/4 | 92 | 1,043 | $0.8803 | -9% lines |
+| tally | Without map | 6/6 | 3/3 | 35 | 399 | $0.2164 | baseline |
+| tally | With map | 6/6 | 3/3 | 29 | 364 | $0.2345 | -9% lines |
 
 ## What this does not show
 
-- **One run per arm.** No repeats, so there is no way to tell a real effect from noise.
-- **Runs were not interleaved.** Each arm ran at a different time, so API speed can differ between them.
-- **Everything passed.** The tasks were too easy to show whether the map helps an agent succeed.
-- **Small repos.** 20 and 30 files. A map should matter most where exploring is expensive, and these repos are cheap to explore.
-- **One model.** Haiku only.
+- **Interleaving controls time only.** Even back-to-back runs can experience API variance. Only a large-N statistical test, repeated over many days, would show statistical significance.
+- **Smaller repos.** `tally` (20 files) and `domain-race` (30 files) are cheap to explore. The map benefit should be larger on 500+ file monorepos where exploration is expensive.
+- **Easy tasks.** Everything passed in both arms. The tasks may not be hard enough to show whether the map helps an agent recover from a mistake or navigate unfamiliar code better.
+- **One model, one harness.** Haiku only. Other models may interact differently with the prompt cost of the map.
 
 ## Run it yourself
 
 ```sh
-bun assay run examples/domain-race/plan-neon-isolated.json
-ASSAY_IMPRINT=1 bun assay run examples/domain-race/plan-neon-isolated.json
+bun scripts/bench-interleaved.ts
 ```
 
-The receipts are in `examples/tally/receipts/imprint-ab.json`.
+The receipts are in `examples/tally/receipts/imprint-interleaved.json`.

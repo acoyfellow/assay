@@ -200,7 +200,10 @@ for (const page of pages) {
   writeFileSync(join(dir, "index.html"), shell(page, marked.parse(page.body, { async: false })));
 }
 
-const redirects: ReadonlyArray<readonly [string, string]> = [["/docs/bench/", "/benchmarks/cli-vs-mcp/"]];
+const redirects: ReadonlyArray<readonly [string, string]> = [
+  ["/docs/bench/", "/benchmarks/"],
+  ["/benchmarks/cli-vs-mcp/", "/benchmarks/"],
+];
 for (const [from, to] of redirects) {
   const dir = join(web, "public", from);
   mkdirSync(dir, { recursive: true });

@@ -1,7 +1,7 @@
 ---
 title: CLI and MCP
 description: Drive the ledger from your own runner or agent, over the CLI or MCP.
-order: 4
+order: 3
 ---
 
 You only need this if you write your own runner. `assay run` already calls these for you.
@@ -43,7 +43,3 @@ For Pi, put this in your project's `.pi/mcp.json`:
 ```
 
 The tools are `AssayApi_StartAssay_send`, `AssayApi_ClaimSeat_send`, `AssayApi_RecordReceipt_send`, `AssayApi_RecordGrade_send`, `AssayApi_CancelAssay_send`, `AssayApi_AssayScore_get` and `AssayApi_SeatStatus_get`.
-
-## Which one
-
-After one fix, both passed the bench task 5 of 5. MCP used fewer turns. See [the benchmark](/benchmarks/cli-vs-mcp/).

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
@@ -12,7 +12,7 @@ const routes = [
   "/docs/cli-and-mcp/",
   "/benchmarks/",
   "/benchmarks/imprint/",
-  "/benchmarks/cli-vs-mcp/",
+  "/benchmarks/speed-and-cost/",
   "/labs/",
   "/labs/cloud-terraloop/",
   "/labs/warden/",
@@ -21,8 +21,6 @@ const routes = [
   "/labs/assay-do/",
 ];
 const widths = [375, 1280];
-const numbers = JSON.parse(readFileSync(new URL("../src/numbers.json", import.meta.url), "utf8"));
-const result = readFileSync(new URL("../../../bench/cli-vs-mcp/RESULT.md", import.meta.url), "utf8");
 const internal = [/cfdata/i, /opencode/i, /assay(-do)?\.coey\.dev/i, /jcoeyman/i];
 const problems: Array<string> = [];
 
@@ -34,16 +32,6 @@ for (const route of [...routes, "/llms.txt", "/docs/bench/"]) {
   console.log(`route ${route} ${response.status}`);
   if (response.status !== 200) problems.push(`${route} returned ${response.status}`);
   for (const pattern of internal) if (pattern.test(body)) problems.push(`${route} contains ${pattern}`);
-}
-
-for (const arm of numbers.run2.arms) {
-  const expected = `| ${arm.arm} | ${arm.passed}/${arm.seats} | ${arm.meanTurns} | ${arm.meanToolCalls} | ${arm.meanCost} |`;
-  const line = result.split("\n").find((row) => row.startsWith(expected));
-  const ok = line !== undefined;
-  console.log(
-    `numbers ${arm.arm}: site ${arm.passed}/${arm.seats} turns=${arm.meanTurns} cost=${arm.meanCost} matches RESULT.md=${ok}`,
-  );
-  if (!ok) problems.push(`${arm.arm} numbers differ from RESULT.md: ${line}`);
 }
 
 const browser = await chromium.launch();
@@ -71,9 +59,14 @@ try {
       console.log(`home bands ${bands}`);
       if (bands > 3) problems.push(`the home page has ${bands} bands, keep it to 3`);
       await page.goto(`${base}/docs/bench/`, { waitUntil: "networkidle" });
-      const moved = new URL(page.url()).pathname === "/benchmarks/cli-vs-mcp/";
-      console.log(`old bench url redirects=${moved}`);
-      if (!moved) problems.push("/docs/bench/ does not redirect to /benchmarks/cli-vs-mcp/");
+      const movedBench = new URL(page.url()).pathname === "/benchmarks/";
+      console.log(`old /docs/bench/ redirects=${movedBench}`);
+      if (!movedBench) problems.push("/docs/bench/ does not redirect to /benchmarks/");
+
+      await page.goto(`${base}/benchmarks/cli-vs-mcp/`, { waitUntil: "networkidle" });
+      const movedCliVsMcp = new URL(page.url()).pathname === "/benchmarks/";
+      console.log(`old /benchmarks/cli-vs-mcp/ redirects=${movedCliVsMcp}`);
+      if (!movedCliVsMcp) problems.push("/benchmarks/cli-vs-mcp/ does not redirect to /benchmarks/");
     }
     await page.close();
   }

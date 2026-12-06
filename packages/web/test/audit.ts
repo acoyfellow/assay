@@ -9,6 +9,7 @@ const paths = [
   "/docs/cli-and-mcp/",
   "/benchmarks/",
   "/benchmarks/imprint/",
+  "/benchmarks/speed-and-cost/",
   "/labs/",
 ];
 const problems: string[] = [];
