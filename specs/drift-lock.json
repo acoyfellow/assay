@@ -6,7 +6,7 @@
       "spec": "specs/paths.ts#quick-cli",
       "ownerDigests": {
         "packages/runner/src/cli.ts": "0af25f9b7cd0cd43",
-        "packages/runner/src/quick.ts": "adb02136ba265184",
+        "packages/runner/src/quick.ts": "c20c6699f3090f2c",
         "packages/runner/src/shared.ts": "b20a2a48bc8766e8"
       }
     },

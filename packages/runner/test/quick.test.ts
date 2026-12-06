@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { ensureRelayEnv, inferRepo, slugifyPrompt } from "../src/quick.ts";
+import { git } from "../src/git.ts";
 import { inScope } from "../src/scope-guard.ts";
 
 describe("zero-config daily driver (assay quick mode)", () => {
@@ -54,6 +55,46 @@ describe("zero-config daily driver (assay quick mode)", () => {
       expect(mod.CLI_PATH.endsWith("/packages/runner/src/cli.ts")).toBe(true);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test("patch with trailing blank context line preserves spacing for git apply", async () => {
+    const repo = join(tmpdir(), `assay-patch-trailing-${Date.now().toString(36)}`);
+    const workdir = join(tmpdir(), `assay-patch-work-${Date.now().toString(36)}`);
+    mkdirSync(repo, { recursive: true });
+    mkdirSync(workdir, { recursive: true });
+    try {
+      await git(repo, ["init", "-q", "-b", "main"]);
+      await git(repo, ["-c", "user.name=test", "-c", "user.email=test@test", "config", "user.name", "test"]);
+      await git(repo, ["-c", "user.email=test@test", "config", "user.email", "test@test"]);
+
+      const file = join(repo, "test.txt");
+      writeFileSync(file, "line1\nline2\nline3\n\n");
+      await git(repo, ["add", "test.txt"]);
+      await git(repo, ["-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "initial"]);
+
+      const base = (await git(repo, ["rev-parse", "HEAD"])).out;
+
+      writeFileSync(file, "line1\nMODIFIED\nline3\n\n");
+      await git(repo, ["add", "test.txt"]);
+      await git(repo, ["-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "modify"]);
+
+      const head = (await git(repo, ["rev-parse", "HEAD"])).out;
+
+      const patchFile = join(repo, "test.patch");
+      const diffRes = await git(repo, ["diff", "--binary", `--output=${patchFile}`, `${base}..${head}`]);
+
+      expect(diffRes.code).toBe(0);
+      expect(existsSync(patchFile)).toBe(true);
+      expect(readFileSync(patchFile, "utf8").trim().length).toBeGreaterThan(0);
+
+      await git(workdir, ["clone", "-q", repo, "."]);
+      await git(workdir, ["checkout", "-q", base]);
+      const checkRes = await git(workdir, ["apply", "--check", patchFile]);
+      expect(checkRes.code).toBe(0);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+      rmSync(workdir, { recursive: true, force: true });
     }
   });
 });

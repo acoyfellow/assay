@@ -206,11 +206,16 @@ const applyPatchToLocalBranch = async (
   branchName: string,
 ): Promise<{ branch: string; commit: string; diffStat: string } | null> => {
   const bare = repoPath(runDir);
-  const patchRes = await git(bare, ["diff", "--binary", `${landReceipt.base}..${landReceipt.head}`]);
-  if (patchRes.code !== 0 || !patchRes.out.trim()) return null;
-
   const patchFile = join(runDir, "land.patch");
-  writeFileSync(patchFile, `${patchRes.out}\n`);
+  const patchRes = await git(bare, [
+    "diff",
+    "--binary",
+    `--output=${patchFile}`,
+    `${landReceipt.base}..${landReceipt.head}`,
+  ]);
+  if (patchRes.code !== 0 || !existsSync(patchFile) || readFileSync(patchFile, "utf8").trim().length === 0) {
+    return null;
+  }
 
   const tmpTree = join(runDir, "apply-worktree");
   rmSync(tmpTree, { recursive: true, force: true });
