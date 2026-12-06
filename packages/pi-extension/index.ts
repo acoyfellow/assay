@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,8 +31,8 @@ type ExtensionAPI = {
   }) => void;
 };
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CLI_PATH = resolve(HERE, "../runner/src/cli.ts");
+const HERE = dirname(realpathSync(fileURLToPath(import.meta.url)));
+export const CLI_PATH = resolve(HERE, "../runner/src/cli.ts");
 
 const splitArgs = (raw: string): string[] => {
   const out: string[] = [];
