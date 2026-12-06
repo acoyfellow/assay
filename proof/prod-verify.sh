@@ -13,7 +13,8 @@ curl -sf "$PROD_URL/benchmarks/imprint/" > /dev/null
 curl -sf "$PROD_URL/benchmarks/speed-and-cost/" > /dev/null
 curl -sf "$PROD_URL/benchmarks/cli-vs-mcp/" | grep -q "url=/benchmarks/"
 
-content_length=$(curl -sfI "$PROD_URL/demo-live.mp4" | grep -i "content-length" | awk '{print $2}' | tr -d '\r')
+curl -sfI "$PROD_URL/demo-live.mp4" | grep -qi "video/mp4"
+content_length=$(curl -sf "$PROD_URL/demo-live.mp4" | wc -c | tr -d ' ')
 if [ "$content_length" -le 100000 ]; then
   echo "demo-live.mp4 content-length $content_length is not > 100000"
   exit 1
