@@ -1,12 +1,7 @@
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
+import type { RunnerPiExtension } from "./shared.ts";
 import { createSeatWarden, formatToolCallForWarden } from "./warden.ts";
-
-type ToolCall = { toolName: string; input?: Record<string, unknown> };
-type Blocked = { block: true; reason: string };
-type PiExtension = {
-  on: (event: "tool_call", handler: (call: ToolCall) => Promise<Blocked | undefined>) => void;
-};
 
 const maxSteps = Number(process.env.ASSAY_WARDEN_MAX_STEPS ?? 64);
 const logFile = process.env.ASSAY_WARDEN_LOG;
@@ -29,7 +24,7 @@ const relativizeWorkspace = (text: string): string => {
 
 const warden = createSeatWarden(logFile ? { maxSteps, logFile } : { maxSteps });
 
-export default function wardenGuard(pi: PiExtension) {
+export default function wardenGuard(pi: RunnerPiExtension) {
   pi.on("tool_call", async (call) => {
     const text = relativizeWorkspace(formatToolCallForWarden(call.toolName, call.input));
     const decision = warden.evaluate(call.toolName, text);

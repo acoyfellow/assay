@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "protectedGuards": [
+    "golden/registry.json",
+    "specs/checker.ts",
+    "specs/paths.ts",
+    "specs/drift-lock.json",
+    "scripts/verify-specs.ts",
+    "scripts/guard-laws.ts",
+    "scripts/test-affected.ts",
+    "proof/golden-gate.sh",
+    "proof/gate.sh"
+  ],
+  "budgets": {
+    "wardenColdBootMs": 50,
+    "seedRepoMs": 1500,
+    "quickSeatPromptBytes": 6144
+  },
+  "paths": [
+    {
+      "id": "quick-cli",
+      "name": "Zero-config daily-driver CLI",
+      "entrypoint": "packages/runner/src/cli.ts -> packages/runner/src/quick.ts",
+      "stateChanges": [
+        "ephemeral run in os.tmpdir()/assay-runs",
+        "local git branch assay/<slug> without modifying checked-out working tree"
+      ],
+      "core": true,
+      "owners": [
+        "packages/runner/src/cli.ts",
+        "packages/runner/src/quick.ts",
+        "packages/runner/src/shared.ts"
+      ],
+      "spec": "specs/paths.ts#quick-cli",
+      "e2eTest": "packages/runner/test/golden-e2e.test.ts",
+      "unitTests": [
+        "packages/runner/test/quick.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    },
+    {
+      "id": "pi-extension",
+      "name": "Pi /assay slash command and assay_do tool",
+      "entrypoint": "packages/pi-extension/index.ts",
+      "stateChanges": [
+        "resolves realpath CLI_PATH through symlink",
+        "spawns assay in target cwd and returns branch or findings"
+      ],
+      "core": false,
+      "owners": [
+        "packages/pi-extension/index.ts",
+        "scripts/install-local.sh"
+      ],
+      "spec": "specs/paths.ts#pi-extension",
+      "e2eTest": "packages/runner/test/golden-e2e.test.ts",
+      "unitTests": [
+        "packages/runner/test/quick.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    },
+    {
+      "id": "fleet-run",
+      "name": "Multi-agent fleet runner, key-isolated relay, Warden, Imprint, Spore",
+      "entrypoint": "packages/runner/src/run.ts",
+      "stateChanges": [
+        "creates isolated worktrees off base SHA",
+        "enforces spend cap, sandbox-exec hidden isolation, and Sundog Warden tool guard",
+        "writes assay.json, relay.jsonl, warden.jsonl"
+      ],
+      "core": true,
+      "owners": [
+        "packages/runner/src/run.ts",
+        "packages/runner/src/relay.ts",
+        "packages/runner/src/warden.ts",
+        "packages/runner/src/warden-guard.ts",
+        "packages/runner/src/scope-guard.ts",
+        "packages/runner/src/imprint.ts",
+        "packages/runner/src/git.ts",
+        "packages/runner/src/Plan.ts",
+        "packages/runner/src/sandbox.ts",
+        "packages/runner/src/spore.ts",
+        "packages/runner/src/accrete.ts"
+      ],
+      "spec": "specs/paths.ts#fleet-run",
+      "e2eTest": "packages/runner/test/golden-e2e.test.ts",
+      "unitTests": [
+        "packages/runner/test/relay.test.ts",
+        "packages/runner/test/warden-lessons-spore.test.ts",
+        "packages/runner/test/imprint.test.ts",
+        "packages/runner/test/accrete-rail.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    },
+    {
+      "id": "land-merge",
+      "name": "Deterministic AST merge, claim audit, Imprint land, Spore Rail promotion",
+      "entrypoint": "packages/runner/src/land.ts",
+      "stateChanges": [
+        "cherry-picks or AST-merges winners onto assay/<run>",
+        "verifies claim audit and repo tests",
+        "writes land.json and optionally promotes live via Spore Rail"
+      ],
+      "core": true,
+      "owners": [
+        "packages/runner/src/land.ts",
+        "packages/runner/src/ast-merge.ts",
+        "packages/runner/src/claim-audit.ts",
+        "packages/runner/src/verdict.ts",
+        "packages/runner/src/lower-bound.ts",
+        "packages/runner/src/lease.ts"
+      ],
+      "spec": "specs/paths.ts#land-merge",
+      "e2eTest": "packages/runner/test/golden-e2e.test.ts",
+      "unitTests": [
+        "packages/runner/test/land-extras.test.ts",
+        "packages/runner/test/imprint.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    },
+    {
+      "id": "domain-ledger",
+      "name": "Effect domain ledger and CLI/MCP server",
+      "entrypoint": "packages/server/src/cli.ts, packages/server/src/mcp.ts",
+      "stateChanges": [
+        "deterministic Assay and Seat transitions",
+        "budget monotonicity and hidden-grader isolation invariants"
+      ],
+      "core": true,
+      "owners": [
+        "packages/domain/src/Assay.model.ts",
+        "packages/domain/src/Assay/Assay.aggregate.ts",
+        "packages/domain/src/Seat/Seat.aggregate.ts",
+        "packages/domain/src/Money.ts",
+        "packages/server/src/cli.ts",
+        "packages/server/src/mcp.ts",
+        "packages/server/src/host.ts"
+      ],
+      "spec": "specs/paths.ts#domain-ledger",
+      "e2eTest": "packages/server/test/e2e.ts",
+      "unitTests": [
+        "packages/domain/test/Assay.story.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    },
+    {
+      "id": "cloud-terraloop",
+      "name": "AssayDO SQLite state machine, DO alarm heartbeat, MCP, and web assets",
+      "entrypoint": "packages/do/src/index.ts",
+      "stateChanges": [
+        "SQLite writes to loops, candidates, lessons, audit_log",
+        "DO alarm schedule and mechanical stop on gated/stopped",
+        "sealed SHA-256 chainDigest"
+      ],
+      "core": false,
+      "owners": [
+        "packages/do/src/index.ts",
+        "packages/do/src/scoring.ts",
+        "packages/do/wrangler.jsonc",
+        "packages/web/src/view.ts"
+      ],
+      "spec": "specs/paths.ts#cloud-terraloop",
+      "e2eTest": "specs/sqlite-trace.test.ts",
+      "unitTests": [
+        "packages/do/test/do.test.ts"
+      ],
+      "fuzzTests": [
+        "packages/runner/test/fuzz.test.ts"
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { trimSlash } from "./shared.ts";
+
 export type AccreteStep =
   | { readonly op: "read"; readonly path: string }
   | { readonly op: "write"; readonly path: string; readonly content: string }
@@ -38,8 +40,6 @@ export type AccreteRunReceipt = {
   readonly files: Readonly<Record<string, string>>;
   readonly logs: ReadonlyArray<AccreteLogEntry>;
 };
-
-const trimSlash = (url: string) => url.replace(/\/+$/, "");
 
 const parseReceipt = (url: string, body: Record<string, unknown>, fallbackMs: number): AccreteRunReceipt => {
   const logs = Array.isArray(body.logs) ? (body.logs as AccreteLogEntry[]) : [];

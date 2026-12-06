@@ -37,16 +37,36 @@ export const commitAll = (cwd: string, message: string) =>
 
 const SKIP_SEED_DIRS = new Set([".git", "node_modules", ".tmp", ".wrangler", ".assay-runs", ".imprint"]);
 
+const copyViaGitArchive = async (source: string, into: string): Promise<boolean> => {
+  if (!existsSync(join(source, ".git"))) return false;
+  const dirty = await git(source, ["status", "--porcelain"]);
+  if (dirty.code !== 0 || dirty.out.length > 0) return false;
+  const archive = Bun.spawn(["git", "-C", source, "archive", "--format=tar", "HEAD"], {
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const extract = Bun.spawn(["tar", "-x", "-C", into], {
+    stdin: archive.stdout,
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [archiveCode, extractCode] = await Promise.all([archive.exited, extract.exited]);
+  return archiveCode === 0 && extractCode === 0;
+};
+
 export const seedRepo = async (source: string, into: string): Promise<string> => {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
-  cpSync(source, into, {
-    recursive: true,
-    filter: (path) => {
-      const part = path.split("/").pop() ?? "";
-      return !SKIP_SEED_DIRS.has(part);
-    },
-  });
+  const archived = await copyViaGitArchive(source, into);
+  if (!archived) {
+    cpSync(source, into, {
+      recursive: true,
+      filter: (path) => {
+        const part = path.split("/").pop() ?? "";
+        return !SKIP_SEED_DIRS.has(part);
+      },
+    });
+  }
   await must(into, ["init", "-q", "-b", "main"]);
   const excludeFile = join(into, ".git", "info", "exclude");
   if (existsSync(excludeFile)) {

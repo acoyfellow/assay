@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "specDigest": "942b166be41f385d",
+  "entries": {
+    "quick-cli": {
+      "spec": "specs/paths.ts#quick-cli",
+      "ownerDigests": {
+        "packages/runner/src/cli.ts": "0af25f9b7cd0cd43",
+        "packages/runner/src/quick.ts": "adb02136ba265184",
+        "packages/runner/src/shared.ts": "b20a2a48bc8766e8"
+      }
+    },
+    "pi-extension": {
+      "spec": "specs/paths.ts#pi-extension",
+      "ownerDigests": {
+        "packages/pi-extension/index.ts": "4586514193673002",
+        "scripts/install-local.sh": "4fdb9f5101a1b230"
+      }
+    },
+    "fleet-run": {
+      "spec": "specs/paths.ts#fleet-run",
+      "ownerDigests": {
+        "packages/runner/src/Plan.ts": "e36f64d620a2b899",
+        "packages/runner/src/accrete.ts": "02030c40a79c31e1",
+        "packages/runner/src/git.ts": "8e96bdcf4f0bd47b",
+        "packages/runner/src/imprint.ts": "272eb2f6f3728b1b",
+        "packages/runner/src/relay.ts": "f90b32bb5ec90f05",
+        "packages/runner/src/run.ts": "ba2384ca8e92d0c7",
+        "packages/runner/src/sandbox.ts": "bcf0ef06f740cb83",
+        "packages/runner/src/scope-guard.ts": "6cb5c51ee01146ea",
+        "packages/runner/src/spore.ts": "aafd75a1429a30e0",
+        "packages/runner/src/warden-guard.ts": "35fbf32112811718",
+        "packages/runner/src/warden.ts": "2327738ec759a7d9"
+      }
+    },
+    "land-merge": {
+      "spec": "specs/paths.ts#land-merge",
+      "ownerDigests": {
+        "packages/runner/src/ast-merge.ts": "245560ffaeb5611c",
+        "packages/runner/src/claim-audit.ts": "9bb23ac396c341a6",
+        "packages/runner/src/land.ts": "61ca03e5f5ac0be4",
+        "packages/runner/src/lease.ts": "244189ced2b721ad",
+        "packages/runner/src/lower-bound.ts": "0bd70b4a9b4ba365",
+        "packages/runner/src/verdict.ts": "8ae232525d749e27"
+      }
+    },
+    "domain-ledger": {
+      "spec": "specs/paths.ts#domain-ledger",
+      "ownerDigests": {
+        "packages/domain/src/Assay.model.ts": "43b8ba5b56ea0bb0",
+        "packages/domain/src/Assay/Assay.aggregate.ts": "4a27a8acbb928b2e",
+        "packages/domain/src/Money.ts": "915a20554fa87b60",
+        "packages/domain/src/Seat/Seat.aggregate.ts": "13924080d11ce455",
+        "packages/server/src/cli.ts": "48c89bb852d0eb8e",
+        "packages/server/src/host.ts": "c813e01582c4589b",
+        "packages/server/src/mcp.ts": "1d449e5a30a71227"
+      }
+    },
+    "cloud-terraloop": {
+      "spec": "specs/paths.ts#cloud-terraloop",
+      "ownerDigests": {
+        "packages/do/src/index.ts": "12c7e37efb267f0d",
+        "packages/do/src/scoring.ts": "b2569790cabff8b4",
+        "packages/do/wrangler.jsonc": "9a4f4eaa1839d0ed",
+        "packages/web/src/view.ts": "254e6c67bf253232"
+      }
+    }
+  }
+}

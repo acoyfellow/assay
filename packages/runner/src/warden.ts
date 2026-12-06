@@ -1,10 +1,27 @@
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { HandwiredHybridGuard, type HybridVerdictLabel, trainBaseSequenceGuard } from "sundog/edge";
 
+const PACK_CACHE_PATH = join(tmpdir(), "assay-warden-pack-v1-seed7.bin");
 let cachedBasePack: Uint8Array | null = null;
 const basePackBytes = (): Uint8Array => {
-  if (!cachedBasePack) cachedBasePack = trainBaseSequenceGuard(7).bytes;
-  return cachedBasePack;
+  if (cachedBasePack) return cachedBasePack;
+  if (existsSync(PACK_CACHE_PATH)) {
+    try {
+      const bytes = new Uint8Array(readFileSync(PACK_CACHE_PATH));
+      if (bytes.byteLength >= 4096) {
+        cachedBasePack = bytes;
+        return bytes;
+      }
+    } catch {}
+  }
+  const trained = trainBaseSequenceGuard(7).bytes;
+  cachedBasePack = trained;
+  try {
+    writeFileSync(PACK_CACHE_PATH, trained);
+  } catch {}
+  return trained;
 };
 
 export type WardenLogEntry = {

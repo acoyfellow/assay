@@ -15,7 +15,6 @@ export type QuickAssayOptions = {
   readonly scope?: ReadonlyArray<string>;
   readonly branch?: string;
   readonly noLand?: boolean;
-  readonly cloud?: boolean;
 };
 
 export type InferredRepo = {
@@ -309,7 +308,7 @@ export const runQuickAssay = async (
     budgetUsd,
     repeat: attempts,
     ...(inferred.hasNodeModules ? { deps: inferred.root } : {}),
-    imprint: { maxMapBytes: 12000, maxSliceBytes: 12000 },
+    imprint: { maxMapBytes: 4096, maxSliceBytes: 8192 },
     warden: { maxSteps: 128, mode: "enforce" as const },
     lessons: true,
     test: testCmd,

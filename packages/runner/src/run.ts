@@ -1,12 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type BoardServer, startBoard } from "./board.ts";
@@ -21,6 +13,7 @@ import {
   promoteVerifiedTaskLesson,
 } from "./lessons.ts";
 import { inScope } from "./scope-guard.ts";
+import { linkWorkspaceDeps } from "./shared.ts";
 import { gradeDirectoryInSpore, type SporeGradeReceipt } from "./spore.ts";
 import { summarizeWardenLog, type WardenReceipt } from "./warden.ts";
 
@@ -292,23 +285,9 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   mkdirSync(runDir, { recursive: true });
   const hidden = (plan.hidden ?? []).map((path) => resolve(planDir, path));
   const depsRoot = plan.deps === undefined ? null : resolve(planDir, plan.deps);
-  const depsDir = depsRoot === null ? null : join(depsRoot, "node_modules");
   const linkDeps = (into: string) => {
-    if (depsRoot === null || depsDir === null || !existsSync(depsDir)) return;
-    rmSync(join(into, "node_modules"), { recursive: true, force: true });
-    symlinkSync(depsDir, join(into, "node_modules"));
-    for (const container of ["packages", "apps"]) {
-      const srcContainer = join(depsRoot, container);
-      if (!existsSync(srcContainer)) continue;
-      for (const pkg of readdirSync(srcContainer)) {
-        const srcNm = join(srcContainer, pkg, "node_modules");
-        const dstPkg = join(into, container, pkg);
-        if (existsSync(srcNm) && existsSync(dstPkg)) {
-          rmSync(join(dstPkg, "node_modules"), { recursive: true, force: true });
-          symlinkSync(srcNm, join(dstPkg, "node_modules"));
-        }
-      }
-    }
+    if (depsRoot === null) return;
+    linkWorkspaceDeps(depsRoot, into);
   };
   if (!upstreamFromEnv() && process.env.ASSAY_DIRECT_PROVIDER !== "1") {
     throw new Error(

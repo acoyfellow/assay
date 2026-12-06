@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { trimSlash } from "./shared.ts";
 
 export type SporeExecResult = {
   readonly stdout: string;
@@ -189,8 +190,6 @@ export const rankSporeCandidates = <T extends { readonly id: string; readonly sc
     if (a.score.rank !== b.score.rank) return a.score.rank - b.score.rank;
     return a.id.localeCompare(b.id);
   });
-
-const trimSlash = (url: string) => url.replace(/\/+$/, "");
 
 const sporeUrl = (baseUrl: string, path: string, box: string) =>
   `${trimSlash(baseUrl)}${path}?box=${encodeURIComponent(box)}`;
