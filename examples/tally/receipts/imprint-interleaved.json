@@ -1,0 +1,71 @@
+{
+  "measuredAt": "2026-12-06T18:38:33.548Z",
+  "model": "claude-haiku-4-5",
+  "plan": "examples/tally/plan-real.json",
+  "rows": [
+    {
+      "label": "A1",
+      "arm": "without-map",
+      "passed": 4,
+      "total": 6,
+      "turns": 88,
+      "lines": 749,
+      "usd": 0.423603,
+      "maxSeatMs": 94885,
+      "mapBytes": 0
+    },
+    {
+      "label": "B1",
+      "arm": "with-map",
+      "passed": 4,
+      "total": 6,
+      "turns": 88,
+      "lines": 572,
+      "usd": 0.394392,
+      "maxSeatMs": 78415,
+      "mapBytes": 0
+    },
+    {
+      "label": "A2",
+      "arm": "without-map",
+      "passed": 4,
+      "total": 6,
+      "turns": 109,
+      "lines": 733,
+      "usd": 0.5721,
+      "maxSeatMs": 95432,
+      "mapBytes": 0
+    },
+    {
+      "label": "B2",
+      "arm": "with-map",
+      "passed": 5,
+      "total": 6,
+      "turns": 93,
+      "lines": 618,
+      "usd": 0.394998,
+      "maxSeatMs": 69872,
+      "mapBytes": 0
+    }
+  ],
+  "summary": {
+    "withoutMap": {
+      "runs": 2,
+      "passed": 8,
+      "total": 12,
+      "turns": 197,
+      "lines": 1482,
+      "usd": 0.9957,
+      "meanWallS": 95.2
+    },
+    "withMap": {
+      "runs": 2,
+      "passed": 9,
+      "total": 12,
+      "turns": 181,
+      "lines": 1190,
+      "usd": 0.7894,
+      "meanWallS": 74.1
+    }
+  }
+}
