@@ -742,7 +742,11 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     };
     writeFileSync(
       join(runDir, "assay.json"),
-      JSON.stringify({ ...summary, planDir, test: plan.test ?? "" }, null, 2),
+      JSON.stringify(
+        { ...summary, planDir, test: plan.test ?? "", ...(depsRoot ? { depsRoot } : {}) },
+        null,
+        2,
+      ),
     );
     const ran = receipts.filter((receipt) => !receipt.gradeOutput.startsWith("not needed"));
     const passed = ran.filter((receipt) => receipt.passed).length;

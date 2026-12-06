@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { mergeTypeScript } from "./ast-merge.ts";
 import { auditSeatClaims, type SeatClaimAudit } from "./claim-audit.ts";
@@ -11,6 +11,7 @@ import { type SporeRailProof, verifySporeRail } from "./spore.ts";
 
 type FleetFile = {
   planDir?: string;
+  depsRoot?: string;
   assayId: string;
   base: string;
   runDir: string;
@@ -227,6 +228,26 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
           reason: `conflict: ${lastConflict}`,
         },
       );
+    }
+
+    if (fleet.depsRoot) {
+      const depsDir = join(fleet.depsRoot, "node_modules");
+      if (existsSync(depsDir)) {
+        rmSync(join(landDir, "node_modules"), { recursive: true, force: true });
+        symlinkSync(depsDir, join(landDir, "node_modules"));
+        for (const container of ["packages", "apps"]) {
+          const srcContainer = join(fleet.depsRoot, container);
+          if (!existsSync(srcContainer)) continue;
+          for (const pkg of readdirSync(srcContainer)) {
+            const srcNm = join(srcContainer, pkg, "node_modules");
+            const dstPkg = join(landDir, container, pkg);
+            if (existsSync(srcNm) && existsSync(dstPkg)) {
+              rmSync(join(dstPkg, "node_modules"), { recursive: true, force: true });
+              symlinkSync(srcNm, join(dstPkg, "node_modules"));
+            }
+          }
+        }
+      }
     }
 
     const command = fleet.test || "true";
