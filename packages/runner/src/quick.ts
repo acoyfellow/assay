@@ -28,9 +28,17 @@ export type InferredRepo = {
   readonly hasStandaloneTsconfig: boolean;
 };
 
+export type SeatNote = {
+  readonly seat: string;
+  readonly passed: boolean;
+  readonly changedLines: number;
+  readonly text: string;
+};
+
 export type QuickAssayResult = {
   readonly ok: boolean;
   readonly repoRoot: string;
+  readonly repoName: string;
   readonly runDir: string;
   readonly branch: string | null;
   readonly commit: string | null;
@@ -41,6 +49,7 @@ export type QuickAssayResult = {
   readonly wardenBlocked: number;
   readonly previewUrl: string | null;
   readonly accrete: AccreteRunReceipt | null;
+  readonly notes: ReadonlyArray<SeatNote>;
   readonly summary: FleetSummary;
   readonly landReceipt: LandReceipt | null;
 };
@@ -237,6 +246,30 @@ const applyPatchToLocalBranch = async (
   }
 };
 
+export const readSeatFinalText = (runDir: string, seat: string): string => {
+  const file = join(runDir, seat, "events.jsonl");
+  if (!existsSync(file)) return "";
+  let last = "";
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line) continue;
+    try {
+      const event = JSON.parse(line) as {
+        type?: string;
+        message?: { role?: string; content?: Array<{ type?: string; text?: string }> };
+      };
+      if (event.type === "message_end" && event.message?.role === "assistant") {
+        const text = (event.message.content ?? [])
+          .filter((part) => part.type === "text" && typeof part.text === "string")
+          .map((part) => part.text ?? "")
+          .join("\n")
+          .trim();
+        if (text) last = text;
+      }
+    } catch {}
+  }
+  return last;
+};
+
 export const runQuickAssay = async (
   prompt: string,
   options: QuickAssayOptions = {},
@@ -246,6 +279,8 @@ export const runQuickAssay = async (
 
   ensureRelayEnv();
   const inferred = await inferRepo(options.cwd ?? process.cwd());
+  const testCmd = options.test ?? inferred.testCommand;
+  console.log(`target  ${inferred.name} (${inferred.root}) · test: ${testCmd}`);
   const slug = slugifyPrompt(cleanPrompt);
   const runStamp = Date.now().toString(36);
   const workRoot = join(tmpdir(), "assay-runs", inferred.name);
@@ -253,7 +288,6 @@ export const runQuickAssay = async (
   mkdirSync(planDir, { recursive: true });
 
   const taskFile = join(planDir, "task.md");
-  const testCmd = options.test ?? inferred.testCommand;
   writeFileSync(
     taskFile,
     `${cleanPrompt}\n\nKeep changes minimal and focused. Verify with \`${testCmd}\` before finishing.\n`,
@@ -337,9 +371,17 @@ export const runQuickAssay = async (
     }
   }
 
+  const notes: SeatNote[] = summary.receipts.map((r) => ({
+    seat: r.seat,
+    passed: r.passed,
+    changedLines: r.changedLines,
+    text: readSeatFinalText(summary.runDir, r.seat),
+  }));
+
   return {
     ok: passedCount > 0 && (!landReceipt || landReceipt.test.passed),
     repoRoot: inferred.root,
+    repoName: inferred.name,
     runDir: summary.runDir,
     branch,
     commit,
@@ -350,6 +392,7 @@ export const runQuickAssay = async (
     wardenBlocked,
     previewUrl,
     accrete,
+    notes,
     summary,
     landReceipt,
   };

@@ -86,19 +86,28 @@ const execAssay = (
 
 export default function assayExtension(pi: ExtensionAPI) {
   pi.registerCommand("assay", {
-    description: 'Run guarded parallel attempts in the current repo and land a verified branch: /assay "fix X"',
+    description:
+      'Run guarded parallel attempts in a git repo and land a verified branch: /assay "fix X" [--cwd path]',
     handler: async (rawArgs, ctx) => {
       const tokens = splitArgs(rawArgs.trim());
       if (tokens.length === 0) {
-        ctx.ui.notify('Usage: /assay "fix the bug" [--n 2] [--budget 0.50] [--test "bun test"]', "warning");
+        ctx.ui.notify(
+          'Usage: /assay "fix the bug" [--cwd path] [--n 2] [--budget 0.50] [--test "bun test"]',
+          "warning",
+        );
         return;
       }
+      const cwdFlagIdx = tokens.findIndex((t) => t === "--cwd" || t === "-C");
+      const targetCwd = cwdFlagIdx >= 0 && tokens[cwdFlagIdx + 1] ? resolve(ctx.cwd, tokens[cwdFlagIdx + 1]!) : ctx.cwd;
       ctx.ui.setStatus?.("assay", "assay: running...");
-      ctx.ui.notify(`assay: starting in ${ctx.cwd}`, "info");
+      ctx.ui.notify(`assay: starting in ${targetCwd}`, "info");
       try {
-        const res = await execAssay(ctx.cwd, tokens);
-        const tail = res.output.split("\n").slice(-10).join("\n");
-        ctx.ui.notify(tail || (res.code === 0 ? "assay: done" : "assay: failed"), res.code === 0 ? "info" : "error");
+        const res = await execAssay(targetCwd, tokens);
+        const tail = res.output.split("\n").slice(-30).join("\n");
+        ctx.ui.notify(
+          tail || (res.code === 0 ? "assay: done" : "assay: failed"),
+          res.code === 0 ? "info" : "error",
+        );
       } finally {
         ctx.ui.setStatus?.("assay", undefined);
       }
@@ -109,11 +118,12 @@ export default function assayExtension(pi: ExtensionAPI) {
     name: "assay_do",
     label: "Assay",
     description:
-      "Delegate a coding task to 2+ isolated, Sundog-Warden-guarded parallel attempts in the current repo with Imprint priming and automatic test verification. Lands the winning fix onto a clean local branch assay/<slug> without touching the current working tree.",
+      "Delegate a coding task to 2+ isolated, Sundog-Warden-guarded parallel attempts in a git repo with Imprint priming and automatic test verification. Lands the winning fix onto a clean local branch assay/<slug> without touching the current working tree.",
     parameters: {
       type: "object",
       properties: {
-        prompt: { type: "string", description: "What to fix or build in the current repository." },
+        prompt: { type: "string", description: "What to fix or build in the repository." },
+        cwd: { type: "string", description: "Target repository path (defaults to current working directory)." },
         attempts: { type: "number", description: "Parallel attempts (default 2, max 6)." },
         budgetUsd: { type: "number", description: "Hard USD spend cap (default 0.50)." },
         test: { type: "string", description: "Override auto-detected test command." },
@@ -128,21 +138,25 @@ export default function assayExtension(pi: ExtensionAPI) {
     },
     execute: async (_id, params, signal, _onUpdate, ctx) => {
       const prompt = String(params.prompt ?? "").trim();
-      const cliArgs: string[] = [prompt];
+      const targetCwd =
+        typeof params.cwd === "string" && params.cwd.trim() ? resolve(ctx.cwd, params.cwd.trim()) : ctx.cwd;
+      const cliArgs: string[] = [prompt, "--cwd", targetCwd];
       if (typeof params.attempts === "number") cliArgs.push("--n", String(params.attempts));
       if (typeof params.budgetUsd === "number") cliArgs.push("--budget", String(params.budgetUsd));
       if (typeof params.test === "string" && params.test.trim()) cliArgs.push("--test", params.test.trim());
       if (Array.isArray(params.scope) && params.scope.length > 0) {
         cliArgs.push("--scope", params.scope.map(String).join(","));
       }
-      if (typeof params.branch === "string" && params.branch.trim()) cliArgs.push("--branch", params.branch.trim());
+      if (typeof params.branch === "string" && params.branch.trim()) {
+        cliArgs.push("--branch", params.branch.trim());
+      }
 
       ctx.ui.setStatus?.("assay", "assay: running...");
       try {
-        const res = await execAssay(ctx.cwd, cliArgs, signal);
+        const res = await execAssay(targetCwd, cliArgs, signal);
         return {
           content: [{ type: "text", text: res.output || `assay exited ${res.code}` }],
-          details: { exitCode: res.code },
+          details: { exitCode: res.code, cwd: targetCwd },
         };
       } finally {
         ctx.ui.setStatus?.("assay", undefined);

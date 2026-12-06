@@ -7,8 +7,8 @@ import { runFleet } from "./run.ts";
 import { findVerdict, verdictExitCode } from "./verdict.ts";
 
 const usage = `usage:
-  assay "<prompt>" [--n 2] [--budget 0.50] [--model ...] [--test "<cmd>"] [--scope a,b] [--branch name]
-                                       run guarded parallel attempts in the current repo and land a clean branch
+  assay "<prompt>" [--cwd path] [--n 2] [--budget 0.50] [--model ...] [--test "<cmd>"] [--scope a,b] [--branch name]
+                                       run guarded parallel attempts in a git repo and land a clean branch
   assay run <plan.json> [--out runs]   start a plan file
   assay status [--run <id>]            every agent: stage, turns, spend, last tool
   assay watch <seat>                   stream one agent's events
@@ -74,6 +74,7 @@ const table = (seats: ReadonlyArray<SeatView>) => {
 
 const parseQuickArgs = (tokens: ReadonlyArray<string>) => {
   const promptParts: string[] = [];
+  let cwd: string | undefined;
   let attempts: number | undefined;
   let budgetUsd: number | undefined;
   let model: string | undefined;
@@ -83,7 +84,8 @@ const parseQuickArgs = (tokens: ReadonlyArray<string>) => {
   let noLand = false;
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i] ?? "";
-    if (token === "--n" || token === "--attempts") attempts = Number(tokens[++i]);
+    if (token === "--cwd" || token === "-C") cwd = tokens[++i];
+    else if (token === "--n" || token === "--attempts") attempts = Number(tokens[++i]);
     else if (token === "--budget") budgetUsd = Number(tokens[++i]);
     else if (token === "--model") model = tokens[++i];
     else if (token === "--test") test = tokens[++i];
@@ -98,6 +100,7 @@ const parseQuickArgs = (tokens: ReadonlyArray<string>) => {
   }
   return {
     prompt: promptParts.join(" ").trim(),
+    ...(cwd !== undefined ? { cwd } : {}),
     ...(attempts !== undefined ? { attempts } : {}),
     ...(budgetUsd !== undefined ? { budgetUsd } : {}),
     ...(model !== undefined ? { model } : {}),
@@ -114,11 +117,18 @@ const main = async () => {
     const result = await runQuickAssay(parsed.prompt, parsed);
     console.log("");
     if (result.branch && result.commit) {
-      console.log(`branch  ${result.branch} (${result.commit.slice(0, 10)})`);
+      console.log(`branch  ${result.branch} (${result.commit.slice(0, 10)}) in ${result.repoName}`);
       if (result.diffStat) console.log(result.diffStat);
-      console.log(`inspect git diff HEAD..${result.branch}`);
+      console.log(`inspect git -C ${result.repoRoot} diff HEAD..${result.branch}`);
     } else {
-      console.log(`no branch landed (${result.passed}/${result.attempts} attempts passed)`);
+      console.log(
+        `no branch landed in ${result.repoName} (${result.passed}/${result.attempts} attempts passed)`,
+      );
+      const bestNote = result.notes.find((n) => n.passed && n.text) ?? result.notes.find((n) => n.text);
+      if (bestNote) {
+        const excerpt = bestNote.text.split("\n").slice(0, 24).join("\n").slice(0, 1400);
+        console.log(`\n--- ${bestNote.seat} report ---\n${excerpt}`);
+      }
     }
     if (result.previewUrl) console.log(`preview ${result.previewUrl}`);
     if (result.accrete) {
