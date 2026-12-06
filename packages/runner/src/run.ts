@@ -1,4 +1,12 @@
-import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type BoardServer, startBoard } from "./board.ts";
@@ -283,11 +291,24 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   const runDir = resolve(outRoot, assayId);
   mkdirSync(runDir, { recursive: true });
   const hidden = (plan.hidden ?? []).map((path) => resolve(planDir, path));
-  const depsDir = plan.deps === undefined ? null : resolve(planDir, plan.deps, "node_modules");
+  const depsRoot = plan.deps === undefined ? null : resolve(planDir, plan.deps);
+  const depsDir = depsRoot === null ? null : join(depsRoot, "node_modules");
   const linkDeps = (into: string) => {
-    if (depsDir === null) return;
+    if (depsRoot === null || depsDir === null || !existsSync(depsDir)) return;
     rmSync(join(into, "node_modules"), { recursive: true, force: true });
     symlinkSync(depsDir, join(into, "node_modules"));
+    for (const container of ["packages", "apps"]) {
+      const srcContainer = join(depsRoot, container);
+      if (!existsSync(srcContainer)) continue;
+      for (const pkg of readdirSync(srcContainer)) {
+        const srcNm = join(srcContainer, pkg, "node_modules");
+        const dstPkg = join(into, container, pkg);
+        if (existsSync(srcNm) && existsSync(dstPkg)) {
+          rmSync(join(dstPkg, "node_modules"), { recursive: true, force: true });
+          symlinkSync(srcNm, join(dstPkg, "node_modules"));
+        }
+      }
+    }
   };
   if (!upstreamFromEnv() && process.env.ASSAY_DIRECT_PROVIDER !== "1") {
     throw new Error(

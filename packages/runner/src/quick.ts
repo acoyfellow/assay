@@ -309,8 +309,8 @@ export const runQuickAssay = async (
     budgetUsd,
     repeat: attempts,
     ...(inferred.hasNodeModules ? { deps: inferred.root } : {}),
-    imprint: true,
-    warden: { maxSteps: 64, mode: "enforce" as const },
+    imprint: { maxMapBytes: 12000, maxSliceBytes: 12000 },
+    warden: { maxSteps: 128, mode: "enforce" as const },
     lessons: true,
     test: testCmd,
     seats: [
