@@ -784,6 +784,21 @@ export class AssayDO extends DurableObject<Env> {
         serverInfo: { name: "assay-do", version: "0.1.0" },
       });
     }
+    if (rpc.method.startsWith("notifications/")) {
+      return new Response(null, {
+        status: 202,
+        headers: { "access-control-allow-origin": "*" },
+      });
+    }
+    if (rpc.method === "ping") {
+      return reply({});
+    }
+    if (rpc.method === "resources/list") {
+      return reply({ resources: [] });
+    }
+    if (rpc.method === "prompts/list") {
+      return reply({ prompts: [] });
+    }
     if (rpc.method === "tools/list") {
       return reply({
         tools: [
@@ -986,8 +1001,31 @@ export class AssayDO extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    if (path === "/mcp" && request.method === "POST") {
-      return this.handleMcp(request);
+    if (path === "/mcp") {
+      if (request.method === "POST") return this.handleMcp(request);
+      if (request.method === "GET" && !(request.headers.get("accept") ?? "").includes("text/event-stream")) {
+        return json({
+          name: "assay",
+          version: "0.1.0",
+          protocolVersion: "2025-03-26",
+          transport: "streamable-http",
+          endpoint: "/mcp",
+          tools: [
+            "assay_start",
+            "assay_status",
+            "assay_warden_check",
+            "assay_lessons_match",
+            "assay_dispatch_spore",
+          ],
+        });
+      }
+      return new Response(null, {
+        status: 405,
+        headers: {
+          allow: "GET, POST, OPTIONS",
+          "access-control-allow-origin": "*",
+        },
+      });
     }
 
     if (path === "/api/loops/arm" && request.method === "POST") {
