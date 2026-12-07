@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { type AccreteRunReceipt, runAccreteTask } from "./accrete.ts";
@@ -274,6 +274,50 @@ export const readSeatFinalText = (runDir: string, seat: string): string => {
   return last;
 };
 
+export const pruneAssayRuns = (
+  workRoot: string,
+  options: { readonly keepDirs?: number; readonly pruneWorktreesIn?: string } = {},
+): { readonly removedWorktrees: number; readonly removedRuns: number } => {
+  let removedWorktrees = 0;
+  let removedRuns = 0;
+  const runDir = options.pruneWorktreesIn;
+  if (runDir && existsSync(runDir)) {
+    for (const heavy of ["repo.git", "land", "apply-worktree"]) {
+      const target = join(runDir, heavy);
+      if (existsSync(target)) {
+        rmSync(target, { recursive: true, force: true });
+        removedWorktrees += 1;
+      }
+    }
+    for (const entry of readdirSync(runDir)) {
+      const seatRepo = join(runDir, entry, "repo");
+      if (existsSync(seatRepo)) {
+        rmSync(seatRepo, { recursive: true, force: true });
+        removedWorktrees += 1;
+      }
+    }
+  }
+  const keepDirs = Math.max(1, options.keepDirs ?? 5);
+  if (existsSync(workRoot)) {
+    const entries = readdirSync(workRoot)
+      .map((name) => {
+        const full = join(workRoot, name);
+        try {
+          return { full, mtimeMs: statSync(full).mtimeMs };
+        } catch {
+          return null;
+        }
+      })
+      .filter((item): item is { full: string; mtimeMs: number } => item !== null)
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    for (const stale of entries.slice(keepDirs)) {
+      rmSync(stale.full, { recursive: true, force: true });
+      removedRuns += 1;
+    }
+  }
+  return { removedWorktrees, removedRuns };
+};
+
 export const runQuickAssay = async (
   prompt: string,
   options: QuickAssayOptions = {},
@@ -381,6 +425,8 @@ export const runQuickAssay = async (
     changedLines: r.changedLines,
     text: readSeatFinalText(summary.runDir, r.seat),
   }));
+
+  pruneAssayRuns(workRoot, { keepDirs: 5, pruneWorktreesIn: summary.runDir });
 
   return {
     ok: passedCount > 0 && (!landReceipt || landReceipt.test.passed),

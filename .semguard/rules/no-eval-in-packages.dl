@@ -1,0 +1,2 @@
+% Never call eval() inside Assay package source.
+ref(From, "eval", "call", File, Line), startsWith(File, "packages/"), !contains(File, "/test/")

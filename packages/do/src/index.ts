@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { HandwiredHybridGuard, trainBaseSequenceGuard } from "sundog/edge";
+import { ASSAY_MCP_TOOL_NAMES, handleAssayMcp, type McpSessionRecord, mcpCorsHeaders } from "./mcp.ts";
 import {
   matchLessonRows,
   type SeatScore,
@@ -171,6 +172,13 @@ export class AssayDO extends DurableObject<Env> {
         gate_passed INTEGER NOT NULL DEFAULT 0,
         chain_digest TEXT NOT NULL DEFAULT '',
         receipt_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS mcp_sessions (
+        session_id TEXT PRIMARY KEY,
+        protocol_version TEXT NOT NULL,
+        client_info TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
@@ -769,206 +777,50 @@ export class AssayDO extends DurableObject<Env> {
     await this.syncAlarm();
   }
 
-  private async handleMcp(request: Request): Promise<Response> {
-    const rpc = (await request.json()) as {
-      id?: string | number | null;
-      method: string;
-      params?: Record<string, unknown>;
-    };
-    const reply = (result: unknown) => json({ jsonrpc: "2.0", id: rpc.id ?? null, result });
-
-    if (rpc.method === "initialize") {
-      return reply({
-        protocolVersion: "2025-03-26",
-        capabilities: { tools: {} },
-        serverInfo: { name: "assay-do", version: "0.1.0" },
-      });
-    }
-    if (rpc.method.startsWith("notifications/")) {
-      return new Response(null, {
-        status: 202,
-        headers: { "access-control-allow-origin": "*" },
-      });
-    }
-    if (rpc.method === "ping") {
-      return reply({});
-    }
-    if (rpc.method === "resources/list") {
-      return reply({ resources: [] });
-    }
-    if (rpc.method === "prompts/list") {
-      return reply({ prompts: [] });
-    }
-    if (rpc.method === "tools/list") {
-      return reply({
-        tools: [
-          {
-            name: "assay_start",
-            description: "Create a durable Assay fleet ledger inside AssayDO SQLite.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                id: { type: "string" },
-                name: { type: "string" },
-                model: { type: "string" },
-                budgetUsd: { type: "number" },
-                seats: { type: "array" },
-              },
-              required: ["name", "model", "budgetUsd", "seats"],
-            },
-          },
-          {
-            name: "assay_status",
-            description: "Read the durable fleet status, ranked seats, digest, and warden counts.",
-            inputSchema: {
-              type: "object",
-              properties: { assayId: { type: "string" } },
-              required: ["assayId"],
-            },
-          },
-          {
-            name: "assay_warden_check",
-            description: "Check a seat tool call against inline Sundog HandwiredHybridGuard (32B state).",
-            inputSchema: {
-              type: "object",
-              properties: {
-                assayId: { type: "string" },
-                seat: { type: "string" },
-                tool: { type: "string" },
-                text: { type: "string" },
-              },
-              required: ["assayId", "seat", "tool", "text"],
-            },
-          },
-          {
-            name: "assay_lessons_match",
-            description: "Match verified Sundog lessons stored in DO SQLite for a task query.",
-            inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
-          },
-          {
-            name: "assay_dispatch_spore",
-            description: "Fork airgapped Spore Linux DOs, grade attempts, score traces, and seal digest.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                assayId: { type: "string" },
-                baseFiles: { type: "object" },
-                gradeCmd: { type: "string" },
-                candidates: { type: "array" },
-              },
-              required: ["assayId", "baseFiles", "gradeCmd", "candidates"],
-            },
-          },
-          {
-            name: "terraloop_arm",
-            description: "Arm a Cloud Terraloop inside AssayDO SQLite with a north star.",
-            inputSchema: {
-              type: "object",
-              properties: { id: { type: "string" }, northStar: { type: "string" } },
-              required: ["northStar"],
-            },
-          },
-          {
-            name: "terraloop_lock",
-            description: "Lock goal, gate, scope, proof, and start the DO Alarm heartbeat.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                loopId: { type: "string" },
-                goal: { type: "string" },
-                gate: { type: "string" },
-                scope: { type: "array" },
-                proof: { type: "string" },
-                heartbeatMs: { type: "number" },
-                maxTicks: { type: "number" },
-                imprintSha: { type: "string" },
-              },
-              required: ["loopId", "goal", "gate", "scope", "proof"],
-            },
-          },
-          {
-            name: "terraloop_status",
-            description: "Read the durable Cloud Terraloop phase, ticks, gate verdict, and chain digest.",
-            inputSchema: {
-              type: "object",
-              properties: { loopId: { type: "string" } },
-              required: ["loopId"],
-            },
-          },
-          {
-            name: "terraloop_tick",
-            description: "Run one heartbeat tick now and check the binary stop gate.",
-            inputSchema: {
-              type: "object",
-              properties: { loopId: { type: "string" } },
-              required: ["loopId"],
-            },
-          },
-          {
-            name: "terraloop_stop",
-            description: "Stop a Cloud Terraloop and delete its DO Alarm.",
-            inputSchema: {
-              type: "object",
-              properties: { loopId: { type: "string" } },
-              required: ["loopId"],
-            },
-          },
-          {
-            name: "accrete_run",
-            description:
-              "Run a compiled Accrete isolate tool (0 container-seconds) and return its hash receipt.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                url: { type: "string" },
-                kind: { type: "string" },
-              },
-            },
-          },
-        ],
-      });
-    }
-    if (rpc.method === "tools/call") {
-      const name = String(rpc.params?.name ?? "");
-      const args = (rpc.params?.arguments ?? {}) as Record<string, unknown>;
-      let out: unknown;
-      if (name === "assay_start") out = this.startAssay(args as unknown as StartAssayInput);
-      else if (name === "assay_status") out = this.getAssayStatus(String(args.assayId ?? ""));
-      else if (name === "assay_warden_check") {
-        out = this.checkWarden(
-          String(args.assayId ?? ""),
-          String(args.seat ?? args.attempt ?? ""),
-          String(args.tool ?? "bash"),
-          String(args.text ?? ""),
-        );
-      } else if (name === "assay_lessons_match") {
-        out = { lessons: matchLessonRows(this.allLessons(), String(args.query ?? "")) };
-      } else if (name === "assay_dispatch_spore") {
-        out = await this.dispatchSpore(String(args.assayId ?? ""), args as unknown as DispatchSporeInput);
-      } else if (name === "terraloop_arm") {
-        out = this.armLoop(args as unknown as ArmLoopInput);
-      } else if (name === "terraloop_lock") {
-        out = await this.lockLoop(String(args.loopId ?? ""), args as unknown as LockLoopInput);
-      } else if (name === "terraloop_status") {
-        out = this.getLoop(String(args.loopId ?? ""));
-      } else if (name === "terraloop_tick") {
-        out = await this.tickLoop(String(args.loopId ?? ""), "manual");
-      } else if (name === "terraloop_stop") {
-        out = await this.stopLoop(String(args.loopId ?? ""));
-      } else if (name === "accrete_run") {
-        out = await this.runAccrete(args as unknown as AccreteRunInput);
-      } else {
-        return json(
-          { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: `Unknown tool: ${name}` } },
-          400,
-        );
-      }
-      return reply({ content: [{ type: "text", text: JSON.stringify(out, null, 2) }] });
-    }
-    return json(
-      { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: "Method not found" } },
-      400,
+  private upsertMcpSession(sessionId: string, protocolVersion: string, clientInfo: string): McpSessionRecord {
+    const now = new Date().toISOString();
+    const existing = this.getMcpSession(sessionId);
+    const createdAt = existing?.createdAt ?? now;
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO mcp_sessions (session_id, protocol_version, client_info, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+      sessionId,
+      protocolVersion,
+      clientInfo,
+      createdAt,
+      now,
     );
+    return { sessionId, protocolVersion, clientInfo, createdAt, updatedAt: now };
+  }
+
+  private getMcpSession(sessionId: string): McpSessionRecord | null {
+    const row = this.ctx.storage.sql
+      .exec("SELECT * FROM mcp_sessions WHERE session_id = ?", sessionId)
+      .toArray()[0];
+    if (!row) return null;
+    return {
+      sessionId: String(row.session_id),
+      protocolVersion: String(row.protocol_version),
+      clientInfo: String(row.client_info ?? "{}"),
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+
+  private deleteMcpSession(sessionId: string) {
+    this.ctx.storage.sql.exec("DELETE FROM mcp_sessions WHERE session_id = ?", sessionId);
+  }
+
+  private handleMcp(request: Request): Promise<Response> {
+    return handleAssayMcp(request, {
+      upsertSession: (sid, proto, info) => this.upsertMcpSession(sid, proto, info),
+      getSession: (sid) => this.getMcpSession(sid),
+      deleteSession: (sid) => this.deleteMcpSession(sid),
+      startAssay: (args) => this.startAssay(args as unknown as StartAssayInput),
+      getAssayStatus: (assayId) => this.getAssayStatus(assayId),
+      checkWarden: (assayId, seat, tool, text) => this.checkWarden(assayId, seat, tool, text),
+      matchLessons: (query) => ({ lessons: matchLessonRows(this.allLessons(), query) }),
+      dispatchSpore: (assayId, args) => this.dispatchSpore(assayId, args as unknown as DispatchSporeInput),
+    });
   }
 
   override async fetch(request: Request): Promise<Response> {
@@ -983,14 +835,12 @@ export class AssayDO extends DurableObject<Env> {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    if (path === "/mcp") {
+      return this.handleMcp(request);
+    }
+
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        headers: {
-          "access-control-allow-origin": "*",
-          "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
-          "access-control-allow-headers": "content-type",
-        },
-      });
+      return new Response(null, { status: 204, headers: mcpCorsHeaders() });
     }
 
     if (path === "/api/stream" && request.headers.get("upgrade") === "websocket") {
@@ -999,33 +849,6 @@ export class AssayDO extends DurableObject<Env> {
       if (!client || !server) return json({ error: "websocket init failed" }, 500);
       this.ctx.acceptWebSocket(server);
       return new Response(null, { status: 101, webSocket: client });
-    }
-
-    if (path === "/mcp") {
-      if (request.method === "POST") return this.handleMcp(request);
-      if (request.method === "GET" && !(request.headers.get("accept") ?? "").includes("text/event-stream")) {
-        return json({
-          name: "assay",
-          version: "0.1.0",
-          protocolVersion: "2025-03-26",
-          transport: "streamable-http",
-          endpoint: "/mcp",
-          tools: [
-            "assay_start",
-            "assay_status",
-            "assay_warden_check",
-            "assay_lessons_match",
-            "assay_dispatch_spore",
-          ],
-        });
-      }
-      return new Response(null, {
-        status: 405,
-        headers: {
-          allow: "GET, POST, OPTIONS",
-          "access-control-allow-origin": "*",
-        },
-      });
     }
 
     if (path === "/api/loops/arm" && request.method === "POST") {
@@ -1137,13 +960,10 @@ export default {
         ok: true,
         sporeUrl: env.SPORE_URL ?? "https://spore.customer0.dev",
         accreteUrl: env.ACCRETE_URL ?? "https://accrete.customer0.dev",
+        mcpTransport: "streamable-http",
+        mcpHibernationSafe: true,
+        mcpTools: ASSAY_MCP_TOOL_NAMES,
         endpoints: [
-          "POST /api/loops/arm?board=<name>",
-          "POST /api/loops/:id/lock?board=<name>",
-          "GET  /api/loops/:id?board=<name>",
-          "POST /api/loops/:id/tick?board=<name>",
-          "POST /api/loops/:id/stop?board=<name>",
-          "POST /api/accrete/run?board=<name>",
           "POST /api/assays?board=<name>",
           "GET  /api/assays/:id?board=<name>",
           "POST /api/assays/:id/seats/:seat/warden?board=<name>",
@@ -1154,6 +974,8 @@ export default {
           "GET  /api/events?board=<name>&since=0",
           "WS   /api/stream?board=<name>",
           "POST /mcp?board=<name>",
+          "GET  /mcp?board=<name>",
+          "DELETE /mcp?board=<name>",
         ],
       });
     }

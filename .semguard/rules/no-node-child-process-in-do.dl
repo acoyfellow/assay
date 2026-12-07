@@ -1,0 +1,2 @@
+% Assay DO Worker must not import host Node.js child_process modules.
+ref(From, To, "use", File, Line), startsWith(File, "packages/do/src/"), startsWith(To, "node:child_process")

@@ -6,7 +6,7 @@
       "spec": "specs/paths.ts#quick-cli",
       "ownerDigests": {
         "packages/runner/src/cli.ts": "0af25f9b7cd0cd43",
-        "packages/runner/src/quick.ts": "c20c6699f3090f2c",
+        "packages/runner/src/quick.ts": "2b22bab97bb44728",
         "packages/runner/src/shared.ts": "b20a2a48bc8766e8"
       }
     },
@@ -59,7 +59,8 @@
     "cloud-terraloop": {
       "spec": "specs/paths.ts#cloud-terraloop",
       "ownerDigests": {
-        "packages/do/src/index.ts": "12c7e37efb267f0d",
+        "packages/do/src/index.ts": "3e0761fc6fd489f2",
+        "packages/do/src/mcp.ts": "23d6468af9d9e2c1",
         "packages/do/src/scoring.ts": "b2569790cabff8b4",
         "packages/do/wrangler.jsonc": "9a4f4eaa1839d0ed",
         "packages/web/src/view.ts": "254e6c67bf253232"

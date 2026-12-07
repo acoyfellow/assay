@@ -1,0 +1,2 @@
+% Pure Effect domain (packages/domain/src/) must not import runner or DO packages.
+ref(From, To, "use", File, Line), startsWith(File, "packages/domain/src/"), contains(To, "packages/runner")

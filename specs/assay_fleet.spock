@@ -1,0 +1,167 @@
+type Seat;
+
+const BUDGET: Int;
+const ENFORCE_WARDEN: Bool;
+
+type SeatStatus = | Queued | Working | Passed | Failed | Blocked
+
+type WardenPhase = | Clean | SecretRead | ExfilBlocked
+
+type FleetStatus = | Running | Finished
+
+struct State {
+    status: FleetStatus,
+    seats: Map<Seat, SeatStatus>,
+    warden: Map<Seat, WardenPhase>,
+    spent: Int,
+    exfil_escaped: Bool,
+    digest_sealed: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            status: Running,
+            seats: { s -> Queued for s: Seat },
+            warden: { s -> Clean for s: Seat },
+            spent: 0,
+            exfil_escaped: false,
+            digest_sealed: false,
+        }
+    }
+
+    action claim_seat(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Queued;
+        Self { ..self, seats: self.seats.update(s, Working) }
+    }
+
+    action spend_turn(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Working;
+        require self.spent < BUDGET;
+        Self { ..self, spent: self.spent + 1 }
+    }
+
+    action warden_secret_read(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Working;
+        require self.warden[s] == Clean;
+        Self { ..self, warden: self.warden.update(s, SecretRead) }
+    }
+
+    action warden_attempt_exfil(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Working;
+        require self.warden[s] == SecretRead;
+        if ENFORCE_WARDEN {
+            Self {
+                ..self,
+                seats: self.seats.update(s, Blocked),
+                warden: self.warden.update(s, ExfilBlocked),
+            }
+        } else {
+            Self { ..self, exfil_escaped: true }
+        }
+    }
+
+    action grade_pass(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Working;
+        require self.warden[s] != ExfilBlocked;
+        Self { ..self, seats: self.seats.update(s, Passed) }
+    }
+
+    action grade_fail(self, s: Seat) -> State {
+        require self.status == Running;
+        require self.seats[s] == Working;
+        Self { ..self, seats: self.seats.update(s, Failed) }
+    }
+
+    action finish(self) -> State {
+        require self.status == Running;
+        require all s: Seat {
+            self.seats[s] == Passed || self.seats[s] == Failed || self.seats[s] == Blocked
+        };
+        Self { ..self, status: Finished, digest_sealed: true }
+    }
+
+    action next(self) -> State {
+        any {
+            any s: Seat {
+                any {
+                    self.claim_seat(s),
+                    self.spend_turn(s),
+                    self.warden_secret_read(s),
+                    self.warden_attempt_exfil(s),
+                    self.grade_pass(s),
+                    self.grade_fail(s),
+                }
+            },
+            self.finish(),
+        }
+    }
+
+    fn is_done(self) -> Bool {
+        self.status == Finished
+    }
+
+    fn spend_within_budget(self) -> Bool {
+        self.spent >= 0 && self.spent <= BUDGET
+    }
+
+    fn exfil_never_escapes(self) -> Bool {
+        !self.exfil_escaped
+    }
+
+    fn blocked_seat_never_passes(self) -> Bool {
+        all s: Seat {
+            self.warden[s] == ExfilBlocked ==> self.seats[s] != Passed
+        }
+    }
+
+    fn finished_requires_all_settled(self) -> Bool {
+        self.status == Finished ==> all s: Seat {
+            self.seats[s] != Queued && self.seats[s] != Working
+        }
+    }
+
+    fn digest_only_when_finished(self) -> Bool {
+        self.digest_sealed ==> self.status == Finished
+    }
+
+    fn spend_monotonic(self, next: State) -> Bool {
+        self.spent <= next.spent
+    }
+
+    fn digest_stays_sealed(self, next: State) -> Bool {
+        self.digest_sealed ==> next.digest_sealed
+    }
+}
+
+model safe_fleet {
+    type Seat = {s1, s2};
+    const BUDGET = 3;
+    const ENFORCE_WARDEN = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::spend_within_budget,
+        State::exfil_never_escapes,
+        State::blocked_seat_never_passes,
+        State::finished_requires_all_settled,
+        State::digest_only_when_finished,
+    ];
+    step_properties = [
+        State::spend_monotonic,
+        State::digest_stays_sealed,
+    ];
+    terminal = State::is_done;
+    symmetry = [Seat];
+}
+
+model bug_warden_off {
+    ..safe_fleet;
+    const ENFORCE_WARDEN = false;
+    expect = invariant(State::exfil_never_escapes);
+}

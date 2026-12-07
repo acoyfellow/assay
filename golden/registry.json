@@ -4,7 +4,9 @@
     "golden/registry.json",
     "specs/checker.ts",
     "specs/paths.ts",
+    "specs/assay_fleet.spock",
     "specs/drift-lock.json",
+    "semguard.toml",
     "scripts/verify-specs.ts",
     "scripts/guard-laws.ts",
     "scripts/test-affected.ts",
@@ -34,7 +36,8 @@
       "spec": "specs/paths.ts#quick-cli",
       "e2eTest": "packages/runner/test/golden-e2e.test.ts",
       "unitTests": [
-        "packages/runner/test/quick.test.ts"
+        "packages/runner/test/quick.test.ts",
+        "packages/runner/test/prune.test.ts"
       ],
       "fuzzTests": [
         "packages/runner/test/fuzz.test.ts"
@@ -164,6 +167,7 @@
       "core": false,
       "owners": [
         "packages/do/src/index.ts",
+        "packages/do/src/mcp.ts",
         "packages/do/src/scoring.ts",
         "packages/do/wrangler.jsonc",
         "packages/web/src/view.ts"
@@ -171,7 +175,8 @@
       "spec": "specs/paths.ts#cloud-terraloop",
       "e2eTest": "specs/sqlite-trace.test.ts",
       "unitTests": [
-        "packages/do/test/do.test.ts"
+        "packages/do/test/do.test.ts",
+        "packages/do/test/mcp.test.ts"
       ],
       "fuzzTests": [
         "packages/runner/test/fuzz.test.ts"

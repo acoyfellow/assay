@@ -1,0 +1,2 @@
+% Retired terraloop_* and accrete_run MCP tools must not be registered in packages/do/src/mcp.ts.
+ref(From, To, _, File, Line), File = "packages/do/src/mcp.ts", startsWith(To, "terraloop_")
