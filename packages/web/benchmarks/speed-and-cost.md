@@ -28,7 +28,9 @@ A single real assay run, entirely live over HTTP, with 6 independent tool verifi
 | Sundog Warden exfil block | 1 live `BLOCK_EXFIL` caught at sub-millisecond latency (`bitExactReplay: true`) |
 | Spore Rail live promotion | 248 syscalls traced; broken Worker fixed live and verified over HTTP |
 | AssayDO Cloud Terraloop | Real DO `alarm()` heartbeat reached `gated` with SHA-256 `chainDigest` |
-| Proof completeness | All 6 tools and 2 agents passed; receipts in `examples/full-stack/receipts/` |
+| Proof completeness | All 6 tools and 2 agents verified via `proof/full-stack-live.sh` (`examples/full-stack/plan.json`) |
+| Formal Spock fleet + Warden check | 2 models (`201` states + negative bug model), `0.01s` (`spock test specs/assay_fleet.spock`) |
+| Semguard architectural Datalog check | `5` rules across `314` files, `1ms`, `0` violations (`semguard check`) |
 
 Each tool (Imprint context, Warden isolation, Spore tracing, Accrete tsc, Sundog exfil block, AssayDO promotion) validated live in a single run. No mocks. No pre-recorded traces.
 
@@ -47,4 +49,4 @@ bash proof/golden-gate.sh
 bash proof/full-stack-live.sh
 ```
 
-The baseline results are in `.tmp/perf/after.json`. The full-stack receipts are in `examples/full-stack/receipts/`.
+`bench-baseline.ts after` writes a local snapshot to `.tmp/perf/after.json` (gitignored). The live 6-tool runner is `proof/full-stack-live.sh` with `examples/full-stack/plan.json`.

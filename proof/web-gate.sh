@@ -17,15 +17,33 @@ echo "== vite build"
 
 echo "== preview"
 mkdir -p "$root/.tmp"
-(cd packages/web && bun run preview > "$root/.tmp/preview.log" 2>&1) &
+PORT="$(node -e 'const net = require("node:net"); const s = net.createServer(); s.listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); });')"
+(cd packages/web && npx vite preview --host 127.0.0.1 --port "$PORT" --strictPort > "$root/.tmp/preview.log" 2>&1) &
 preview=$!
-trap 'kill $preview 2>/dev/null; pkill -f "vite preview --port 4174" 2>/dev/null || true' EXIT
-for _ in $(seq 1 50); do curl -sf http://localhost:4174/ > /dev/null && break; sleep 0.2; done
+trap 'kill $preview 2>/dev/null || true' EXIT
+ready=0
+for _ in $(seq 1 50); do
+  if ! kill -0 "$preview" 2>/dev/null; then
+    echo "preview server exited early:"
+    cat "$root/.tmp/preview.log"
+    exit 1
+  fi
+  if curl -sf "http://127.0.0.1:$PORT/" > /dev/null; then
+    ready=1
+    break
+  fi
+  sleep 0.2
+done
+if [ "$ready" -ne 1 ]; then
+  echo "preview server failed to become ready on port $PORT"
+  cat "$root/.tmp/preview.log"
+  exit 1
+fi
 
 echo "== routes, numbers, screenshots"
-bun packages/web/test/pages.ts
+WEB_URL="http://127.0.0.1:$PORT" bun packages/web/test/pages.ts
 
 echo "== hero plays, pauses, rests"
-BASE_URL=http://localhost:4174 bun packages/web/test/hero.ts
+BASE_URL="http://127.0.0.1:$PORT" bun packages/web/test/hero.ts
 
 echo "WEB GATE PASS"

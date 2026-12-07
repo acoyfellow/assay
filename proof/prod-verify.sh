@@ -22,7 +22,7 @@ fi
 
 (cd packages/web && bun test/audit.ts "$PROD_URL")
 
-ASSAY_DO_URL="$PROD_URL" node packages/do/scripts/prove-cloud-terraloop.mjs
+ASSAY_DO_URL="$PROD_URL" node packages/do/scripts/prove-mcp-live.mjs
 
 bash proof/gate.sh
 

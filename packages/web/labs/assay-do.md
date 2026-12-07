@@ -1,29 +1,43 @@
 ---
 title: AssayDO
-description: The whole assay control plane in one SQLite Durable Object. Locked contracts, DO Alarm heartbeats, REST, WebSocket, and MCP.
+description: The hosted assay control plane in one SQLite Durable Object: evals, Spore fleet grading, Sundog Warden, verified lessons, and hibernation-safe Streamable-HTTP MCP.
 order: 5
 ---
 
-`packages/do` puts the Cloud Terraloop state machine, DO Alarm heartbeat, Warden, lessons, Accrete bridge, and Spore dispatch in one Durable Object. Each board name gets its own instance and its own SQLite database.
+`packages/do` puts the Assay eval ledger, Sundog Warden, verified lessons, Spore grading dispatch, and hibernation-safe Streamable-HTTP MCP (`packages/do/src/mcp.ts`) in one Durable Object. Each `board` name gets its own instance and its own SQLite database (including an `mcp_sessions` table so `Mcp-Session-Id` survives DO hibernation and cold starts).
+
+## MCP surface (5 tools)
+
+`https://assay.customer0.dev/mcp?board=<name>` supports Streamable HTTP (`POST`, `GET` SSE, `DELETE`) and exposes exactly five Assay tools:
+
+- `assay_start` — start a tracked eval run
+- `assay_status` — inspect run score, attempts, and sealed digest
+- `assay_warden_check` — evaluate a tool call through Sundog Warden
+- `assay_lessons_match` — retrieve verified `FAIL -> PASS` lessons for a query
+- `assay_dispatch_spore` — fan out candidate attempts to Spore DOs and score them
+
+Duplicate outer-loop (`terraloop_*`) and standalone `accrete_run` MCP tools have been retired from `/mcp` and return JSON-RPC `-32601`. Verify live against production with:
+
+```sh
+node packages/do/scripts/prove-mcp-live.mjs
+```
 
 ## Endpoints
 
 ```text
-POST /api/loops/arm?board=<name>
-POST /api/loops/:id/lock?board=<name>
-GET  /api/loops/:id?board=<name>
-POST /api/loops/:id/tick?board=<name>
-POST /api/loops/:id/stop?board=<name>
-POST /api/accrete/run?board=<name>
+GET  /health
 POST /api/assays?board=<name>
 GET  /api/assays/:id?board=<name>
 POST /api/assays/:id/seats/:attempt/warden?board=<name>
 POST /api/assays/:id/dispatch-spore?board=<name>
+GET  /api/lessons?board=<name>
 POST /api/lessons/promote?board=<name>
 POST /api/lessons/match?board=<name>
 GET  /api/events?board=<name>&since=0
 WS   /api/stream?board=<name>
 POST /mcp?board=<name>
+GET  /mcp?board=<name>
+DELETE /mcp?board=<name>
 ```
 
 ## Try the Warden

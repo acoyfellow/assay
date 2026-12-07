@@ -23,7 +23,7 @@ bash scripts/install-local.sh
   ```
 - **Pi extension (`~/.pi/agent/extensions/assay`)**: run `/reload` in Pi, then use `/assay "fix the flaky retry backoff"` (or let Pi call the `assay_do` tool).
 
-No `plan.json` required. Assay infers your test command, enables Imprint + Sundog Warden + key-isolated relay by default, runs Accrete `tsc` (`0` container-s) or Spore Rail preview when the repo fits, and lands the passing diff onto a clean branch `assay/<slug>` without touching your working tree.
+No `plan.json` required. Assay infers your test command, enables Imprint + Sundog Warden + key-isolated relay by default, runs Accrete `tsc` (`0` container-s) or Spore Rail preview when the repo fits, lands the passing diff onto a clean branch `assay/<slug>` without touching your working tree, and auto-prunes heavy temp worktrees in `$TMPDIR/assay-runs` while keeping compact receipts.
 
 Set `ANTHROPIC_API_KEY` (or configure `~/.assay/relay.json` for a custom Anthropic-compatible gateway).
 

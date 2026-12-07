@@ -14,25 +14,40 @@ Coding agents, checked by tests they never see. The passing work lands on your b
 
 ## Where it runs
 
-On your machine, or in any Linux container with git, bun and bubblewrap. Agents are [Pi](https://pi.dev) processes, each in its own git worktree. Nothing is uploaded. There is no assay server or account.
+On your machine, or in any Linux container with git, bun and bubblewrap. Agents are [Pi](https://pi.dev) processes, each in its own git worktree, with temporary worktrees auto-pruned after each quick run while keeping receipts. For hosted fleet grading, lessons, and Streamable-HTTP MCP, `packages/do` runs the same control plane in a Cloudflare Durable Object (`https://assay.customer0.dev/mcp`).
 
 ## Install
 
-No npm package yet. Clone it:
+No npm package yet. Clone it and install the local CLI + Pi extension:
 
 ```sh
 git clone https://github.com/acoyfellow/assay
 cd assay && bun install
+bash scripts/install-local.sh
 ```
 
-Point the relay at your provider. The token stays with assay, never with the agents:
+Point the relay at your provider (`ANTHROPIC_API_KEY` or `~/.assay/relay.json`). The token stays with assay, never with the agents:
 
 ```sh
+export ANTHROPIC_API_KEY=...
+# or point the relay at a custom Anthropic-compatible gateway:
 export ASSAY_UPSTREAM_URL=https://api.anthropic.com
 export ASSAY_UPSTREAM_TOKEN_COMMAND='cat ~/.secrets/anthropic'
 ```
 
+## Daily driver (zero config)
+
+Sit in any git repository and run one command:
+
+```sh
+assay "fix the flaky retry backoff"
+```
+
+Assay infers your test command, primes attempts with Imprint, guards every tool call with Sundog Warden, lands the verified diff onto a clean local branch `assay/<slug>` without touching your working tree, and prunes heavy temp worktrees in `$TMPDIR/assay-runs` while retaining compact receipts.
+
 ## From a chat, in Pi
+
+With `scripts/install-local.sh`, run `/reload` in Pi and use `/assay "<prompt>"` or let Pi call `assay_do`. For full interactive plan mode:
 
 ```sh
 pi -e packages/pi/src/index.ts
@@ -74,19 +89,23 @@ Each has a plan, tasks, a hidden test, a known good fix and the receipts from a 
 | Path | What |
 |---|---|
 | `packages/domain` | The books: budget, holds, receipts, grades, score. Built with [Alchemy Domain](https://alchemy.run/domain). |
-| `packages/server` | The ledger CLI and MCP server, both made from one Api |
-| `packages/runner` | Agents in git worktrees, the model relay, the control server, `land` |
-| `packages/pi` | assay mode for Pi |
-| `packages/web` | assay.customer0.dev |
-| `examples/` | The tally repo and the recipes |
+| `packages/server` | The local ledger CLI and MCP server, both made from one Api |
+| `packages/runner` | Agents in git worktrees, zero-config daily driver (`quick.ts`), Imprint priming, Sundog Warden, model relay, `land`, worktree auto-pruning |
+| `packages/do` | Cloudflare Durable Object (`AssayDO`) serving Streamable-HTTP MCP (5 hibernation-safe Assay tools), Spore grading dispatch, Warden, and verified lessons |
+| `packages/pi` | Interactive assay mode for Pi |
+| `packages/pi-extension` | `/assay` command and `assay_do` tool extension for Pi |
+| `packages/web` | `assay.customer0.dev` docs, benchmarks, and labs |
+| `specs/` & `.semguard/` | Formal state-machine specs, Spock fleet + Warden model (`specs/assay_fleet.spock`), trace checks, and Semguard Datalog architectural rules |
+| `examples/` | The tally repo, full-stack live proof, and recipes |
 | `proof/` | The gates |
 
 ## Checks
 
 ```sh
-bash proof/gate.sh       # domain, server, runner, recipes
-bash proof/pi-gate.sh    # assay mode in Pi
-bash proof/web-gate.sh   # the site
+bash proof/golden-gate.sh # ADRs, formal specs, drift lock, Spock model+trace, Semguard, fuzz, budgets
+bash proof/gate.sh        # tsc, biome, domain, server E2E, runner, DO/MCP, recipes
+bash proof/web-gate.sh    # build, preview, Playwright routes/hero audit
+bash proof/prod-verify.sh # live https://assay.customer0.dev HTTP + Streamable-HTTP MCP proof
 ```
 
 ## License

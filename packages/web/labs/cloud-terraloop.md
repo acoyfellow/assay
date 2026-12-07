@@ -4,6 +4,8 @@ description: Lock a contract, start a Durable Object Alarm heartbeat, and let Im
 order: 1.5
 ---
 
+> **Boundary note:** Assay focuses on evals, Spore fleet grading, Sundog Warden, and verified lessons. Outer-loop orchestration belongs to the caller (such as a mission runner), so the old `terraloop_*` and `accrete_run` MCP tools have been retired from `https://assay.customer0.dev/mcp`. The REST `/api/loops/*` Durable Object alarm lab below remains documented for reference.
+
 A **terraloop** is a locked contract plus a heartbeat that keeps checking work until a binary stop gate passes. Locally, `terraloop-mode` drives that loop while your Pi session is open. In the cloud, **`AssayDO` runs the same contract on a Durable Object Alarm**, so the heartbeat keeps ticking even when your laptop is closed.
 
 ## How the pieces fit

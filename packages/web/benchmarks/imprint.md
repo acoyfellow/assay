@@ -12,19 +12,18 @@ order: 2
 
 ### Per-run breakdown
 
-| Run | Arm | Passed | Tasks | Turns | Lines | Cost | Wall time |
-|---|---|---|---|---|---|---|---|
-| A1 | Without map | 4/6 | 3/3 | 88 | 749 | $0.4236 | 94.9s |
-| B1 | With map | 4/6 | 3/3 | 88 | 572 | $0.3944 | 78.4s |
-| A2 | Without map | 4/6 | 2/3 | 109 | 733 | $0.5721 | 95.4s |
-| B2 | With map | 5/6 | 3/3 | 93 | 618 | $0.3950 | 69.9s |
+| Run | Arm | Passed attempts | Turns | Lines | Cost | Wall time |
+|---|---|---:|---:|---:|---:|---:|
+| A1 | Without map | 4/6 | 88 | 749 | $0.4236 | 94.9s |
+| B1 | With map | 4/6 | 88 | 572 | $0.3944 | 78.4s |
+| A2 | Without map | 4/6 | 109 | 733 | $0.5721 | 95.4s |
+| B2 | With map | 5/6 | 93 | 618 | $0.3950 | 69.9s |
 
 ### Aggregate comparison
 
-| Metric | Without map (A1+A2) | With map (B1+B2) | Improvement |
-|---|---|---|---|
-| Passed | 8/12 | 9/12 | +1 |
-| Tasks solved | 5/6 | 6/6 | +1 task |
+| Metric | Without map (A1+A2) | With map (B1+B2) | Delta |
+|---|---:|---:|---:|
+| Passed attempts | 8/12 | 9/12 | +1 |
 | Turns | 197 | 181 | -8.1% |
 | Lines changed | 1,482 | 1,190 | -19.7% |
 | Total cost | $0.9957 | $0.7894 | -20.7% |
@@ -43,9 +42,10 @@ Before interleaving, we ran two separate arms on `domain-race` and `tally`. Thes
 
 ## What this does not show
 
-- **Interleaving controls time only.** Even back-to-back runs can experience API variance. Only a large-N statistical test, repeated over many days, would show statistical significance.
+- **Small sample size (`n=2` pairs).** Interleaving controls time order, not statistical significance. Only a larger multi-day trial would establish confidence intervals.
+- **Unrecorded `mapBytes` on the `2026-12-06` receipt.** The committed JSON from that run recorded `mapBytes: 0` before map-size instrumentation was added; `scripts/bench-interleaved.ts` now fails closed on non-zero exit codes, records per-task pass counts, and asserts non-empty `mapBytes` for `with-map` runs going forward.
 - **Smaller repos.** `tally` (20 files) and `domain-race` (30 files) are cheap to explore. The map benefit should be larger on 500+ file monorepos where exploration is expensive.
-- **Easy tasks.** Everything passed in both arms. The tasks may not be hard enough to show whether the map helps an agent recover from a mistake or navigate unfamiliar code better.
+- **Partial failures in the interleaved run.** Unlike the earlier non-interleaved baseline (where every attempt passed), the interleaved run passed `8/12` without map and `9/12` with map.
 - **One model, one harness.** Haiku only. Other models may interact differently with the prompt cost of the map.
 
 ## Run it yourself
