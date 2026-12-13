@@ -20,6 +20,7 @@ echo "== 5. Golden-path E2E, boundary fuzz, Spock model+trace, SQLite write-trac
 (cd packages/runner && bun test test/golden-e2e.test.ts test/fuzz.test.ts test/prune.test.ts)
 bun test specs/sqlite-trace.test.ts specs/spock-trace.test.ts
 spock test specs/assay_fleet.spock
+spock test specs/assay_race.spock
 semguard check --root "$root"
 
 echo "GOLDEN GATE PASS"

@@ -90,22 +90,23 @@ Each has a plan, tasks, a hidden test, a known good fix and the receipts from a 
 |---|---|
 | `packages/domain` | The books: budget, holds, receipts, grades, score. Built with [Alchemy Domain](https://alchemy.run/domain). |
 | `packages/server` | The local ledger CLI and MCP server, both made from one Api |
-| `packages/runner` | Agents in git worktrees, zero-config daily driver (`quick.ts`), Imprint priming, Sundog Warden, model relay, `land`, worktree auto-pruning |
+| `packages/runner` | Agents in git worktrees, zero-config daily driver (`quick.ts`), APFS `clonefile` bare seeding, binary `.imp` Imprint index, pre-compiled V8 `.aqbc` bytecode hidden grader, `RaceCoordinator` mid-flight relay abort, `$0` speculative hunk grafting, Sundog Warden, `land`, worktree auto-pruning |
 | `packages/do` | Cloudflare Durable Object (`AssayDO`) serving Streamable-HTTP MCP (5 hibernation-safe Assay tools), Spore grading dispatch, Warden, and verified lessons |
 | `packages/pi` | Interactive assay mode for Pi |
 | `packages/pi-extension` | `/assay` command and `assay_do` tool extension for Pi |
 | `packages/web` | `assay.customer0.dev` docs, benchmarks, and labs |
-| `specs/` & `.semguard/` | Formal state-machine specs, Spock fleet + Warden model (`specs/assay_fleet.spock`), trace checks, and Semguard Datalog architectural rules |
+| `specs/` & `.semguard/` | Formal state-machine specs, Spock fleet + race models (`specs/assay_fleet.spock`, `specs/assay_race.spock`), trace checks, and Semguard Datalog architectural rules |
 | `examples/` | The tally repo, full-stack live proof, and recipes |
 | `proof/` | The gates |
 
 ## Checks
 
 ```sh
-bash proof/golden-gate.sh # ADRs, formal specs, drift lock, Spock model+trace, Semguard, fuzz, budgets
-bash proof/gate.sh        # tsc, biome, domain, server E2E, runner, DO/MCP, recipes
-bash proof/web-gate.sh    # build, preview, Playwright routes/hero audit
-bash proof/prod-verify.sh # live https://assay.customer0.dev HTTP + Streamable-HTTP MCP proof
+bash proof/bytecode-gate.sh # Spock race model, APFS CoW seed, .imp binary index, .aqbc grader, relay abort, $0 graft
+bash proof/golden-gate.sh   # ADRs, formal specs, drift lock, Spock models+trace, Semguard, fuzz, budgets
+bash proof/gate.sh          # tsc, biome, domain, server E2E, runner, DO/MCP, recipes
+bash proof/web-gate.sh      # build, preview, Playwright routes/hero audit
+bash proof/prod-verify.sh   # live https://assay.customer0.dev HTTP + Streamable-HTTP MCP proof
 ```
 
 ## License

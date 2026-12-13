@@ -26,6 +26,8 @@ export type RelayCall = {
 export type Relay = {
   readonly url: string;
   readonly seatKey: (seat: string) => string;
+  readonly abortSeat: (seat: string, reason: string) => number;
+  readonly isAborted: (seat: string) => boolean;
   readonly spentUsd: () => number;
   readonly calls: () => ReadonlyArray<RelayCall>;
   readonly stop: () => void;
@@ -82,6 +84,8 @@ const refuse = (status: number, message: string) =>
 
 export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: string): Relay => {
   const keys = new Map<string, string>();
+  const abortedSeats = new Map<string, string>();
+  const inflightBySeat = new Map<string, Set<AbortController>>();
   const calls: RelayCall[] = [];
   let spent = 0;
   let pendingWorstCase = 0;
@@ -124,6 +128,11 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
       if (!seat) {
         record({ ...base, status: 401, refused: "unknown seat key" });
         return refuse(401, "unknown seat key");
+      }
+      const abortReason = abortedSeats.get(seat);
+      if (abortReason) {
+        record({ ...base, status: 409, refused: `aborted: ${abortReason}` });
+        return refuse(409, `seat ${seat} aborted: ${abortReason}`);
       }
       const google = request.method === "POST" ? googleRoute(url.pathname) : null;
       const anthropic = request.method === "POST" && url.pathname.endsWith("/v1/messages");
@@ -170,14 +179,27 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
         const beta = request.headers.get("anthropic-beta");
         if (beta) headers.set("anthropic-beta", beta);
       }
+      const controller = new AbortController();
+      const seatInflight = inflightBySeat.get(seat) ?? new Set<AbortController>();
+      seatInflight.add(controller);
+      inflightBySeat.set(seat, seatInflight);
       const response = await fetch(targetUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(payload),
-      }).catch((error: Error) => refuse(502, `upstream: ${error.message}`));
+        signal: controller.signal,
+      })
+        .catch((error: Error) => {
+          const reason = abortedSeats.get(seat);
+          if (reason) return refuse(409, `seat ${seat} aborted mid-flight: ${reason}`);
+          return refuse(502, `upstream: ${error.message}`);
+        })
+        .finally(() => {
+          seatInflight.delete(controller);
+        });
       if (!response.body) {
         pendingWorstCase -= worstCase;
-        record({ ...base, model, status: response.status, refused: "" });
+        record({ ...base, model, status: response.status, refused: abortedSeats.get(seat) ?? "" });
         return response;
       }
       const [toAgent, toMeter] = response.body.tee();
@@ -210,6 +232,19 @@ export const startRelay = (upstream: Upstream, limits: RelayLimits, logFile: str
       keys.set(key, seat);
       return key;
     },
+    abortSeat: (seat, reason) => {
+      abortedSeats.set(seat, reason);
+      const active = inflightBySeat.get(seat);
+      if (!active) return 0;
+      let count = 0;
+      for (const ctrl of active) {
+        ctrl.abort(reason);
+        count += 1;
+      }
+      active.clear();
+      return count;
+    },
+    isAborted: (seat) => abortedSeats.has(seat),
     spentUsd: () => spent,
     calls: () => [...calls],
     stop: () => server.stop(true),

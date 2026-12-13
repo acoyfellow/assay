@@ -20,12 +20,12 @@
     "fleet-run": {
       "spec": "specs/paths.ts#fleet-run",
       "ownerDigests": {
-        "packages/runner/src/Plan.ts": "e36f64d620a2b899",
+        "packages/runner/src/Plan.ts": "abf4a083ecaaf00d",
         "packages/runner/src/accrete.ts": "02030c40a79c31e1",
-        "packages/runner/src/git.ts": "8e96bdcf4f0bd47b",
-        "packages/runner/src/imprint.ts": "272eb2f6f3728b1b",
-        "packages/runner/src/relay.ts": "f90b32bb5ec90f05",
-        "packages/runner/src/run.ts": "ba2384ca8e92d0c7",
+        "packages/runner/src/git.ts": "abe2a89b16fd1e5a",
+        "packages/runner/src/imprint.ts": "c2fa118ac397d39c",
+        "packages/runner/src/relay.ts": "e4f76c7b45246615",
+        "packages/runner/src/run.ts": "9cf62abc25c57135",
         "packages/runner/src/sandbox.ts": "bcf0ef06f740cb83",
         "packages/runner/src/scope-guard.ts": "6cb5c51ee01146ea",
         "packages/runner/src/spore.ts": "aafd75a1429a30e0",
@@ -38,7 +38,7 @@
       "ownerDigests": {
         "packages/runner/src/ast-merge.ts": "245560ffaeb5611c",
         "packages/runner/src/claim-audit.ts": "9bb23ac396c341a6",
-        "packages/runner/src/land.ts": "61ca03e5f5ac0be4",
+        "packages/runner/src/land.ts": "73aca5c39caae36c",
         "packages/runner/src/lease.ts": "244189ced2b721ad",
         "packages/runner/src/lower-bound.ts": "0bd70b4a9b4ba365",
         "packages/runner/src/verdict.ts": "8ae232525d749e27"

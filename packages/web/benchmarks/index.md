@@ -6,12 +6,13 @@ order: 1
 
 Every number here comes from receipts in the repo. Each run uses hidden graders and a relay that holds the model key.
 
+- **[Speed & Cost + Bytecode Assay](/benchmarks/speed-and-cost/)**: APFS `clonefile` bare seeding (`17.83ms`, `57x` faster), binary `.imp` Imprint load (`0.31ms`, `845x` faster), pre-compiled V8 `.aqbc` hidden grading (`0.297ms`), `$0.00` speculative hunk grafting (`0.296ms`), and a 24-attempt live `claude-haiku-4-5` interleaved A/B (`-35.2%` fleet spend, `-65.3%` spend and `-73.7%` wall time per solved task).
 - **[Imprint A/B](/benchmarks/imprint/)**: 24-attempt interleaved A/B (`A1 -> B1 -> A2 -> B2`) on `tally` — `-20.7%` cost, `-22.2%` wall time, `-19.7%` lines changed, `9/12` vs `8/12` passed (`6/6` vs `5/6` tasks solved).
-- **[Speed & Cost](/benchmarks/speed-and-cost/)**: harness cold-start and prompt-budget wins (`397.2ms -> 1.7ms` Warden boot, `1,193ms -> 486.4ms` repo seed, `-65.3%` quick-mode prompt bytes) plus zero-container 6-tool live receipts.
 
 ## Run them yourself
 
 ```sh
+bash proof/bytecode-gate.sh
+bun scripts/bench-bytecode-ab.ts examples/tally/plan-real.json 2
 bun scripts/bench-interleaved.ts
-bun scripts/bench-baseline.ts after
 ```

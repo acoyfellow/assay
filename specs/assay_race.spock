@@ -1,0 +1,155 @@
+const MAX_SPEND: Int;
+const LEAK_ALLOWED: Bool;
+const ZOMBIE_SPEND_ALLOWED: Bool;
+
+struct State {
+    seat1_running: Bool,
+    seat2_running: Bool,
+    seat1_aborted: Bool,
+    seat2_aborted: Bool,
+    seat1_spend: Int,
+    seat2_spend: Int,
+    seat1_spend_at_abort: Int,
+    seat2_spend_at_abort: Int,
+    winner: Int,
+    bytecode_passed: Bool,
+    leaked_hidden: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            seat1_running: true,
+            seat2_running: true,
+            seat1_aborted: false,
+            seat2_aborted: false,
+            seat1_spend: 0,
+            seat2_spend: 0,
+            seat1_spend_at_abort: 0,
+            seat2_spend_at_abort: 0,
+            winner: 0,
+            bytecode_passed: false,
+            leaked_hidden: false,
+        }
+    }
+
+    action seat1_turn(self) -> State {
+        require self.seat1_running && !self.seat1_aborted && self.seat1_spend < MAX_SPEND;
+        Self { ..self, seat1_spend: self.seat1_spend + 1 }
+    }
+
+    action seat2_turn(self) -> State {
+        require self.seat2_running && !self.seat2_aborted && self.seat2_spend < MAX_SPEND;
+        Self { ..self, seat2_spend: self.seat2_spend + 1 }
+    }
+
+    action shadow_fail_seat1(self) -> State {
+        require self.seat1_running && self.winner == 0;
+        Self { ..self, leaked_hidden: LEAK_ALLOWED }
+    }
+
+    action shadow_pass_seat1(self) -> State {
+        require self.seat1_running && self.winner == 0 && self.seat1_spend > 0;
+        Self {
+            ..self,
+            winner: 1,
+            bytecode_passed: true,
+            seat1_running: false,
+            seat2_running: false,
+            seat2_aborted: true,
+            seat2_spend_at_abort: self.seat2_spend,
+            leaked_hidden: LEAK_ALLOWED,
+        }
+    }
+
+    action shadow_pass_seat2(self) -> State {
+        require self.seat2_running && self.winner == 0 && self.seat2_spend > 0;
+        Self {
+            ..self,
+            winner: 2,
+            bytecode_passed: true,
+            seat2_running: false,
+            seat1_running: false,
+            seat1_aborted: true,
+            seat1_spend_at_abort: self.seat1_spend,
+            leaked_hidden: LEAK_ALLOWED,
+        }
+    }
+
+    action zombie_spend_after_abort(self) -> State {
+        require ZOMBIE_SPEND_ALLOWED && self.seat2_aborted && self.seat2_spend < MAX_SPEND;
+        Self { ..self, seat2_spend: self.seat2_spend + 1 }
+    }
+
+    action next(self) -> State {
+        any {
+            self.seat1_turn(),
+            self.seat2_turn(),
+            self.shadow_fail_seat1(),
+            self.shadow_pass_seat1(),
+            self.shadow_pass_seat2(),
+            self.zombie_spend_after_abort(),
+        }
+    }
+
+    fn is_done(self) -> Bool {
+        self.winner != 0 || (!self.seat1_running && !self.seat2_running) || (self.seat1_spend == MAX_SPEND && self.seat2_spend == MAX_SPEND)
+    }
+
+    fn hidden_grader_never_leaks(self) -> Bool {
+        !self.leaked_hidden
+    }
+
+    fn aborted_seat_never_spends_again(self) -> Bool {
+        (self.seat1_aborted ==> self.seat1_spend == self.seat1_spend_at_abort)
+        && (self.seat2_aborted ==> self.seat2_spend == self.seat2_spend_at_abort)
+    }
+
+    fn winner_is_always_verified(self) -> Bool {
+        self.winner != 0 ==> self.bytecode_passed
+    }
+
+    fn winner_aborts_competing_seat(self) -> Bool {
+        (self.winner == 1 ==> (!self.seat2_running && self.seat2_aborted))
+        && (self.winner == 2 ==> (!self.seat1_running && self.seat1_aborted))
+    }
+
+    fn spend_monotonic(self, next: State) -> Bool {
+        next.seat1_spend >= self.seat1_spend && next.seat2_spend >= self.seat2_spend
+    }
+
+    fn winner_is_permanent(self, next: State) -> Bool {
+        self.winner != 0 ==> next.winner == self.winner
+    }
+}
+
+model safe_race {
+    const MAX_SPEND = 4;
+    const LEAK_ALLOWED = false;
+    const ZOMBIE_SPEND_ALLOWED = false;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::hidden_grader_never_leaks,
+        State::aborted_seat_never_spends_again,
+        State::winner_is_always_verified,
+        State::winner_aborts_competing_seat,
+    ];
+    step_properties = [
+        State::spend_monotonic,
+        State::winner_is_permanent,
+    ];
+    terminal = State::is_done;
+}
+
+model bug_leaky_race {
+    ..safe_race;
+    const LEAK_ALLOWED = true;
+    expect = invariant(State::hidden_grader_never_leaks);
+}
+
+model bug_zombie_spend {
+    ..safe_race;
+    const ZOMBIE_SPEND_ALLOWED = true;
+    expect = invariant(State::aborted_seat_never_spends_again);
+}

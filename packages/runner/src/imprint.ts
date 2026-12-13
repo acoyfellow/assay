@@ -1,9 +1,19 @@
 import { relative, resolve } from "node:path";
 import { Imprint } from "@acoyfellow/imprint";
+import { git } from "./git.ts";
+import {
+  type BinaryImprintData,
+  loadBinaryImprint,
+  parseMapToBinaryFiles,
+  queryBinaryImprintSlice,
+  saveBinaryImprint,
+} from "./imprint-bytecode.ts";
 
 export type ImprintPlanConfig = {
   readonly map?: boolean | undefined;
   readonly slice?: boolean | undefined;
+  readonly targetedSlice?: boolean | undefined;
+  readonly keywords?: ReadonlyArray<string> | undefined;
   readonly depth?: number | undefined;
   readonly maxMapBytes?: number | undefined;
   readonly maxSliceBytes?: number | undefined;
@@ -18,6 +28,7 @@ export type ImprintSummary = {
   readonly trackedFiles: number;
   readonly mappedFiles: number;
   readonly mapBytes: number;
+  readonly fromBinaryCache?: boolean;
 };
 
 export type LandImprint = ImprintSummary & {
@@ -115,22 +126,71 @@ export const prepareBaseImprint = async (
   sourceRepoDir: string,
   hiddenAbsPaths: ReadonlyArray<string>,
 ): Promise<BaseImprint> => {
-  const imprint = new Imprint({ directory: repoDir });
-  const release = await imprint.imprint(baseCommit);
-  const opened = await imprint.open(release.commit);
   const hiddenPrefixes = hiddenPrefixesInRepo(sourceRepoDir, hiddenAbsPaths);
-  const manifestPaths = new Set(release.manifest.map((entry) => entry.path));
-  const rawMap = opened.renderMap();
+  const directHit = /^[0-9a-f]{40}$/i.test(baseCommit) ? loadBinaryImprint(baseCommit) : null;
+
+  let binaryData: BinaryImprintData;
+  let openedLazy: Awaited<ReturnType<Imprint["open"]>> | null = null;
+  let fromBinaryCache = false;
+
+  if (directHit) {
+    binaryData = directHit;
+    fromBinaryCache = true;
+  } else {
+    const treeLookup = await git(repoDir, ["rev-parse", `${baseCommit}^{tree}`]);
+    const treeSha = treeLookup.code === 0 ? treeLookup.out : "";
+    const treeHit = treeSha ? loadBinaryImprint(treeSha) : null;
+    if (treeHit) {
+      binaryData = treeHit;
+      fromBinaryCache = true;
+      if (/^[0-9a-f]{40}$/i.test(baseCommit)) {
+        saveBinaryImprint({ ...treeHit, treeSha: baseCommit });
+      }
+    } else {
+      const imprint = new Imprint({ directory: repoDir });
+      const release = await imprint.imprint(baseCommit);
+      openedLazy = await imprint.open(release.commit);
+      const rawMap = openedLazy.renderMap();
+      binaryData = {
+        commit: release.commit,
+        treeSha: treeSha || release.commit,
+        verified: release.proof.verified,
+        manifestDigest: release.sourceDigest,
+        mapDigest: release.map.digest,
+        trackedFiles: release.coverage.tracked,
+        mappedFiles: release.map.stats.mappedFiles,
+        rawMap,
+        manifestPaths: release.manifest.map((entry) => entry.path),
+        files: parseMapToBinaryFiles(rawMap),
+      };
+      if (treeSha) saveBinaryImprint(binaryData);
+      if (/^[0-9a-f]{40}$/i.test(baseCommit)) {
+        saveBinaryImprint({ ...binaryData, treeSha: baseCommit });
+      }
+    }
+  }
+
+  const manifestPaths = new Set(binaryData.manifestPaths);
+  const rawMap = binaryData.rawMap;
 
   const summary: ImprintSummary = {
-    commit: release.commit,
-    verified: release.proof.verified,
-    contentSha256: contentDigestOf(release.sourceDigest, release.map.digest),
-    manifestDigest: release.sourceDigest,
-    mapDigest: release.map.digest,
-    trackedFiles: release.coverage.tracked,
-    mappedFiles: release.map.stats.mappedFiles,
-    mapBytes: release.map.stats.textBytes,
+    commit: binaryData.commit,
+    verified: binaryData.verified,
+    contentSha256: contentDigestOf(binaryData.manifestDigest, binaryData.mapDigest),
+    manifestDigest: binaryData.manifestDigest,
+    mapDigest: binaryData.mapDigest,
+    trackedFiles: binaryData.trackedFiles,
+    mappedFiles: binaryData.mappedFiles,
+    mapBytes: Buffer.byteLength(rawMap, "utf8"),
+    fromBinaryCache,
+  };
+
+  const ensureOpened = async () => {
+    if (openedLazy) return openedLazy;
+    const imprint = new Imprint({ directory: repoDir });
+    const release = await imprint.imprint(baseCommit);
+    openedLazy = await imprint.open(release.commit);
+    return openedLazy;
   };
 
   const promptForSeat = async (
@@ -142,12 +202,30 @@ export const prepareBaseImprint = async (
     const maxSliceBytes = config.maxSliceBytes ?? 24_000;
     const depth = config.depth ?? 1;
 
-    if (config.map !== false) {
+    if (config.targetedSlice) {
+      const targeted = queryBinaryImprintSlice(
+        binaryData,
+        writable,
+        config.keywords ?? [],
+        hiddenPrefixes,
+        Math.min(maxMapBytes, 1_500),
+      );
+      if (targeted) {
+        sections.push(
+          [
+            `Targeted symbol slice (.imp binary index, ${binaryData.mappedFiles}/${binaryData.trackedFiles} files):`,
+            "```text",
+            targeted,
+            "```",
+          ].join("\n"),
+        );
+      }
+    } else if (config.map !== false) {
       const safeMap = filterMapText(rawMap, hiddenPrefixes, maxMapBytes);
       if (safeMap) {
         sections.push(
           [
-            `Repo AST map at base commit ${release.commit.slice(0, 12)} (${release.map.stats.mappedFiles}/${release.coverage.tracked} files mapped):`,
+            `Repo AST map at base commit ${binaryData.commit.slice(0, 12)} (${binaryData.mappedFiles}/${binaryData.trackedFiles} files mapped):`,
             "```text",
             safeMap,
             "```",
@@ -159,6 +237,7 @@ export const prepareBaseImprint = async (
     const exactFiles = exactWritableFiles(writable, manifestPaths);
     const shouldSlice = config.slice === true || (config.slice !== false && exactFiles.length > 0);
     if (shouldSlice && writable.length > 0) {
+      const opened = await ensureOpened();
       const paths = config.slice === true ? toGlobs(writable) : exactFiles;
       const slice = await opened.slice({
         ...(paths.length > 0 ? { paths } : {}),

@@ -1,7 +1,12 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type BoardServer, startBoard } from "./board.ts";
+import {
+  type CompiledBytecodeGrader,
+  compileBytecodeGrader,
+  readWorktreeFilesForGrader,
+} from "./bytecode-grader.ts";
 import { type SeatView, startControl } from "./control.ts";
 import { addWorktree, commitSeat, diffStat, git, repoPath, seedRepo } from "./git.ts";
 import { type BaseImprint, type ImprintPlanConfig, prepareBaseImprint } from "./imprint.ts";
@@ -12,6 +17,7 @@ import {
   matchLessonsForTask,
   promoteVerifiedTaskLesson,
 } from "./lessons.ts";
+import { RaceCoordinator, type RaceSnapshot } from "./race.ts";
 import { inScope } from "./scope-guard.ts";
 import { linkWorkspaceDeps } from "./shared.ts";
 import { gradeDirectoryInSpore, type SporeGradeReceipt } from "./spore.ts";
@@ -66,6 +72,8 @@ export type FleetSummary = {
   runDir: string;
   score: unknown;
   receipts: Receipt[];
+  imprint?: BaseImprint["summary"];
+  race?: RaceSnapshot;
   lessonsPromoted?: ReadonlyArray<DistilledLessonReceipt>;
 };
 
@@ -419,6 +427,34 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
         extensions: (process.env.ASSAY_PI_EXTENSIONS ?? "").split(",").filter(Boolean),
         relay: null,
       };
+  const raceEnabled = Boolean(plan.raceToGreen) || process.env.ASSAY_RACE_TO_GREEN === "1";
+  const raceCoordinator = raceEnabled
+    ? new RaceCoordinator({
+        abortRelaySeat: (seatId, reason) => {
+          relay?.abortSeat(seatId, reason);
+        },
+        killSeatProcess: (seatId, reason) => {
+          live.get(seatId)?.agent?.kill(reason);
+        },
+      })
+    : null;
+  const bytecodeGraders = new Map<string, CompiledBytecodeGrader>();
+  if (raceEnabled) {
+    for (const s of plan.seats) {
+      const explicit = s.bytecodeGrade ? resolve(planDir, s.bytecodeGrade) : null;
+      const autoPath = resolve(planDir, "hidden", `${s.id}.bc.js`);
+      const target = explicit && existsSync(explicit) ? explicit : existsSync(autoPath) ? autoPath : null;
+      if (target) {
+        bytecodeGraders.set(
+          s.id,
+          compileBytecodeGrader(readFileSync(target, "utf8"), {
+            id: s.id,
+            loader: target.endsWith(".ts") ? "ts" : "js",
+          }),
+        );
+      }
+    }
+  }
 
   let claims: Promise<unknown> = Promise.resolve();
   const claimInOrder = (seat: ExpandedSeat) => {
@@ -535,6 +571,26 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     if (entry) entry.agent = agent;
     setStage(seat.runId, "working");
 
+    if (raceCoordinator) {
+      raceCoordinator.registerSeat(seat.id, seat.runId);
+      const compiledGrader = bytecodeGraders.get(seat.id);
+      if (compiledGrader) {
+        agent.onEvent((rawEvent) => {
+          const ev = rawEvent as { type?: string; toolName?: string };
+          if (
+            ev.type === "tool_execution_end" &&
+            (ev.toolName === "write" ||
+              ev.toolName === "edit" ||
+              ev.toolName === "hashline" ||
+              ev.toolName === "bash")
+          ) {
+            const files = readWorktreeFilesForGrader(worktree, seat.writable);
+            raceCoordinator.shadowGradeSeat(seat.runId, compiledGrader, files);
+          }
+        });
+      }
+    }
+
     const end = await agent.done;
     const usage = agent.usage();
     const dropped = await dropOutOfScope(worktree, base, seat.writable);
@@ -542,6 +598,8 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     const changedLines = await diffStat(worktree, base);
     setStage(seat.runId, end.state);
 
+    const raceSelfWinEnd = end.state === "killed" && end.killedBy === "race-won-self";
+    const ledgerOutcome = raceSelfWinEnd ? "stopped" : end.state;
     await ledgerMust(api, [
       "record-receipt",
       "--target",
@@ -553,7 +611,7 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
       "--plan-hash",
       planHash,
       "--outcome",
-      end.state,
+      ledgerOutcome,
       "--turns",
       String(usage.turns),
       "--steers",
@@ -569,6 +627,8 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     let graded: { out: string; err: string; code: number };
     if (end.state === "died") {
       graded = { out: "", err: "agent died", code: 1 };
+    } else if (end.state === "killed" && end.killedBy === "race-won") {
+      graded = { out: "", err: "aborted: sibling won race", code: 1 };
     } else if (sporeGradeEnabled && sporeUrl) {
       sporeReceipt = await gradeDirectoryInSpore({
         url: sporeUrl,
@@ -589,7 +649,17 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     } else {
       graded = await shell(seat.grade, gradeDir, { ASSAY_PLAN_DIR: planDir }, 5);
     }
-    const passed = end.state === "stopped" && graded.code === 0;
+    const raceSelfWin = end.state === "killed" && end.killedBy === "race-won-self";
+    const passed = (end.state === "stopped" || raceSelfWin) && graded.code === 0;
+    if (passed && raceCoordinator && !raceCoordinator.winnerFor(seat.id)) {
+      for (const [siblingId, siblingLive] of live.entries()) {
+        if (siblingId === seat.runId) continue;
+        const siblingDef = seats.find((s) => s.runId === siblingId);
+        if (siblingDef?.id !== seat.id) continue;
+        relay?.abortSeat(siblingId, "race-won");
+        siblingLive.agent?.kill("race-won");
+      }
+    }
     const gradeOutput = `${graded.out}${graded.err}`.trim().slice(-400);
     if (!passed && gradeOutput) priorFailures.set(seat.id, gradeOutput);
     const wardenSummary = wardenEnabled ? (summarizeWardenLog(wardenLogPath) ?? undefined) : undefined;
@@ -717,6 +787,8 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
       runDir,
       score,
       receipts,
+      ...(baseImprint ? { imprint: baseImprint.summary } : {}),
+      ...(raceCoordinator ? { race: raceCoordinator.snapshot() } : {}),
       ...(lessonsPromoted.length > 0 ? { lessonsPromoted } : {}),
     };
     writeFileSync(

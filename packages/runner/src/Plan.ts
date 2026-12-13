@@ -10,6 +10,10 @@ export const Seat = Schema.Struct({
     description:
       "Shell command run in the agent's copy after it stops. Exit 0 means pass. The agent never sees it.",
   }),
+  bytecodeGrade: Schema.optional(Schema.String).annotate({
+    description:
+      "Optional path (relative to plan) to a JS/TS hidden grader compiled to bytecode for sub-millisecond shadow grading.",
+  }),
   model: Schema.optional(Schema.String),
 });
 export type Seat = typeof Seat.Type;
@@ -122,6 +126,13 @@ export const Plan = Schema.Struct({
   ).annotate({
     description:
       "Offload repeated npm/JS tools (tsc, eslint, custom scripts) to an Accrete Worker isolate with 0 container-seconds on repeat calls.",
+  }),
+  raceToGreen: Schema.optional(Schema.Boolean).annotate({
+    description:
+      "Enable speculative per-edit bytecode shadow grading and first-pass-wins mid-flight relay abort across competing seats for the same task.",
+  }),
+  graft: Schema.optional(Schema.Boolean).annotate({
+    description: "Enable zero-dollar speculative hunk grafting across partial failing seats during land.",
   }),
   test: Schema.optional(Schema.String).annotate({
     description: "Full test command run on the landed branch. Exit 0 means the branch is good.",

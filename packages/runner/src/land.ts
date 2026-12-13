@@ -1,8 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { mergeTypeScript } from "./ast-merge.ts";
+import { compileBytecodeGrader, readWorktreeFilesForGrader } from "./bytecode-grader.ts";
 import { auditSeatClaims, type SeatClaimAudit } from "./claim-audit.ts";
 import { addWorktree, git, repoPath } from "./git.ts";
+import { type FailingSeatCandidate, speculativeGraft } from "./graft.ts";
 import { imprintLand, type LandImprint } from "./imprint.ts";
 import { takeLease } from "./lease.ts";
 import { describeLowerBound, type LowerBoundReport, lowerBoundOf } from "./lower-bound.ts";
@@ -25,7 +27,7 @@ export type LandTask = {
   seat: string | null;
   sha: string | null;
   applied: boolean;
-  strategy?: "cherry-pick" | "ast-merge";
+  strategy?: "cherry-pick" | "ast-merge" | "speculative-graft";
   reason: string;
 };
 
@@ -149,6 +151,66 @@ const why = (tried: ReadonlyArray<Receipt>) =>
     })
     .join("; ");
 
+const trySpeculativeGraft = async (
+  landDir: string,
+  task: string,
+  tried: ReadonlyArray<Receipt>,
+  planDir?: string,
+): Promise<LandTask | null> => {
+  if (!planDir) return null;
+  const bcPath = join(planDir, "hidden", `${task}.bc.js`);
+  if (!existsSync(bcPath)) return null;
+  const usable = tried.filter((r) => Boolean(r.sha) && r.changedLines > 0);
+  if (usable.length < 2) return null;
+  const candidates: FailingSeatCandidate[] = [];
+  for (const r of usable) {
+    const names = await git(landDir, ["diff-tree", "--no-commit-id", "--name-only", "-r", r.sha]);
+    if (names.code !== 0 || !names.out) continue;
+    const changedFiles: Record<string, string> = {};
+    for (const rel of names.out.split("\n").filter(Boolean)) {
+      const content = await gitShowRaw(landDir, `${r.sha}:${rel}`);
+      if (content !== null) changedFiles[rel] = content;
+    }
+    if (Object.keys(changedFiles).length > 0) {
+      candidates.push({ seat: r.seat, sha: r.sha, changedFiles });
+    }
+  }
+  if (candidates.length < 2) return null;
+  const allChanged = [...new Set(candidates.flatMap((c) => Object.keys(c.changedFiles)))];
+  const baseFiles = readWorktreeFilesForGrader(landDir, allChanged);
+  const grader = compileBytecodeGrader(readFileSync(bcPath, "utf8"), { id: `graft-${task}` });
+  const result = speculativeGraft(baseFiles, candidates, grader);
+  if (!result.ok || !result.mergedFiles || !result.parentSeats) return null;
+  for (const [rel, content] of Object.entries(result.mergedFiles)) {
+    const dest = join(landDir, rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, content);
+    await git(landDir, ["add", "--", rel]);
+  }
+  const committed = await git(landDir, [
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "user.name=assay",
+    "-c",
+    "user.email=assay@local",
+    "commit",
+    "-q",
+    "-m",
+    `graft ${task}: ${result.parentSeats.join(" + ")}`,
+  ]);
+  if (committed.code !== 0) return null;
+  const head = await git(landDir, ["rev-parse", "HEAD"]);
+  return {
+    task,
+    seat: result.parentSeats.join("+"),
+    sha: head.out || null,
+    applied: true,
+    strategy: "speculative-graft",
+    reason: `zero-dollar graft (${result.parentSeats.join(" + ")}) passed bytecode grader in ${result.ms}ms ($0.00)`,
+  };
+};
+
 export const land = async (runPath: string): Promise<LandReceipt> => {
   const runDir = resolve(runPath);
   const release = await takeLease(join(runDir, "land.lock"), 30_000, 50);
@@ -167,6 +229,11 @@ export const land = async (runPath: string): Promise<LandReceipt> => {
     for (const { task, candidates, tried } of pickWinners(fleet.receipts)) {
       const first = candidates[0];
       if (!first) {
+        const grafted = await trySpeculativeGraft(landDir, task, tried, fleet.planDir);
+        if (grafted) {
+          tasks.push(grafted);
+          continue;
+        }
         tasks.push({ task, seat: null, sha: null, applied: false, reason: `no passing seat: ${why(tried)}` });
         continue;
       }

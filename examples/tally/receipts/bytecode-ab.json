@@ -1,0 +1,271 @@
+{
+  "measuredAt": "2026-12-13T20:15:20.521Z",
+  "model": "claude-haiku-4-5",
+  "plan": "examples/tally/plan-real.json",
+  "rounds": 2,
+  "interleavedOrder": [
+    "baseline:r1",
+    "bytecode:r1",
+    "bytecode:r2",
+    "baseline:r2"
+  ],
+  "summary": {
+    "baseline": {
+      "trials": 2,
+      "totalSeats": 12,
+      "seatsPassed": 9,
+      "tasksPassed": 5,
+      "tasksTotal": 6,
+      "totalUsd": 1.005,
+      "meanUsdPerTrial": 0.5025,
+      "meanTurnsPerTrial": 109,
+      "meanWallMs": 97905,
+      "meanSolvedTaskUsd": 0.1554,
+      "meanSolvedTaskWallMs": 72923,
+      "meanMapBytes": 2256,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "leakedHiddenOutput": false,
+      "byTask": {
+        "cart-merge": {
+          "passed": 2,
+          "total": 2,
+          "meanUsd": 0.134,
+          "meanTurns": 30,
+          "meanWallMs": 61555
+        },
+        "catalog-search": {
+          "passed": 1,
+          "total": 2,
+          "meanUsd": 0.2175,
+          "meanTurns": 44,
+          "meanWallMs": 94431
+        },
+        "discount-cap": {
+          "passed": 2,
+          "total": 2,
+          "meanUsd": 0.151,
+          "meanTurns": 35,
+          "meanWallMs": 73760
+        }
+      }
+    },
+    "bytecode": {
+      "trials": 2,
+      "totalSeats": 12,
+      "seatsPassed": 4,
+      "tasksPassed": 4,
+      "tasksTotal": 6,
+      "totalUsd": 0.6517,
+      "meanUsdPerTrial": 0.3258,
+      "meanTurnsPerTrial": 69,
+      "meanWallMs": 97283,
+      "meanSolvedTaskUsd": 0.0539,
+      "meanSolvedTaskWallMs": 19147,
+      "meanMapBytes": 2256,
+      "totalRaceAborts": 4,
+      "totalShadowChecks": 82,
+      "leakedHiddenOutput": false,
+      "byTask": {
+        "cart-merge": {
+          "passed": 2,
+          "total": 2,
+          "meanUsd": 0.0396,
+          "meanTurns": 9,
+          "meanWallMs": 14883
+        },
+        "catalog-search": {
+          "passed": 0,
+          "total": 2,
+          "meanUsd": 0.2181,
+          "meanTurns": 43,
+          "meanWallMs": 96237
+        },
+        "discount-cap": {
+          "passed": 2,
+          "total": 2,
+          "meanUsd": 0.0681,
+          "meanTurns": 17,
+          "meanWallMs": 23410
+        }
+      }
+    },
+    "deltaUsdPct": -35.2,
+    "deltaTurnsPct": -36.7,
+    "deltaWallPct": -0.6,
+    "deltaSolvedTaskUsdPct": -65.3,
+    "deltaSolvedTaskWallPct": -73.7
+  },
+  "trials": [
+    {
+      "round": 1,
+      "arm": "baseline",
+      "runDir": "/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/assay-bytecode-ab-baseline-r1-mxm9zocw",
+      "wallMs": 95892,
+      "usd": 0.464,
+      "turns": 106,
+      "seatsPassed": 4,
+      "seatsTotal": 6,
+      "tasksPassed": 2,
+      "tasksTotal": 3,
+      "mapBytes": 2256,
+      "fromBinaryCache": true,
+      "raceAborts": 0,
+      "shadowChecks": 0,
+      "leakedHiddenOutput": false,
+      "winners": {},
+      "byTask": {
+        "cart-merge": {
+          "passed": true,
+          "usd": 0.1227,
+          "turns": 29,
+          "maxWallMs": 56468,
+          "winner": "cart-merge-1"
+        },
+        "catalog-search": {
+          "passed": false,
+          "usd": 0.2281,
+          "turns": 47,
+          "maxWallMs": 94879,
+          "winner": null
+        },
+        "discount-cap": {
+          "passed": true,
+          "usd": 0.1132,
+          "turns": 30,
+          "maxWallMs": 48646,
+          "winner": "discount-cap-1"
+        }
+      }
+    },
+    {
+      "round": 1,
+      "arm": "bytecode",
+      "runDir": "/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/assay-bytecode-ab-bytecode-r1-mxma1qcl",
+      "wallMs": 93880,
+      "usd": 0.3537,
+      "turns": 75,
+      "seatsPassed": 2,
+      "seatsTotal": 6,
+      "tasksPassed": 2,
+      "tasksTotal": 3,
+      "mapBytes": 2256,
+      "fromBinaryCache": true,
+      "raceAborts": 2,
+      "shadowChecks": 46,
+      "leakedHiddenOutput": false,
+      "winners": {
+        "cart-merge": "cart-merge-2",
+        "discount-cap": "discount-cap-1"
+      },
+      "byTask": {
+        "cart-merge": {
+          "passed": true,
+          "usd": 0.0457,
+          "turns": 11,
+          "maxWallMs": 16982,
+          "winner": "cart-merge-2"
+        },
+        "catalog-search": {
+          "passed": false,
+          "usd": 0.2375,
+          "turns": 47,
+          "maxWallMs": 92775,
+          "winner": null
+        },
+        "discount-cap": {
+          "passed": true,
+          "usd": 0.0705,
+          "turns": 17,
+          "maxWallMs": 24153,
+          "winner": "discount-cap-1"
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "bytecode",
+      "runDir": "/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/assay-bytecode-ab-bytecode-r2-mxma3qsd",
+      "wallMs": 100685,
+      "usd": 0.298,
+      "turns": 63,
+      "seatsPassed": 2,
+      "seatsTotal": 6,
+      "tasksPassed": 2,
+      "tasksTotal": 3,
+      "mapBytes": 2256,
+      "fromBinaryCache": true,
+      "raceAborts": 2,
+      "shadowChecks": 36,
+      "leakedHiddenOutput": false,
+      "winners": {
+        "cart-merge": "cart-merge-1",
+        "discount-cap": "discount-cap-2"
+      },
+      "byTask": {
+        "cart-merge": {
+          "passed": true,
+          "usd": 0.0336,
+          "turns": 7,
+          "maxWallMs": 12784,
+          "winner": "cart-merge-1"
+        },
+        "catalog-search": {
+          "passed": false,
+          "usd": 0.1987,
+          "turns": 39,
+          "maxWallMs": 99698,
+          "winner": null
+        },
+        "discount-cap": {
+          "passed": true,
+          "usd": 0.0657,
+          "turns": 17,
+          "maxWallMs": 22667,
+          "winner": "discount-cap-2"
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "baseline",
+      "runDir": "/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/assay-bytecode-ab-baseline-r2-mxma5wh7",
+      "wallMs": 99918,
+      "usd": 0.541,
+      "turns": 112,
+      "seatsPassed": 5,
+      "seatsTotal": 6,
+      "tasksPassed": 3,
+      "tasksTotal": 3,
+      "mapBytes": 2256,
+      "fromBinaryCache": true,
+      "raceAborts": 0,
+      "shadowChecks": 0,
+      "leakedHiddenOutput": false,
+      "winners": {},
+      "byTask": {
+        "cart-merge": {
+          "passed": true,
+          "usd": 0.1452,
+          "turns": 31,
+          "maxWallMs": 66642,
+          "winner": "cart-merge-1"
+        },
+        "catalog-search": {
+          "passed": true,
+          "usd": 0.207,
+          "turns": 41,
+          "maxWallMs": 93983,
+          "winner": "catalog-search-2"
+        },
+        "discount-cap": {
+          "passed": true,
+          "usd": 0.1888,
+          "turns": 40,
+          "maxWallMs": 98874,
+          "winner": "discount-cap-1"
+        }
+      }
+    }
+  ]
+}
