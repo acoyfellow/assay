@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { addWorktree, commitSeat, repoPath, seedRepo } from "../src/git.ts";
 import { imprintLand, prepareBaseImprint } from "../src/imprint.ts";
+import { binaryImprintPath } from "../src/imprint-bytecode.ts";
 import { land } from "../src/land.ts";
 import { decodePlan } from "../src/Plan.ts";
-import type { Receipt } from "../src/run.ts";
+import { isImprintEnabled, type Receipt, runFleet } from "../src/run.ts";
 import { findVerdict, verdictExitCode } from "../src/verdict.ts";
 
 describe("@acoyfellow/imprint integration in @assay/runner", () => {
@@ -124,5 +125,64 @@ describe("@acoyfellow/imprint integration in @assay/runner", () => {
 
     const direct = await imprintLand(join(runDir, "land"), base, landed.head);
     expect(direct.contentSha256).toBe(contentSha);
+  });
+
+  test("cold runFleet --imprint-only builds .imp cache and writes imprint-base.json fail-closed without model calls", async () => {
+    expect(isImprintEnabled(false)).toBe(false);
+    expect(isImprintEnabled(undefined)).toBe(false);
+    expect(isImprintEnabled({ enabled: false } as unknown as Parameters<typeof isImprintEnabled>[0])).toBe(
+      false,
+    );
+    expect(isImprintEnabled(true)).toBe(true);
+    expect(isImprintEnabled({ targetedSlice: true })).toBe(true);
+
+    const root = mkdtempSync(join(tmpdir(), "assay-imprint-cold-"));
+    try {
+      const src = join(root, "src-repo");
+      mkdirSync(join(src, "src"), { recursive: true });
+      writeFileSync(join(src, "src", "cold.ts"), "export const coldValue = () => 99;\n");
+      writeFileSync(join(root, "task.md"), "Cold imprint test task.\n");
+      const planFile = join(root, "plan.json");
+      writeFileSync(
+        planFile,
+        JSON.stringify({
+          name: "cold-imprint-check",
+          repo: src,
+          model: "claude-haiku-4-5",
+          parallel: 1,
+          worstCaseUsdPerSeat: 0.1,
+          budgetUsd: 0.2,
+          imprint: { targetedSlice: true, slice: false, maxMapBytes: 1500 },
+          test: "true",
+          seats: [{ id: "s1", task: "task.md", writable: ["src/cold.ts"], grade: "true" }],
+        }),
+      );
+
+      const prevDirect = process.env.ASSAY_DIRECT_PROVIDER;
+      process.env.ASSAY_DIRECT_PROVIDER = "1";
+      try {
+        const out1 = join(root, "out1");
+        const first = await runFleet(planFile, out1, { imprintOnly: true });
+        const baseJsonPath = join(first.runDir, "imprint-base.json");
+        expect(existsSync(baseJsonPath)).toBe(true);
+        const parsed = JSON.parse(readFileSync(baseJsonPath, "utf8")) as {
+          trackedFiles: number;
+          fromBinaryCache?: boolean;
+        };
+        expect(parsed.trackedFiles).toBe(1);
+        expect(existsSync(binaryImprintPath(first.base))).toBe(true);
+
+        rmSync(binaryImprintPath(first.base), { force: true });
+        const out2 = join(root, "out2");
+        const coldAgain = await runFleet(planFile, out2, { imprintOnly: true });
+        expect(existsSync(join(coldAgain.runDir, "imprint-base.json"))).toBe(true);
+        expect(coldAgain.imprint?.trackedFiles).toBe(1);
+      } finally {
+        if (prevDirect === undefined) delete process.env.ASSAY_DIRECT_PROVIDER;
+        else process.env.ASSAY_DIRECT_PROVIDER = prevDirect;
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

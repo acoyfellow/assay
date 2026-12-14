@@ -1,0 +1,50 @@
+[
+  {
+    "at": "2026-12-13T21:41:47.778Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.3544,
+    "seatSumUsd": 0.1033,
+    "relayLogUsd": 0.1033,
+    "listPriceUsd": 0.354403,
+    "cumulativeUsd": 0.3544,
+    "remainingBudgetUsd": 1.6456
+  },
+  {
+    "at": "2026-12-13T21:41:51.303Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0,
+    "seatSumUsd": 0,
+    "relayLogUsd": 0,
+    "listPriceUsd": 0,
+    "cumulativeUsd": 0.3544,
+    "remainingBudgetUsd": 1.6456
+  },
+  {
+    "at": "2026-12-13T21:43:48.678Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 1.0777,
+    "seatSumUsd": 0.3206,
+    "relayLogUsd": 0.320594,
+    "listPriceUsd": 1.077697,
+    "cumulativeUsd": 1.4321,
+    "remainingBudgetUsd": 0.5679
+  },
+  {
+    "at": "2026-12-13T21:45:36.424Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 1.1922,
+    "seatSumUsd": 0.3331,
+    "relayLogUsd": 0.334647,
+    "listPriceUsd": 1.192208,
+    "cumulativeUsd": 2.6243,
+    "remainingBudgetUsd": -0.6243
+  }
+]

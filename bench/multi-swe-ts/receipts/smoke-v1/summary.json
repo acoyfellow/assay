@@ -1,0 +1,161 @@
+{
+  "runId": "smoke-v1",
+  "mode": "smoke",
+  "finishedAt": "2026-12-13T21:45:36.424Z",
+  "assayCommit": "3ed8309",
+  "hardCapUsd": 2,
+  "cumulativeUsd": 2.6243,
+  "budgetExhausted": true,
+  "byArm": {
+    "1x-haiku": {
+      "model": "claude-haiku-4-5",
+      "trials": 1,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 79.35
+      },
+      "totalUsd": 0.3544,
+      "meanUsdPerTrial": 0.3544,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 90076,
+      "p50WallMs": 90076,
+      "p90WallMs": 90076,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 22,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0
+    },
+    "1x-sonnet": {
+      "model": "claude-sonnet-4-5",
+      "trials": 1,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 79.35
+      },
+      "totalUsd": 0,
+      "meanUsdPerTrial": 0,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 3521,
+      "p50WallMs": 3521,
+      "p90WallMs": 3521,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 1,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0
+    },
+    "3x-haiku-naive": {
+      "model": "claude-haiku-4-5",
+      "trials": 1,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 79.35
+      },
+      "totalUsd": 1.0777,
+      "meanUsdPerTrial": 1.0777,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 117371,
+      "p50WallMs": 117371,
+      "p90WallMs": 117371,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 80,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0
+    },
+    "3x-haiku-bytecode": {
+      "model": "claude-haiku-4-5",
+      "trials": 1,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 79.35
+      },
+      "totalUsd": 1.1922,
+      "meanUsdPerTrial": 1.1922,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 107744,
+      "p50WallMs": 107744,
+      "p90WallMs": 107744,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 73,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 38993
+    }
+  },
+  "comparisons": {
+    "3x-haiku-bytecode_vs_3x-haiku-naive": {
+      "pairedInstances": 1,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 1,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.1145,
+        "low": 0.1145,
+        "high": 0.1145
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -9627,
+        "low": -9627,
+        "high": -9627
+      }
+    },
+    "3x-haiku-bytecode_vs_1x-sonnet": {
+      "pairedInstances": 1,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 1,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": 1.1922,
+        "low": 1.1922,
+        "high": 1.1922
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 104223,
+        "low": 104223,
+        "high": 104223
+      }
+    },
+    "3x-haiku-bytecode_vs_1x-haiku": {
+      "pairedInstances": 1,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 1,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.8378,
+        "low": 0.8378,
+        "high": 0.8378
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 17668,
+        "low": 17668,
+        "high": 17668
+      }
+    }
+  }
+}

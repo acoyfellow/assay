@@ -1,0 +1,98 @@
+[
+  {
+    "at": "2026-12-13T22:03:24.395Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.123,
+    "seatSumUsd": 0.123,
+    "relayLogUsd": 0.123004,
+    "listPriceUsd": 0.458743,
+    "cumulativeUsd": 0.123,
+    "remainingBudgetUsd": 1.377
+  },
+  {
+    "at": "2026-12-13T22:04:34.454Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.1152,
+    "seatSumUsd": 0.1152,
+    "relayLogUsd": 0.115245,
+    "listPriceUsd": 0.315327,
+    "cumulativeUsd": 0.2382,
+    "remainingBudgetUsd": 1.2618
+  },
+  {
+    "at": "2026-12-13T22:06:21.862Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.3385,
+    "seatSumUsd": 0.3375,
+    "relayLogUsd": 0.338463,
+    "listPriceUsd": 1.137072,
+    "cumulativeUsd": 0.5767,
+    "remainingBudgetUsd": 0.9233
+  },
+  {
+    "at": "2026-12-13T22:07:58.763Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.3072,
+    "seatSumUsd": 0.3072,
+    "relayLogUsd": 0.307189,
+    "listPriceUsd": 1.07498,
+    "cumulativeUsd": 0.8839,
+    "remainingBudgetUsd": 0.6161
+  },
+  {
+    "at": "2026-12-13T22:09:48.404Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.0655,
+    "seatSumUsd": 0.0655,
+    "relayLogUsd": 0.065502,
+    "listPriceUsd": 0.157545,
+    "cumulativeUsd": 0.9494,
+    "remainingBudgetUsd": 0.5506
+  },
+  {
+    "at": "2026-12-13T22:16:54.847Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.1832,
+    "seatSumUsd": 0.1832,
+    "relayLogUsd": 0.18325,
+    "listPriceUsd": 0.638901,
+    "cumulativeUsd": 1.1326,
+    "remainingBudgetUsd": 0.3674
+  },
+  {
+    "at": "2026-12-13T22:22:48.091Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.1184,
+    "seatSumUsd": 0.1184,
+    "relayLogUsd": 0.118423,
+    "listPriceUsd": 0.358079,
+    "cumulativeUsd": 1.251,
+    "remainingBudgetUsd": 0.249
+  },
+  {
+    "at": "2026-12-13T22:24:14.738Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.121,
+    "seatSumUsd": 0.121,
+    "relayLogUsd": 0.121046,
+    "listPriceUsd": 0.494644,
+    "cumulativeUsd": 1.372,
+    "remainingBudgetUsd": 0.128
+  }
+]

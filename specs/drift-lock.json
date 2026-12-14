@@ -5,7 +5,7 @@
     "quick-cli": {
       "spec": "specs/paths.ts#quick-cli",
       "ownerDigests": {
-        "packages/runner/src/cli.ts": "0af25f9b7cd0cd43",
+        "packages/runner/src/cli.ts": "9864ec268ded4a78",
         "packages/runner/src/quick.ts": "2b22bab97bb44728",
         "packages/runner/src/shared.ts": "b20a2a48bc8766e8"
       }
@@ -20,12 +20,12 @@
     "fleet-run": {
       "spec": "specs/paths.ts#fleet-run",
       "ownerDigests": {
-        "packages/runner/src/Plan.ts": "abf4a083ecaaf00d",
+        "packages/runner/src/Plan.ts": "f2a4f00caaf5cd12",
         "packages/runner/src/accrete.ts": "02030c40a79c31e1",
         "packages/runner/src/git.ts": "abe2a89b16fd1e5a",
         "packages/runner/src/imprint.ts": "c2fa118ac397d39c",
         "packages/runner/src/relay.ts": "e4f76c7b45246615",
-        "packages/runner/src/run.ts": "9cf62abc25c57135",
+        "packages/runner/src/run.ts": "27b205d2ceb64474",
         "packages/runner/src/sandbox.ts": "bcf0ef06f740cb83",
         "packages/runner/src/scope-guard.ts": "6cb5c51ee01146ea",
         "packages/runner/src/spore.ts": "aafd75a1429a30e0",

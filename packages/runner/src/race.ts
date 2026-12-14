@@ -50,6 +50,53 @@ export class RaceCoordinator {
     return this.aborted.has(seatId);
   }
 
+  recordExternalShadowGrade(seatId: string, passed: boolean, ms: number): boolean {
+    const task = this.taskBySeat.get(seatId);
+    if (!task || this.winners.has(task) || this.aborted.has(seatId)) return false;
+    this.shadowChecks += 1;
+    const roundedMs = Number(ms.toFixed(3));
+    if (!passed) {
+      this.events.push({
+        at: new Date().toISOString(),
+        task,
+        seat: seatId,
+        kind: "shadow-fail",
+        ms: roundedMs,
+      });
+      return false;
+    }
+    this.declareWinner(task, seatId, roundedMs);
+    return true;
+  }
+
+  private declareWinner(task: string, seatId: string, ms: number): void {
+    this.winners.set(task, seatId);
+    this.events.push({
+      at: new Date().toISOString(),
+      task,
+      seat: seatId,
+      kind: "shadow-pass",
+      ms,
+    });
+    this.hooks.abortRelaySeat(seatId, "race-won-self");
+    this.hooks.killSeatProcess(seatId, "race-won-self");
+
+    const siblings = this.seatsByTask.get(task) ?? new Set<string>();
+    for (const sibling of siblings) {
+      if (sibling === seatId || this.aborted.has(sibling)) continue;
+      this.aborted.add(sibling);
+      this.hooks.abortRelaySeat(sibling, "race-won");
+      this.hooks.killSeatProcess(sibling, "race-won");
+      this.events.push({
+        at: new Date().toISOString(),
+        task,
+        seat: sibling,
+        kind: "sibling-aborted",
+        ms,
+      });
+    }
+  }
+
   shadowGradeSeat(
     seatId: string,
     grader: CompiledBytecodeGrader,
@@ -74,32 +121,7 @@ export class RaceCoordinator {
       });
       return result;
     }
-
-    this.winners.set(task, seatId);
-    this.events.push({
-      at: new Date().toISOString(),
-      task,
-      seat: seatId,
-      kind: "shadow-pass",
-      ms: result.ms,
-    });
-    this.hooks.abortRelaySeat(seatId, "race-won-self");
-    this.hooks.killSeatProcess(seatId, "race-won-self");
-
-    const siblings = this.seatsByTask.get(task) ?? new Set<string>();
-    for (const sibling of siblings) {
-      if (sibling === seatId || this.aborted.has(sibling)) continue;
-      this.aborted.add(sibling);
-      this.hooks.abortRelaySeat(sibling, "race-won");
-      this.hooks.killSeatProcess(sibling, "race-won");
-      this.events.push({
-        at: new Date().toISOString(),
-        task,
-        seat: sibling,
-        kind: "sibling-aborted",
-        ms: result.ms,
-      });
-    }
+    this.declareWinner(task, seatId, result.ms);
     return result;
   }
 

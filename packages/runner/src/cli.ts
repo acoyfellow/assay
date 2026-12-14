@@ -141,7 +141,17 @@ const main = async () => {
     );
     process.exit(result.ok ? 0 : 1);
   }
-  if (command === "run" && args[0]) return void (await runFleet(args[0], flag("--out") ?? "runs"));
+  if (command === "run" && args[0]) {
+    const summary = await runFleet(args[0], flag("--out") ?? "runs", {
+      imprintOnly: args.includes("--imprint-only"),
+    });
+    if (args.includes("--imprint-only")) {
+      console.log(
+        `imprint-only ok: ${summary.runDir}/imprint-base.json (${summary.imprint?.trackedFiles ?? 0} files, fromBinaryCache=${Boolean(summary.imprint?.fromBinaryCache)})`,
+      );
+    }
+    return;
+  }
   if (command === "land" && args[0]) {
     const receipt = await land(args[0]);
     process.exit(receipt.test.passed ? 0 : 1);

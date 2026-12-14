@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { type Agent, startAgent } from "./agent.ts";
 import { type BoardServer, startBoard } from "./board.ts";
@@ -280,7 +280,18 @@ const line = (receipt: Receipt) =>
     .filter(Boolean)
     .join("  ");
 
-export const runFleet = async (planPath: string, outRoot: string): Promise<FleetSummary> => {
+export const isImprintEnabled = (imprint: Plan["imprint"]): boolean =>
+  imprint === true ||
+  (typeof imprint === "object" &&
+    imprint !== null &&
+    (imprint as { readonly enabled?: boolean }).enabled !== false) ||
+  process.env.ASSAY_IMPRINT === "1";
+
+export const runFleet = async (
+  planPath: string,
+  outRoot: string,
+  options: { readonly imprintOnly?: boolean } = {},
+): Promise<FleetSummary> => {
   const planFile = resolve(planPath);
   const planDir = dirname(planFile);
   const planText = readFileSync(planFile, "utf8");
@@ -315,14 +326,42 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
   const repo = repoPath(runDir);
   const sourceRepoDir = resolve(planDir, plan.repo);
   const base = await seedRepo(sourceRepoDir, repo);
-  const imprintEnabled = Boolean(plan.imprint) || process.env.ASSAY_IMPRINT === "1";
+  const imprintEnabled = isImprintEnabled(plan.imprint);
   const imprintConfig: ImprintPlanConfig =
     typeof plan.imprint === "object" && plan.imprint !== null ? plan.imprint : {};
-  const baseImprint: BaseImprint | null = imprintEnabled
-    ? await prepareBaseImprint(repo, base, sourceRepoDir, hidden)
-    : null;
-  if (baseImprint) {
-    writeFileSync(join(runDir, "imprint-base.json"), JSON.stringify(baseImprint.summary, null, 2));
+  let baseImprint: BaseImprint | null = null;
+  if (imprintEnabled) {
+    baseImprint = await prepareBaseImprint(repo, base, sourceRepoDir, hidden);
+    const imprintBasePath = join(runDir, "imprint-base.json");
+    const imprintTmpPath = `${imprintBasePath}.${process.pid}.tmp`;
+    writeFileSync(imprintTmpPath, JSON.stringify(baseImprint.summary, null, 2));
+    renameSync(imprintTmpPath, imprintBasePath);
+    if (!existsSync(imprintBasePath) || statSync(imprintBasePath).size === 0) {
+      throw new Error(`imprint build failed closed: ${imprintBasePath} was not written`);
+    }
+  }
+  if (options.imprintOnly) {
+    if (imprintEnabled && !existsSync(join(runDir, "imprint-base.json"))) {
+      throw new Error(`imprint-only check failed closed: missing imprint-base.json in ${runDir}`);
+    }
+    return {
+      assayId,
+      planHash,
+      base,
+      runDir,
+      score: {
+        planHash,
+        seats: 0,
+        graded: 0,
+        passed: 0,
+        skipped: 0,
+        spentMicroUsd: 0,
+        budgetMicroUsd: Math.round(plan.budgetUsd * 1_000_000),
+        status: "finished",
+      },
+      receipts: [],
+      ...(baseImprint ? { imprint: baseImprint.summary } : {}),
+    };
   }
   const wardenEnabled = Boolean(plan.warden) || process.env.ASSAY_WARDEN === "1";
   const wardenMaxSteps =
@@ -571,6 +610,46 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
     if (entry) entry.agent = agent;
     setStage(seat.runId, "working");
 
+    let shadowChain: Promise<void> = Promise.resolve();
+    let shadowQueued = false;
+    let seatDone = false;
+
+    const runShellShadowCheck = async () => {
+      if (!raceCoordinator || seatDone) return;
+      if (raceCoordinator.winnerFor(seat.id) || raceCoordinator.isAborted(seat.runId)) return;
+      const diffRes = await git(worktree, ["diff", "--binary", "HEAD"]);
+      const untrackedRes = await git(worktree, ["ls-files", "--others", "--exclude-standard"]);
+      const untrackedFiles = untrackedRes.code === 0 ? untrackedRes.out.split("\n").filter(Boolean) : [];
+      if (!diffRes.out && untrackedFiles.length === 0) return;
+
+      const shadowDir = join(seatDir, "shadow");
+      const t0 = performance.now();
+      if (!existsSync(shadowDir)) {
+        await addWorktree(repo, shadowDir, base, `shadow/${seat.runId}`);
+        linkDeps(shadowDir);
+      } else {
+        await git(shadowDir, ["reset", "--hard", base]);
+        await git(shadowDir, ["clean", "-fdx", "-e", "node_modules", "-e", "**/node_modules"]);
+      }
+      if (diffRes.out) {
+        const patchFile = join(seatDir, "shadow.patch");
+        writeFileSync(patchFile, `${diffRes.out}\n`);
+        const applied = await git(shadowDir, ["apply", "--whitespace=nowarn", patchFile]);
+        if (applied.code !== 0) return;
+      }
+      for (const rel of untrackedFiles) {
+        const src = join(worktree, rel);
+        const dst = join(shadowDir, rel);
+        if (!existsSync(src)) continue;
+        mkdirSync(resolve(dst, ".."), { recursive: true });
+        writeFileSync(dst, readFileSync(src));
+      }
+      if (seatDone || raceCoordinator.winnerFor(seat.id) || raceCoordinator.isAborted(seat.runId)) return;
+      const gradedShadow = await shell(seat.grade, shadowDir, { ASSAY_PLAN_DIR: planDir }, 1);
+      const ms = performance.now() - t0;
+      raceCoordinator.recordExternalShadowGrade(seat.runId, gradedShadow.code === 0, ms);
+    };
+
     if (raceCoordinator) {
       raceCoordinator.registerSeat(seat.id, seat.runId);
       const compiledGrader = bytecodeGraders.get(seat.id);
@@ -588,10 +667,31 @@ export const runFleet = async (planPath: string, outRoot: string): Promise<Fleet
             raceCoordinator.shadowGradeSeat(seat.runId, compiledGrader, files);
           }
         });
+      } else {
+        agent.onEvent((rawEvent) => {
+          const ev = rawEvent as { type?: string; toolName?: string };
+          if (
+            ev.type === "tool_execution_end" &&
+            (ev.toolName === "write" || ev.toolName === "edit" || ev.toolName === "hashline")
+          ) {
+            if (shadowQueued || seatDone) return;
+            shadowQueued = true;
+            shadowChain = shadowChain
+              .then(async () => {
+                shadowQueued = false;
+                await runShellShadowCheck();
+              })
+              .catch(() => {
+                shadowQueued = false;
+              });
+          }
+        });
       }
     }
 
     const end = await agent.done;
+    seatDone = true;
+    await shadowChain;
     const usage = agent.usage();
     const dropped = await dropOutOfScope(worktree, base, seat.writable);
     const { sha } = await commitSeat(worktree, seat.runId);

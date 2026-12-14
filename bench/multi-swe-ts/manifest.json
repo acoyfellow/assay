@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "benchmark": "ByteDance-Seed/Multi-SWE-bench (ts)",
+  "generatedAt": "2026-12-13T21:33:35.253Z",
+  "seed": 20260416,
+  "targetN": 30,
+  "selectionPolicy": {
+    "stratification": "All eligible darkreader/darkreader instances up to 6, remainder from vuejs/core, shuffled with Mulberry32(seed=20260416) after sorting by instance_id.",
+    "eligibilityFilters": [
+      "non-empty base.sha, fix_patch, and test_patch",
+      "fix_patch modifies at least one .ts or .tsx file",
+      "test_patch modifies at least one test file",
+      "f2p_tests + fixed_tests count >= 1",
+      "non-empty issue/PR problem description"
+    ],
+    "excludedRepos": [
+      "mui/material-ui (750MB JSONL, heavy browser/karma/monorepo build excluded from native Node-20 local run; documented in docs/bench-plan.md)"
+    ]
+  },
+  "datasets": {
+    "ts/darkreader__darkreader_dataset.jsonl": {
+      "sha256": "350ddd200d2774be699d72062b356a9ceecdf38c3f9ab72e1ece3887626a93a8",
+      "bytes": 38899,
+      "totalRows": 2,
+      "eligibleRows": 2
+    },
+    "ts/vuejs__core_dataset.jsonl": {
+      "sha256": "10365ee2414d80b0985a1fda64588c06e260646b7f90b916551d0bfd00203b30",
+      "bytes": 73660728,
+      "totalRows": 48,
+      "eligibleRows": 48
+    }
+  },
+  "smokeInstanceIds": [
+    "vuejs__core-10869",
+    "darkreader__darkreader-6747"
+  ],
+  "instances": [
+    {
+      "instance_id": "darkreader__darkreader-6747",
+      "org": "darkreader",
+      "repo": "darkreader",
+      "number": 6747,
+      "base_sha": "a787eb511f45159c8869d30e5a6ba1f91cb67709",
+      "title": "Fix: ensure that first fix is generic fix",
+      "dataset_file": "ts/darkreader__darkreader_dataset.jsonl",
+      "fix_files": [
+        "src/generators/dynamic-theme.ts",
+        "src/generators/utils/parse.ts"
+      ],
+      "test_files": [
+        "tests/generators/utils/parse.tests.ts"
+      ],
+      "f2p_count": 5,
+      "p2p_count": 37,
+      "fixed_count": 5,
+      "fix_patch_bytes": 2671,
+      "test_patch_bytes": 3525
+    },
+    {
+      "instance_id": "darkreader__darkreader-7241",
+      "org": "darkreader",
+      "repo": "darkreader",
+      "number": 7241,
+      "base_sha": "991883df4d5910851130e3dc0e21fcbce604ea7d",
+      "title": "Fix: parser should ignore Base64 padding within CSS",
+      "dataset_file": "ts/darkreader__darkreader_dataset.jsonl",
+      "fix_files": [
+        "src/generators/utils/parse.ts"
+      ],
+      "test_files": [
+        "tests/generators/utils/parse.tests.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 45,
+      "fixed_count": 2,
+      "fix_patch_bytes": 558,
+      "test_patch_bytes": 2131
+    },
+    {
+      "instance_id": "vuejs__core-10869",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10869,
+      "base_sha": "6a8d54850610b65091b52c825b66e3510f4b9fe8",
+      "title": "fix(shared): ensure invokeArrayFns handles undefined arguments",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/shared/src/general.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/apiLifecycle.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2959,
+      "fixed_count": 1,
+      "fix_patch_bytes": 612,
+      "test_patch_bytes": 500
+    },
+    {
+      "instance_id": "vuejs__core-8538",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8538,
+      "base_sha": "0e63cbfaf57979e2c6fcfa986281c7521d82d893",
+      "title": "fix(compiler-sfc): take into account imports that are used within dynamic arguments",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/importUsageCheck.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/__snapshots__/compileScript.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2721,
+      "fixed_count": 1,
+      "fix_patch_bytes": 878,
+      "test_patch_bytes": 2186
+    },
+    {
+      "instance_id": "vuejs__core-11625",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11625,
+      "base_sha": "d7d0371e74707ee601020f67de88e091cdae2673",
+      "title": "fix(runtime-core): ensure the job's instance is not null",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/apiWatch.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/apiWatch.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 3176,
+      "fixed_count": 1,
+      "fix_patch_bytes": 528,
+      "test_patch_bytes": 1867
+    },
+    {
+      "instance_id": "vuejs__core-8470",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8470,
+      "base_sha": "a9893458ec519aae442e1b99e64e6d74685cd22c",
+      "title": "fix(compiler-sfc): support resolve extends interface for defineEmits",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/__snapshots__/defineEmits.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript/defineEmits.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2748,
+      "fixed_count": 1,
+      "fix_patch_bytes": 856,
+      "test_patch_bytes": 1969
+    },
+    {
+      "instance_id": "vuejs__core-10141",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10141,
+      "base_sha": "07922dacc7422e828eb4238eac58dd11cd2cdb5c",
+      "title": "fix(hydration): do not warn against bindings array values",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/hydration.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/hydration.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 2847,
+      "fixed_count": 2,
+      "fix_patch_bytes": 1067,
+      "test_patch_bytes": 741
+    },
+    {
+      "instance_id": "vuejs__core-11491",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11491,
+      "base_sha": "79602f9ecd9559954f844774a90286305b13e056",
+      "title": "fix(ssr): ensure content is valid when rendering normal slot",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/helpers/renderSlot.ts",
+        "packages/runtime-core/src/index.ts",
+        "packages/server-renderer/src/helpers/ssrRenderSlot.ts"
+      ],
+      "test_files": [
+        "packages/server-renderer/__tests__/ssrSlot.spec.ts"
+      ],
+      "f2p_count": 4,
+      "p2p_count": 3047,
+      "fixed_count": 4,
+      "fix_patch_bytes": 2577,
+      "test_patch_bytes": 1845
+    },
+    {
+      "instance_id": "vuejs__core-11165",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11165,
+      "base_sha": "1c3327a0fa5983aa9078e3f7bb2330f572435425",
+      "title": "fix(patchProp): prevent setting state as attribute for custom elements",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-dom/src/patchProp.ts"
+      ],
+      "test_files": [
+        "packages/runtime-dom/__tests__/customElement.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 3009,
+      "fixed_count": 1,
+      "fix_patch_bytes": 810,
+      "test_patch_bytes": 1206
+    },
+    {
+      "instance_id": "vuejs__core-10939",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10939,
+      "base_sha": "107e6143e716986269fc7c1d96733cb59dfadc53",
+      "title": "fix(compiler-core): fix for :key shorthand patchflag",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-core/src/transforms/vFor.ts"
+      ],
+      "test_files": [
+        "packages/compiler-core/__tests__/transforms/vFor.spec.ts"
+      ],
+      "f2p_count": 4,
+      "p2p_count": 2958,
+      "fixed_count": 4,
+      "fix_patch_bytes": 690,
+      "test_patch_bytes": 1176
+    },
+    {
+      "instance_id": "vuejs__core-9213",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 9213,
+      "base_sha": "dadb3632a0f824f6e6a1c246ed8788bea5cbcad6",
+      "title": "fix(runtime-core): properly diff slot node and fallback node",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/helpers/renderSlot.ts",
+        "packages/runtime-core/src/renderer.ts",
+        "packages/runtime-core/src/vnode.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 3008,
+      "fixed_count": 2,
+      "fix_patch_bytes": 2098,
+      "test_patch_bytes": 2798
+    },
+    {
+      "instance_id": "vuejs__core-10289",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10289,
+      "base_sha": "75e02b5099a08166bdf407127916734c48209ee9",
+      "title": "fix(reactivity): skip non-extensible objects when using `markRaw`",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/reactivity/src/reactive.ts"
+      ],
+      "test_files": [
+        "packages/reactivity/__tests__/reactive.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2858,
+      "fixed_count": 1,
+      "fix_patch_bytes": 562,
+      "test_patch_bytes": 666
+    },
+    {
+      "instance_id": "vuejs__core-11813",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11813,
+      "base_sha": "1b6bc2374d93e5f76d9266a0fcc5c10a8cafef5b",
+      "title": "fix(reactivity): pass oldValue to computed getter",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/reactivity/src/effect.ts"
+      ],
+      "test_files": [
+        "packages/reactivity/__tests__/computed.spec.ts"
+      ],
+      "f2p_count": 4,
+      "p2p_count": 3197,
+      "fixed_count": 4,
+      "fix_patch_bytes": 540,
+      "test_patch_bytes": 871
+    },
+    {
+      "instance_id": "vuejs__core-8511",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8511,
+      "base_sha": "634519720a21fb5a6871454e1cadad7053a568b8",
+      "title": "fix(compiler-sfc): support infer generic type",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts"
+      ],
+      "f2p_count": 6,
+      "p2p_count": 2793,
+      "fixed_count": 6,
+      "fix_patch_bytes": 7332,
+      "test_patch_bytes": 2405
+    },
+    {
+      "instance_id": "vuejs__core-10101",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10101,
+      "base_sha": "ffd0473e0f56de0f0d16b05b85d6b6f2e46bf10e",
+      "title": "fix(reactivity): `allowRecurse` effects's `dirtyLevel` unreliable",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/reactivity/src/computed.ts",
+        "packages/reactivity/src/constants.ts",
+        "packages/reactivity/src/effect.ts"
+      ],
+      "test_files": [
+        "packages/reactivity/__tests__/computed.spec.ts",
+        "packages/reactivity/__tests__/effect.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 2846,
+      "fixed_count": 2,
+      "fix_patch_bytes": 4187,
+      "test_patch_bytes": 2975
+    },
+    {
+      "instance_id": "vuejs__core-8365",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8365,
+      "base_sha": "0e8bbe873e579f3d3a74c44af28f7df9e7a06978",
+      "title": "fix(compiler-sfc): support resolve multiple re-export /w same source type name",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2715,
+      "fixed_count": 1,
+      "fix_patch_bytes": 642,
+      "test_patch_bytes": 1275
+    },
+    {
+      "instance_id": "vuejs__core-10218",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10218,
+      "base_sha": "f1068fc60ca511f68ff0aaedcc18b39124791d29",
+      "title": "fix: support v-bind shorthand syntax for slotName",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-core/src/transforms/transformSlotOutlet.ts"
+      ],
+      "test_files": [
+        "packages/compiler-core/__tests__/transforms/transformSlotOutlet.spec.ts"
+      ],
+      "f2p_count": 3,
+      "p2p_count": 2851,
+      "fixed_count": 3,
+      "fix_patch_bytes": 1591,
+      "test_patch_bytes": 913
+    },
+    {
+      "instance_id": "vuejs__core-11899",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11899,
+      "base_sha": "d0b513eb463f580e29378e43d112ff6859aa366e",
+      "title": "fix(compiler-sfc): nested css supports atrule and comment",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/style/pluginScoped.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileStyle.spec.ts"
+      ],
+      "f2p_count": 5,
+      "p2p_count": 3206,
+      "fixed_count": 5,
+      "fix_patch_bytes": 1585,
+      "test_patch_bytes": 1112
+    },
+    {
+      "instance_id": "vuejs__core-8824",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8824,
+      "base_sha": "7cbcee3d831241a8bd3588ae92d3f27e3641e25f",
+      "title": "fix(cssVars): cssVarName should keep backslashe in ssr dev mode",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/utils.ts",
+        "packages/compiler-sfc/src/style/cssVars.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/__snapshots__/compileScript.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript.spec.ts"
+      ],
+      "f2p_count": 3,
+      "p2p_count": 2781,
+      "fixed_count": 3,
+      "fix_patch_bytes": 1733,
+      "test_patch_bytes": 1904
+    },
+    {
+      "instance_id": "vuejs__core-8911",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8911,
+      "base_sha": "3be4e3cbe34b394096210897c1be8deeb6d748d8",
+      "title": "fix(compiler-sfc): handle prop key escaping properly",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/utils.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/__snapshots__/definePropsDestructure.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2727,
+      "fixed_count": 1,
+      "fix_patch_bytes": 612,
+      "test_patch_bytes": 2326
+    },
+    {
+      "instance_id": "vuejs__core-10874",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10874,
+      "base_sha": "c0c9432b64091fa15fd8619cfb06828735356a42",
+      "title": "fix(compiler-sfc): handle keyof operator",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2957,
+      "fixed_count": 1,
+      "fix_patch_bytes": 2954,
+      "test_patch_bytes": 1305
+    },
+    {
+      "instance_id": "vuejs__core-9442",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 9442,
+      "base_sha": "4162311efdb0db5ca458542e1604b19efa2fae0e",
+      "title": "fix(ssr): render initial selected properly",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-ssr/src/transforms/ssrVModel.ts"
+      ],
+      "test_files": [
+        "packages/compiler-ssr/__tests__/ssrVModel.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2733,
+      "fixed_count": 1,
+      "fix_patch_bytes": 3221,
+      "test_patch_bytes": 2519
+    },
+    {
+      "instance_id": "vuejs__core-11502",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11502,
+      "base_sha": "4592b63c6a8a3d69bfe4ac1f9458b4a86a9676a4",
+      "title": "fix(runtime-core): prioritize using the provides from currentApp in nested createApp",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/apiInject.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/apiCreateApp.spec.ts"
+      ],
+      "f2p_count": 3,
+      "p2p_count": 3042,
+      "fixed_count": 3,
+      "fix_patch_bytes": 1058,
+      "test_patch_bytes": 954
+    },
+    {
+      "instance_id": "vuejs__core-10522",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 10522,
+      "base_sha": "caeb8a68811a1b0f799632582289fcf169fb673c",
+      "title": "fix(compiler-sfc): :is() and :where() in compound selectors",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/style/pluginScoped.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileStyle.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2870,
+      "fixed_count": 1,
+      "fix_patch_bytes": 585,
+      "test_patch_bytes": 1539
+    },
+    {
+      "instance_id": "vuejs__core-8535",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8535,
+      "base_sha": "6277cb994acecf56f5f0745f5e2dac9785a34957",
+      "title": "fix(compiler-sfc): don't hoist props and emit",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/compileScript.ts",
+        "packages/compiler-sfc/src/script/context.ts",
+        "packages/compiler-sfc/src/script/defineEmits.ts",
+        "packages/compiler-sfc/src/script/defineProps.ts",
+        "packages/compiler-sfc/src/script/definePropsDestructure.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/__snapshots__/compileScript.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript.spec.ts",
+        "packages/compiler-sfc/__tests__/compileScript/__snapshots__/defineEmits.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript/__snapshots__/defineProps.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript/__snapshots__/definePropsDestructure.spec.ts.snap",
+        "packages/compiler-sfc/__tests__/compileScript/defineEmits.spec.ts",
+        "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts"
+      ],
+      "f2p_count": 31,
+      "p2p_count": 2692,
+      "fixed_count": 31,
+      "fix_patch_bytes": 7744,
+      "test_patch_bytes": 19468
+    },
+    {
+      "instance_id": "vuejs__core-9532",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 9532,
+      "base_sha": "a93bcc4e29be0db6c310f717db3687feb3e4287c",
+      "title": "fix(hydration): improve comment node hydration",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/runtime-core/src/hydration.ts"
+      ],
+      "test_files": [
+        "packages/runtime-core/__tests__/hydration.spec.ts"
+      ],
+      "f2p_count": 1,
+      "p2p_count": 2747,
+      "fixed_count": 1,
+      "fix_patch_bytes": 1055,
+      "test_patch_bytes": 936
+    },
+    {
+      "instance_id": "vuejs__core-8785",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 8785,
+      "base_sha": "fc772dbf7398e8ce961025556594b4a7d3f64871",
+      "title": "fix(compiler-core): support resolving components from props",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-core/src/transforms/transformElement.ts"
+      ],
+      "test_files": [
+        "packages/compiler-core/__tests__/transforms/transformElement.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 2782,
+      "fixed_count": 2,
+      "fix_patch_bytes": 803,
+      "test_patch_bytes": 1367
+    },
+    {
+      "instance_id": "vuejs__core-11026",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11026,
+      "base_sha": "530d9ec5f69a39246314183d942d37986c01dc46",
+      "title": "wip: fix resolveType with declare global",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts"
+      ],
+      "f2p_count": 3,
+      "p2p_count": 2960,
+      "fixed_count": 3,
+      "fix_patch_bytes": 1115,
+      "test_patch_bytes": 769
+    },
+    {
+      "instance_id": "vuejs__core-9751",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 9751,
+      "base_sha": "c3e2c556b532656b50b8ab5cd2d9eabc26622d63",
+      "title": "fix(reactivity): fix error when using Proxy on reactive arrays",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/reactivity/src/baseHandlers.ts"
+      ],
+      "test_files": [
+        "packages/reactivity/__tests__/reactiveArray.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 2800,
+      "fixed_count": 2,
+      "fix_patch_bytes": 721,
+      "test_patch_bytes": 948
+    },
+    {
+      "instance_id": "vuejs__core-11680",
+      "org": "vuejs",
+      "repo": "core",
+      "number": 11680,
+      "base_sha": "fbc0c42bcf6dea5a6ae664223fa19d4375ca39f0",
+      "title": "fix(compiler-sfc): skip circular tsconfig project reference (#11382)",
+      "dataset_file": "ts/vuejs__core_dataset.jsonl",
+      "fix_files": [
+        "packages/compiler-sfc/src/script/resolveType.ts"
+      ],
+      "test_files": [
+        "packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts"
+      ],
+      "f2p_count": 2,
+      "p2p_count": 3185,
+      "fixed_count": 2,
+      "fix_patch_bytes": 1124,
+      "test_patch_bytes": 1678
+    }
+  ]
+}

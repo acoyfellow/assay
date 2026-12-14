@@ -64,8 +64,10 @@ export const Plan = Schema.Struct({
     Schema.Union([
       Schema.Boolean,
       Schema.Struct({
+        enabled: Schema.optional(Schema.Boolean),
         map: Schema.optional(Schema.Boolean),
         slice: Schema.optional(Schema.Boolean),
+        targetedSlice: Schema.optional(Schema.Boolean),
         depth: Schema.optional(Schema.Number),
         maxMapBytes: Schema.optional(Schema.Number),
         maxSliceBytes: Schema.optional(Schema.Number),

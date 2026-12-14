@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -216,9 +216,13 @@ export const saveBinaryImprint = (data: BinaryImprintData): string => {
   const target = binaryImprintPath(data.treeSha);
   const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
   const encoded = encodeBinaryImprint(data);
-  writeFileSync(tmp, encoded);
-  writeFileSync(target, encoded);
-  rmSync(tmp, { force: true });
+  try {
+    writeFileSync(tmp, encoded);
+    renameSync(tmp, target);
+  } catch (error) {
+    rmSync(tmp, { force: true });
+    throw error;
+  }
   return target;
 };
 
