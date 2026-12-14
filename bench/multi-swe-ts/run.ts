@@ -123,6 +123,7 @@ const runCmd = async (
   cwd: string,
   envExtra: Record<string, string> = {},
   useNode20 = false,
+  timeoutMs?: number,
 ): Promise<{ code: number; out: string; err: string }> => {
   const env: Record<string, string> = {
     ...(process.env as Record<string, string>),
@@ -135,12 +136,23 @@ const runCmd = async (
     stdout: "pipe",
     stderr: "pipe",
   });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { code, out, err };
+  const timer = timeoutMs
+    ? setTimeout(() => {
+        try {
+          proc.kill("SIGKILL");
+        } catch {}
+      }, timeoutMs)
+    : null;
+  try {
+    const [out, err, code] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    return { code, out, err };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 };
 
 const loadRawRows = async (targets: readonly ManifestInstance[]): Promise<Map<string, RawRow>> => {
@@ -541,6 +553,8 @@ const runAssayPlanInvocation = async (params: {
         ASSAY_USD_PER_M_OUTPUT: String(params.usdPerMillion.output),
         ASSAY_MAX_TOKENS: maxTokens,
       },
+      false,
+      (minutesPerSeat + 3) * 60_000,
     );
     wallMs += Math.round(performance.now() - t0);
     assayJsonPath = findAssayJson(outDir);

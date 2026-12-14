@@ -150,7 +150,7 @@ const main = async () => {
         `imprint-only ok: ${summary.runDir}/imprint-base.json (${summary.imprint?.trackedFiles ?? 0} files, fromBinaryCache=${Boolean(summary.imprint?.fromBinaryCache)})`,
       );
     }
-    return;
+    process.exit(0);
   }
   if (command === "land" && args[0]) {
     const receipt = await land(args[0]);
