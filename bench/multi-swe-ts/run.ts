@@ -12,22 +12,14 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { ensureRelayEnv } from "../../packages/runner/src/quick.ts";
-import { mcnemarExact, pairedBootstrapDeltaCI, percentile, wilson95 } from "./stats.ts";
-
-type ArmId = "1x-haiku" | "1x-sonnet" | "3x-haiku-naive" | "3x-haiku-bytecode";
-
-interface ArmConfig {
-  readonly id: ArmId;
-  readonly model: string;
-  readonly repeat: number;
-  readonly parallel: number;
-  readonly imprint: boolean;
-  readonly raceToGreen: boolean;
-  readonly graft: boolean;
-  readonly perSeatCapUsd: number;
-  readonly trialCapUsd: number;
-  readonly usdPerMillion: { readonly input: number; readonly output: number };
-}
+import {
+  ARMS,
+  buildBenchmarkSummary,
+  executeCascadeArm,
+  type StageExecResult,
+  shuffleArmsForInstance,
+  type TrialReceipt,
+} from "./harness-core.ts";
 
 interface ManifestInstance {
   readonly instance_id: string;
@@ -102,82 +94,6 @@ interface FleetReceipt {
   };
 }
 
-interface TrialReceipt {
-  readonly instance_id: string;
-  readonly repo: string;
-  readonly arm: ArmId;
-  readonly model: string;
-  readonly passed: boolean;
-  readonly wallMs: number;
-  readonly relayUsd: number;
-  readonly billableUsd: number;
-  readonly inputTokens: number;
-  readonly outputTokens: number;
-  readonly cacheReadTokens: number;
-  readonly cacheWriteTokens: number;
-  readonly turns: number;
-  readonly seatsPassed: number;
-  readonly seatsTotal: number;
-  readonly raceAborts: number;
-  readonly shadowChecks: number;
-  readonly mapBytes: number;
-  readonly fromBinaryCache: boolean;
-  readonly leakedHiddenOutput: boolean;
-  readonly runDir: string;
-  readonly gradeOutputTail: string;
-}
-
-const ARMS: readonly ArmConfig[] = [
-  {
-    id: "1x-haiku",
-    model: "claude-haiku-4-5",
-    repeat: 1,
-    parallel: 1,
-    imprint: false,
-    raceToGreen: false,
-    graft: false,
-    perSeatCapUsd: 0.2,
-    trialCapUsd: 0.2,
-    usdPerMillion: { input: 1, output: 5 },
-  },
-  {
-    id: "1x-sonnet",
-    model: "claude-sonnet-4-6",
-    repeat: 1,
-    parallel: 1,
-    imprint: false,
-    raceToGreen: false,
-    graft: false,
-    perSeatCapUsd: 0.35,
-    trialCapUsd: 0.35,
-    usdPerMillion: { input: 3, output: 15 },
-  },
-  {
-    id: "3x-haiku-naive",
-    model: "claude-haiku-4-5",
-    repeat: 3,
-    parallel: 3,
-    imprint: false,
-    raceToGreen: false,
-    graft: false,
-    perSeatCapUsd: 0.15,
-    trialCapUsd: 0.45,
-    usdPerMillion: { input: 1, output: 5 },
-  },
-  {
-    id: "3x-haiku-bytecode",
-    model: "claude-haiku-4-5",
-    repeat: 3,
-    parallel: 3,
-    imprint: true,
-    raceToGreen: true,
-    graft: true,
-    perSeatCapUsd: 0.15,
-    trialCapUsd: 0.45,
-    usdPerMillion: { input: 1, output: 5 },
-  },
-];
-
 const root = resolve(import.meta.dir, "../..");
 const manifestPath = join(import.meta.dir, "manifest.json");
 const datasetCacheDir = join(root, ".tmp", "multi-swe-ts-cache");
@@ -190,22 +106,17 @@ const parseArg = (name: string, fallback: string): string => {
 const hasFlag = (name: string): boolean => process.argv.includes(name);
 
 const mode = parseArg("--mode", "smoke");
-const hardCapUsd = Number.parseFloat(parseArg("--hard-cap-usd", mode === "smoke" ? "2.0" : "25.0"));
-const minutesPerSeat = Number.parseInt(parseArg("--minutes-per-seat", mode === "smoke" ? "4" : "6"), 10);
+const hardCapUsd = Number.parseFloat(parseArg("--hard-cap-usd", mode === "smoke" ? "1.5" : "25.0"));
+const minutesPerSeat = Number.parseInt(parseArg("--minutes-per-seat", mode === "smoke" ? "4" : "5"), 10);
 const preflightOnly = hasFlag("--preflight-only");
 const resumeRun = hasFlag("--resume");
+const dryRunCascade = hasFlag("--dry-run-cascade");
 const runId = parseArg("--run-id", `${mode}-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`);
 const receiptsDir = join(import.meta.dir, "receipts", runId);
 const trialsDir = join(receiptsDir, "trials");
 
 const node20Bin = join(homedir(), ".nvm/versions/node/v20.19.0/bin");
 const benchPath = existsSync(node20Bin) ? `${node20Bin}:${process.env.PATH ?? ""}` : (process.env.PATH ?? "");
-const benchEnv = (extra: Record<string, string> = {}): Record<string, string> => ({
-  ...(process.env as Record<string, string>),
-  PATH: benchPath,
-  CI: "true",
-  ...extra,
-});
 
 const runCmd = async (
   cmd: readonly string[],
@@ -328,9 +239,9 @@ const prepareInstanceWorkdir = async (
   readonly testCmd: string;
 }> => {
   const mirror = await ensureRepoMirror(inst.org, inst.repo);
-  const instBase = join(root, ".tmp", "multi-swe-ts-work", inst.instance_id);
+  const instBase = join(root, ".tmp", "multi-swe-ts-work", `${inst.org}__${inst.repo}`);
   const seedDir = join(instBase, "seed");
-  const hiddenDir = join(instBase, "hidden");
+  const hiddenDir = join(instBase, "hidden", inst.instance_id);
   mkdirSync(hiddenDir, { recursive: true });
 
   if (!existsSync(join(seedDir, ".git")) || !existsSync(join(seedDir, "package.json"))) {
@@ -338,6 +249,7 @@ const prepareInstanceWorkdir = async (
     const clone = await runCmd(["git", "clone", "-q", mirror, seedDir], instBase);
     if (clone.code !== 0) throw new Error(`local clone failed for ${inst.instance_id}: ${clone.err}`);
   }
+  await runCmd(["git", "worktree", "prune"], seedDir);
   const reset = await runCmd(["git", "reset", "--hard", "HEAD"], seedDir);
   if (reset.code !== 0) throw new Error(`git reset failed: ${reset.err}`);
   await runCmd(["git", "clean", "-fdx", "-e", "node_modules", "-e", "**/node_modules"], seedDir);
@@ -351,10 +263,15 @@ const prepareInstanceWorkdir = async (
     throw new Error(`package.json missing after checkout of ${inst.base_sha} in ${seedDir}`);
   }
 
-  const marker = join(seedDir, "node_modules", ".assay-installed-sha");
-  const installedSha = existsSync(marker) ? readFileSync(marker, "utf8").trim() : "";
-  if (installedSha !== inst.base_sha) {
-    console.log(`[${inst.instance_id}] installing dependencies on Node 20...`);
+  const marker = join(seedDir, "node_modules", ".assay-installed-lockhash");
+  const lockFile = inst.org === "vuejs" ? "pnpm-lock.yaml" : "package-lock.json";
+  const lockPath = join(seedDir, lockFile);
+  const lockHash = existsSync(lockPath)
+    ? createHash("sha256").update(readFileSync(lockPath)).digest("hex").slice(0, 16)
+    : inst.base_sha.slice(0, 16);
+  const installedHash = existsSync(marker) ? readFileSync(marker, "utf8").trim() : "";
+  if (installedHash !== lockHash) {
+    console.log(`[${inst.instance_id}] installing dependencies on Node 20 (${lockFile}:${lockHash})...`);
     const installCmd =
       inst.org === "vuejs"
         ? ["pnpm", "install", "--frozen-lockfile"]
@@ -371,7 +288,7 @@ const prepareInstanceWorkdir = async (
       throw new Error(`dependency install failed for ${inst.instance_id}:\n${instRes.err.slice(-800)}`);
     }
     mkdirSync(join(seedDir, "node_modules"), { recursive: true });
-    writeFileSync(marker, `${inst.base_sha}\n`);
+    writeFileSync(marker, `${lockHash}\n`);
   }
 
   const testPatchPath = join(hiddenDir, "test.patch");
@@ -414,7 +331,7 @@ const verifyPreflight = async (
     const w1 = await runCmd(["git", "worktree", "add", "--detach", wtUntouched, inst.base_sha], seedDir);
     if (w1.code !== 0) throw new Error(`worktree add untouched failed: ${w1.err}`);
     await runCmd(["ln", "-s", join(seedDir, "node_modules"), join(wtUntouched, "node_modules")], wtUntouched);
-    if (inst.org === "vuejs") {
+    if (inst.org === "vuejs" && existsSync(join(seedDir, "packages"))) {
       for (const pkg of readdirSync(join(seedDir, "packages"))) {
         const srcNm = join(seedDir, "packages", pkg, "node_modules");
         const dstNm = join(wtUntouched, "packages", pkg, "node_modules");
@@ -428,7 +345,7 @@ const verifyPreflight = async (
     const w2 = await runCmd(["git", "worktree", "add", "--detach", wtGold, inst.base_sha], seedDir);
     if (w2.code !== 0) throw new Error(`worktree add gold failed: ${w2.err}`);
     await runCmd(["ln", "-s", join(seedDir, "node_modules"), join(wtGold, "node_modules")], wtGold);
-    if (inst.org === "vuejs") {
+    if (inst.org === "vuejs" && existsSync(join(seedDir, "packages"))) {
       for (const pkg of readdirSync(join(seedDir, "packages"))) {
         const srcNm = join(seedDir, "packages", pkg, "node_modules");
         const dstNm = join(wtGold, "packages", pkg, "node_modules");
@@ -447,11 +364,11 @@ const verifyPreflight = async (
     const untouchedFailed = rUntouched.code !== 0;
     const goldPassed = rGold.code === 0;
     if (!untouchedFailed) {
-      throw new Error(`preflight FAILED for ${inst.instance_id}: untouched repo PASSED hidden grader!`);
+      throw new Error(`preflight FAILED for ${inst.instance_id}: untouched repo PASSED hidden grader`);
     }
     if (!goldPassed) {
       throw new Error(
-        `preflight FAILED for ${inst.instance_id}: gold fix_patch FAILED hidden grader:\n${rGold.out.slice(-800)}\n${rGold.err.slice(-800)}`,
+        `preflight FAILED for ${inst.instance_id}: gold fix_patch FAILED hidden grader:\n${rGold.out.slice(-600)}\n${rGold.err.slice(-600)}`,
       );
     }
     return { untouchedFailed, goldPassed, ms: Math.round(performance.now() - t0) };
@@ -480,33 +397,35 @@ const renderProblemPrompt = (inst: ManifestInstance, row: RawRow, testCmd: strin
   ].join("\n");
 };
 
-const findAssayJson = (dir: string): string => {
+const findAssayJson = (dir: string): string | null => {
   const direct = join(dir, "assay.json");
   if (existsSync(direct)) return direct;
+  if (!existsSync(dir)) return null;
   for (const entry of readdirSync(dir)) {
     const nested = join(dir, entry, "assay.json");
     if (existsSync(nested)) return nested;
   }
-  throw new Error(`missing assay.json under ${dir}`);
+  return null;
 };
 
-const readRelayTotals = (
-  relayLogPath: string,
-  usdPerMillion: { readonly input: number; readonly output: number },
-): {
-  readonly relayUsd: number;
-  readonly listPriceUsd: number;
-  readonly inputTokens: number;
-  readonly outputTokens: number;
-  readonly cacheReadTokens: number;
-  readonly cacheWriteTokens: number;
-} => {
+const findRelayLog = (dir: string): string | null => {
+  const direct = join(dir, "relay.jsonl");
+  if (existsSync(direct)) return direct;
+  if (!existsSync(dir)) return null;
+  for (const entry of readdirSync(dir)) {
+    const nested = join(dir, entry, "relay.jsonl");
+    if (existsSync(nested)) return nested;
+  }
+  return null;
+};
+
+const readRelayTotals = (relayLogPath: string | null) => {
   let relayUsd = 0;
   let inputTokens = 0;
   let outputTokens = 0;
   let cacheReadTokens = 0;
   let cacheWriteTokens = 0;
-  if (existsSync(relayLogPath)) {
+  if (relayLogPath && existsSync(relayLogPath)) {
     for (const line of readFileSync(relayLogPath, "utf8").split("\n").filter(Boolean)) {
       try {
         const entry = JSON.parse(line) as RelayLogEntry;
@@ -518,19 +437,163 @@ const readRelayTotals = (
       } catch {}
     }
   }
-  const listPriceUsd =
-    (inputTokens * usdPerMillion.input +
-      outputTokens * usdPerMillion.output +
-      cacheReadTokens * (usdPerMillion.input * 0.1) +
-      cacheWriteTokens * (usdPerMillion.input * 1.25)) /
-    1_000_000;
   return {
     relayUsd: Number(relayUsd.toFixed(6)),
-    listPriceUsd: Number(listPriceUsd.toFixed(6)),
     inputTokens,
     outputTokens,
     cacheReadTokens,
     cacheWriteTokens,
+  };
+};
+
+const pruneHeavyRunDir = (outDir: string): void => {
+  if (!existsSync(outDir)) return;
+  for (const sub of readdirSync(outDir)) {
+    const runSub = join(outDir, sub);
+    for (const heavy of ["repo.git", "land", "apply-worktree"]) {
+      rmSync(join(runSub, heavy), { recursive: true, force: true });
+    }
+    try {
+      for (const entry of readdirSync(runSub)) {
+        for (const subHeavy of ["repo", "grade", "shadow"]) {
+          rmSync(join(runSub, entry, subHeavy), { recursive: true, force: true });
+        }
+      }
+    } catch {}
+  }
+};
+
+const runAssayPlanInvocation = async (params: {
+  readonly inst: ManifestInstance;
+  readonly prep: { seedDir: string; hiddenDir: string; gradeScript: string; testCmd: string; row: RawRow };
+  readonly label: string;
+  readonly model: string;
+  readonly repeat: number;
+  readonly parallel: number;
+  readonly imprint: boolean;
+  readonly raceToGreen: boolean;
+  readonly graft: boolean;
+  readonly seatCapUsd: number;
+  readonly trialBudgetUsd: number;
+  readonly usdPerMillion: { readonly input: number; readonly output: number };
+}): Promise<
+  StageExecResult & {
+    readonly seatsPassed: number;
+    readonly seatsTotal: number;
+    readonly raceAborts: number;
+    readonly shadowChecks: number;
+    readonly seatSumUsd: number;
+    readonly relayLogUsd: number;
+  }
+> => {
+  const planRoot = join(
+    tmpdir(),
+    `assay-mswe-plan-${params.inst.instance_id}-${params.label}-${Date.now().toString(36)}`,
+  );
+  mkdirSync(planRoot, { recursive: true });
+  const taskFile = join(planRoot, "task.md");
+  writeFileSync(taskFile, renderProblemPrompt(params.inst, params.prep.row, params.prep.testCmd));
+  const planFile = join(planRoot, "plan.json");
+  const planObj = {
+    name: `${params.inst.instance_id}-${params.label}`,
+    repo: params.prep.seedDir,
+    deps: params.prep.seedDir,
+    model: params.model,
+    parallel: params.parallel,
+    minutesPerSeat,
+    worstCaseUsdPerSeat: params.seatCapUsd,
+    budgetUsd: params.trialBudgetUsd,
+    repeat: params.repeat,
+    hidden: [params.prep.hiddenDir],
+    raceToGreen: params.raceToGreen,
+    graft: params.graft,
+    imprint: params.imprint ? { targetedSlice: true, slice: false, maxMapBytes: 1500 } : false,
+    test: params.prep.testCmd,
+    seats: [
+      {
+        id: "solve",
+        task: taskFile,
+        writable: ["*"],
+        grade: `bash "${params.prep.gradeScript}"`,
+      },
+    ],
+  };
+  writeFileSync(planFile, `${JSON.stringify(planObj, null, 2)}\n`);
+
+  const outDir = join(
+    tmpdir(),
+    `assay-mswe-run-${params.inst.instance_id}-${params.label}-${Date.now().toString(36)}`,
+  );
+  const t0 = performance.now();
+  const res = await runCmd(
+    ["bun", "run", join(root, "packages/runner/src/cli.ts"), "run", planFile, "--out", outDir],
+    root,
+    {
+      ASSAY_USD_PER_M_INPUT: String(params.usdPerMillion.input),
+      ASSAY_USD_PER_M_OUTPUT: String(params.usdPerMillion.output),
+    },
+  );
+  const wallMs = Math.round(performance.now() - t0);
+  rmSync(planRoot, { recursive: true, force: true });
+
+  const assayJsonPath = findAssayJson(outDir);
+  const relayTotals = readRelayTotals(findRelayLog(outDir));
+
+  if (res.code !== 0 || !assayJsonPath) {
+    const errMsg = `cli exit=${res.code} missingAssayJson=${!assayJsonPath}: ${(res.err || res.out).slice(-400).trim()}`;
+    pruneHeavyRunDir(outDir);
+    return {
+      passed: false,
+      wallMs,
+      usd: Number(relayTotals.relayUsd.toFixed(4)),
+      seatSumUsd: 0,
+      relayLogUsd: relayTotals.relayUsd,
+      inputTokens: relayTotals.inputTokens,
+      outputTokens: relayTotals.outputTokens,
+      cacheReadTokens: relayTotals.cacheReadTokens,
+      cacheWriteTokens: relayTotals.cacheWriteTokens,
+      turns: 0,
+      seatsPassed: 0,
+      seatsTotal: params.repeat,
+      raceAborts: 0,
+      shadowChecks: 0,
+      mapBytes: 0,
+      fromBinaryCache: false,
+      leakedHiddenOutput: false,
+      runDir: outDir,
+      gradeOutputTail: errMsg.slice(-300),
+      harnessError: errMsg,
+    };
+  }
+
+  const runSubDir = resolve(assayJsonPath, "..");
+  const fleet = JSON.parse(readFileSync(assayJsonPath, "utf8")) as FleetReceipt;
+  const seatSumUsd = Number(fleet.receipts.reduce((s, r) => s + r.usd, 0).toFixed(6));
+  const billableUsd = Number(Math.max(seatSumUsd, relayTotals.relayUsd).toFixed(4));
+  const passed = fleet.receipts.some((r) => r.passed);
+  const winningSeat = fleet.receipts.find((r) => r.passed) ?? fleet.receipts[0];
+  pruneHeavyRunDir(outDir);
+
+  return {
+    passed,
+    wallMs,
+    usd: billableUsd,
+    seatSumUsd,
+    relayLogUsd: relayTotals.relayUsd,
+    inputTokens: relayTotals.inputTokens,
+    outputTokens: relayTotals.outputTokens,
+    cacheReadTokens: relayTotals.cacheReadTokens,
+    cacheWriteTokens: relayTotals.cacheWriteTokens,
+    turns: fleet.receipts.reduce((s, r) => s + r.turns, 0),
+    seatsPassed: fleet.receipts.filter((r) => r.passed).length,
+    seatsTotal: fleet.receipts.length,
+    raceAborts: fleet.race?.abortedSeats?.length ?? 0,
+    shadowChecks: fleet.race?.shadowChecks ?? 0,
+    mapBytes: fleet.imprint?.mapBytes ?? 0,
+    fromBinaryCache: Boolean(fleet.imprint?.fromBinaryCache),
+    leakedHiddenOutput: Boolean(fleet.race?.leakedHiddenOutput),
+    runDir: runSubDir,
+    gradeOutputTail: (winningSeat?.gradeOutput ?? "").slice(-300),
   };
 };
 
@@ -541,27 +604,100 @@ const selectedInstances =
     : manifest.instances;
 
 console.log(
-  `Multi-SWE-bench TS harness | mode=${mode} | instances=${selectedInstances.length} | hardCap=$${hardCapUsd.toFixed(2)} | preflightOnly=${preflightOnly}`,
+  `Multi-SWE-bench TS 5-arm harness | mode=${mode} | instances=${selectedInstances.length} | hardCap=$${hardCapUsd.toFixed(2)} | resume=${resumeRun} | preflightOnly=${preflightOnly} | dryRunCascade=${dryRunCascade}`,
 );
 
-const rawRows = await loadRawRows(selectedInstances);
-const prepared = new Map<
-  string,
-  { seedDir: string; hiddenDir: string; gradeScript: string; testCmd: string; row: RawRow }
->();
-
-for (const inst of selectedInstances) {
-  const row = rawRows.get(inst.instance_id);
-  if (!row) throw new Error(`missing raw row for ${inst.instance_id}`);
-  const env = await prepareInstanceWorkdir(inst, row);
-  const pf = await verifyPreflight(inst, env.seedDir, env.hiddenDir, env.gradeScript);
+if (dryRunCascade) {
+  const cascadeArm = ARMS.find((a) => a.id === "cascade-haiku-sonnet");
+  if (!cascadeArm) throw new Error("missing cascade-haiku-sonnet arm");
+  const passStage1 = await executeCascadeArm({
+    arm: cascadeArm,
+    remainingUsd: 25,
+    minReserveUsd: 0.05,
+    runStage1: async () => ({
+      passed: true,
+      wallMs: 4200,
+      usd: 0.045,
+      inputTokens: 12000,
+      outputTokens: 400,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      turns: 6,
+      mapBytes: 38993,
+      fromBinaryCache: true,
+      leakedHiddenOutput: false,
+      runDir: "/tmp/dry-s1-pass",
+      gradeOutputTail: "dry-run pass",
+    }),
+    runStage2: async () => {
+      throw new Error("Stage 2 must not execute when Stage 1 passes");
+    },
+  });
+  const escalateStage2 = await executeCascadeArm({
+    arm: cascadeArm,
+    remainingUsd: 25,
+    minReserveUsd: 0.05,
+    runStage1: async () => ({
+      passed: false,
+      wallMs: 6100,
+      usd: 0.075,
+      inputTokens: 20000,
+      outputTokens: 600,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      turns: 11,
+      mapBytes: 114526,
+      fromBinaryCache: true,
+      leakedHiddenOutput: false,
+      runDir: "/tmp/dry-s1-fail",
+      gradeOutputTail: "dry-run fail",
+    }),
+    runStage2: async () => ({
+      passed: true,
+      wallMs: 9300,
+      usd: 0.095,
+      inputTokens: 18000,
+      outputTokens: 900,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      turns: 9,
+      mapBytes: 114526,
+      fromBinaryCache: true,
+      leakedHiddenOutput: false,
+      runDir: "/tmp/dry-s2-pass",
+      gradeOutputTail: "dry-run s2 pass",
+    }),
+  });
   console.log(
-    `[preflight PASS] ${inst.instance_id} untouched=FAIL gold=PASS (${(pf.ms / 1000).toFixed(1)}s)`,
+    JSON.stringify(
+      {
+        dryRunCascade: "PASS",
+        apiSpendUsd: 0,
+        sampleArmOrders: [0, 1, 2].map((i) =>
+          shuffleArmsForInstance(ARMS, manifest.seed, i).map((a) => a.id),
+        ),
+        stage1PassCase: passStage1.cascade,
+        stage1FailEscalateCase: escalateStage2.cascade,
+      },
+      null,
+      2,
+    ),
   );
-  prepared.set(inst.instance_id, { ...env, row });
+  process.exit(0);
 }
 
+const rawRows = await loadRawRows(selectedInstances);
+
 if (preflightOnly) {
+  for (const inst of selectedInstances) {
+    const row = rawRows.get(inst.instance_id);
+    if (!row) throw new Error(`missing raw row for ${inst.instance_id}`);
+    const env = await prepareInstanceWorkdir(inst, row);
+    const pf = await verifyPreflight(inst, env.seedDir, env.hiddenDir, env.gradeScript);
+    console.log(
+      `[preflight PASS] ${inst.instance_id} untouched=FAIL gold=PASS (${(pf.ms / 1000).toFixed(1)}s)`,
+    );
+  }
   console.log("PREFLIGHT COMPLETE — $0.00 spent");
   process.exit(0);
 }
@@ -571,30 +707,46 @@ mkdirSync(trialsDir, { recursive: true });
 
 const manifestSha = createHash("sha256").update(readFileSync(manifestPath)).digest("hex");
 const assayCommit = (await runCmd(["git", "rev-parse", "--short", "HEAD"], root)).out.trim();
-writeFileSync(
-  join(receiptsDir, "config.json"),
-  `${JSON.stringify(
-    {
-      runId,
-      mode,
-      startedAt: new Date().toISOString(),
-      assayCommit,
-      manifestSha256: manifestSha,
-      hardCapUsd,
-      minutesPerSeat,
-      instances: selectedInstances.map((i) => i.instance_id),
-      arms: ARMS,
-    },
-    null,
-    2,
-  )}\n`,
-);
+const configPath = join(receiptsDir, "config.json");
+if (!resumeRun || !existsSync(configPath)) {
+  writeFileSync(
+    configPath,
+    `${JSON.stringify(
+      {
+        runId,
+        mode,
+        startedAt: new Date().toISOString(),
+        assayCommit,
+        manifestSha256: manifestSha,
+        hardCapUsd,
+        minutesPerSeat,
+        interleaving: "per-instance randomized arm order (Mulberry32)",
+        instances: selectedInstances.map((i) => i.instance_id),
+        arms: ARMS,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
 
 let cumulativeUsd = 0;
 let budgetExhausted = false;
 const ledgerRows: Array<Record<string, unknown>> = [];
 const trials: TrialReceipt[] = [];
-const MIN_RESERVE_USD = 0.05;
+const preflightErrors: Array<{ instance_id: string; reason: string }> = [];
+const preflightPath = join(receiptsDir, "preflight.json");
+const preflightStatus: Record<string, { ok: boolean; ms?: number; reason?: string }> =
+  resumeRun && existsSync(preflightPath)
+    ? (JSON.parse(readFileSync(preflightPath, "utf8")) as Record<
+        string,
+        { ok: boolean; ms?: number; reason?: string }
+      >)
+    : {};
+
+for (const [id, st] of Object.entries(preflightStatus)) {
+  if (!st.ok) preflightErrors.push({ instance_id: id, reason: st.reason ?? "preflight failed" });
+}
 
 if (resumeRun && existsSync(join(receiptsDir, "ledger.json"))) {
   const prevLedger = JSON.parse(readFileSync(join(receiptsDir, "ledger.json"), "utf8")) as Array<
@@ -607,23 +759,98 @@ if (resumeRun && existsSync(join(receiptsDir, "ledger.json"))) {
   }
 }
 
+const flushSummary = () => {
+  const summary = buildBenchmarkSummary({
+    runId,
+    mode,
+    assayCommit,
+    hardCapUsd,
+    cumulativeUsd,
+    budgetExhausted,
+    trials,
+    preflightErrors,
+  });
+  writeFileSync(join(receiptsDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+  return summary;
+};
+
+const MIN_RESERVE_USD = 0.05;
+const MIN_NEW_INSTANCE_RESERVE_USD = 0.15;
+
 for (let i = 0; i < selectedInstances.length; i++) {
   const inst = selectedInstances[i];
   if (!inst) continue;
-  const prep = prepared.get(inst.instance_id);
-  if (!prep) continue;
-  const rotatedArms = [...ARMS.slice(i % ARMS.length), ...ARMS.slice(0, i % ARMS.length)];
 
-  for (const arm of rotatedArms) {
-    const existingTrialPath = join(trialsDir, `${inst.instance_id}__${arm.id}.json`);
-    if (resumeRun && existsSync(existingTrialPath)) {
-      const prevTrial = JSON.parse(readFileSync(existingTrialPath, "utf8")) as TrialReceipt;
-      trials.push(prevTrial);
+  const armOrder = shuffleArmsForInstance(ARMS, manifest.seed, i);
+  const existingForInstance = armOrder.filter((a) =>
+    existsSync(join(trialsDir, `${inst.instance_id}__${a.id}.json`)),
+  );
+  if (resumeRun && existingForInstance.length === ARMS.length) {
+    for (const arm of armOrder) {
+      const prev = JSON.parse(
+        readFileSync(join(trialsDir, `${inst.instance_id}__${arm.id}.json`), "utf8"),
+      ) as TrialReceipt;
+      trials.push(prev);
+    }
+    console.log(`[${i + 1}/${selectedInstances.length}] ${inst.instance_id} RESUMED (5/5 arms complete)`);
+    continue;
+  }
+
+  const remainingBeforeInst = Number((hardCapUsd - cumulativeUsd).toFixed(6));
+  if (
+    (existingForInstance.length === 0 && remainingBeforeInst < MIN_NEW_INSTANCE_RESERVE_USD) ||
+    remainingBeforeInst < MIN_RESERVE_USD
+  ) {
+    console.log(
+      `[HARD SPEND GUARD] cumulative=$${cumulativeUsd.toFixed(4)} / $${hardCapUsd.toFixed(2)} (remaining $${remainingBeforeInst.toFixed(4)}) — halting fail-closed before ${inst.instance_id}`,
+    );
+    budgetExhausted = true;
+    break;
+  }
+
+  const row = rawRows.get(inst.instance_id);
+  if (!row) {
+    preflightStatus[inst.instance_id] = { ok: false, reason: "missing raw row" };
+    preflightErrors.push({ instance_id: inst.instance_id, reason: "missing raw row" });
+    writeFileSync(preflightPath, `${JSON.stringify(preflightStatus, null, 2)}\n`);
+    continue;
+  }
+
+  let prep: { seedDir: string; hiddenDir: string; gradeScript: string; testCmd: string; row: RawRow };
+  try {
+    const env = await prepareInstanceWorkdir(inst, row);
+    if (!preflightStatus[inst.instance_id]?.ok) {
+      const pf = await verifyPreflight(inst, env.seedDir, env.hiddenDir, env.gradeScript);
+      preflightStatus[inst.instance_id] = { ok: true, ms: pf.ms };
+      writeFileSync(preflightPath, `${JSON.stringify(preflightStatus, null, 2)}\n`);
       console.log(
-        `[${inst.instance_id}] ${arm.id.padEnd(18)} RESUMED ${prevTrial.passed ? "PASS" : "FAIL"} usd=$${prevTrial.billableUsd.toFixed(4)}`,
+        `[${i + 1}/${selectedInstances.length}] [preflight PASS] ${inst.instance_id} untouched=FAIL gold=PASS (${(pf.ms / 1000).toFixed(1)}s) | order=${armOrder.map((a) => a.id).join(",")}`,
+      );
+    }
+    prep = { ...env, row };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.slice(0, 400) : String(error);
+    preflightStatus[inst.instance_id] = { ok: false, reason };
+    preflightErrors.push({ instance_id: inst.instance_id, reason });
+    writeFileSync(preflightPath, `${JSON.stringify(preflightStatus, null, 2)}\n`);
+    console.log(
+      `[${i + 1}/${selectedInstances.length}] [preflight ENV_ERROR] ${inst.instance_id}: ${reason}`,
+    );
+    flushSummary();
+    continue;
+  }
+
+  for (const arm of armOrder) {
+    const existingPath = join(trialsDir, `${inst.instance_id}__${arm.id}.json`);
+    if (resumeRun && existsSync(existingPath)) {
+      const prev = JSON.parse(readFileSync(existingPath, "utf8")) as TrialReceipt;
+      trials.push(prev);
+      console.log(
+        `  [${inst.instance_id}] ${arm.id.padEnd(20)} RESUMED ${prev.passed ? "PASS" : "FAIL"} usd=$${prev.billableUsd.toFixed(4)}`,
       );
       continue;
     }
+
     const remaining = Number((hardCapUsd - cumulativeUsd).toFixed(6));
     if (remaining < MIN_RESERVE_USD) {
       console.log(
@@ -633,187 +860,147 @@ for (let i = 0; i < selectedInstances.length; i++) {
       break;
     }
 
-    const trialBudget = Number(Math.min(arm.trialCapUsd, remaining).toFixed(4));
-    const seatCap = Number(Math.min(arm.perSeatCapUsd, trialBudget).toFixed(4));
-    const planRoot = join(
-      tmpdir(),
-      `assay-mswe-plan-${inst.instance_id}-${arm.id}-${Date.now().toString(36)}`,
-    );
-    mkdirSync(planRoot, { recursive: true });
-    const taskFile = join(planRoot, "task.md");
-    writeFileSync(taskFile, renderProblemPrompt(inst, prep.row, prep.testCmd));
-    const planFile = join(planRoot, "plan.json");
-    const planObj = {
-      name: `${inst.instance_id}-${arm.id}`,
-      repo: prep.seedDir,
-      deps: prep.seedDir,
-      model: arm.model,
-      parallel: arm.parallel,
-      minutesPerSeat,
-      worstCaseUsdPerSeat: seatCap,
-      budgetUsd: trialBudget,
-      repeat: arm.repeat,
-      hidden: [prep.hiddenDir],
-      raceToGreen: arm.raceToGreen,
-      graft: arm.graft,
-      imprint: arm.imprint ? { targetedSlice: true, slice: false, maxMapBytes: 1500 } : false,
-      test: prep.testCmd,
-      seats: [
-        {
-          id: "solve",
-          task: taskFile,
-          writable: ["*"],
-          grade: `bash "${prep.gradeScript}"`,
-        },
-      ],
-    };
-    writeFileSync(planFile, `${JSON.stringify(planObj, null, 2)}\n`);
-
-    const outDir = join(tmpdir(), `assay-mswe-run-${inst.instance_id}-${arm.id}-${Date.now().toString(36)}`);
-    const t0 = performance.now();
-    const res = await runCmd(
-      ["bun", "run", join(root, "packages/runner/src/cli.ts"), "run", planFile, "--out", outDir],
-      root,
-      {
-        ASSAY_USD_PER_M_INPUT: String(arm.usdPerMillion.input),
-        ASSAY_USD_PER_M_OUTPUT: String(arm.usdPerMillion.output),
-      },
-    );
-    const wallMs = Math.round(performance.now() - t0);
-    rmSync(planRoot, { recursive: true, force: true });
-
     let receipt: TrialReceipt;
-    if (res.code !== 0) {
-      throw new Error(
-        `trial ${inst.instance_id} [${arm.id}] exited ${res.code}:\n${res.err.slice(-1000)}\n${res.out.slice(-1000)}`,
-      );
+    if (arm.kind === "cascade") {
+      const cascaded = await executeCascadeArm({
+        arm,
+        remainingUsd: remaining,
+        minReserveUsd: MIN_RESERVE_USD,
+        runStage1: (budgetUsd) =>
+          runAssayPlanInvocation({
+            inst,
+            prep,
+            label: "cascade-s1-haiku",
+            model: arm.model,
+            repeat: 1,
+            parallel: 1,
+            imprint: arm.imprint,
+            raceToGreen: false,
+            graft: false,
+            seatCapUsd: budgetUsd,
+            trialBudgetUsd: budgetUsd,
+            usdPerMillion: arm.usdPerMillion,
+          }),
+        runStage2: (budgetUsd) =>
+          runAssayPlanInvocation({
+            inst,
+            prep,
+            label: "cascade-s2-sonnet",
+            model: arm.stage2Model ?? "claude-sonnet-4-6",
+            repeat: 1,
+            parallel: 1,
+            imprint: arm.imprint,
+            raceToGreen: false,
+            graft: false,
+            seatCapUsd: budgetUsd,
+            trialBudgetUsd: budgetUsd,
+            usdPerMillion: arm.stage2UsdPerMillion ?? { input: 3, output: 15 },
+          }),
+      });
+      cumulativeUsd = Number((cumulativeUsd + cascaded.billableUsd).toFixed(4));
+      receipt = {
+        instance_id: inst.instance_id,
+        repo: `${inst.org}/${inst.repo}`,
+        arm: arm.id,
+        model: `${arm.model} -> ${arm.stage2Model ?? "claude-sonnet-4-6"}`,
+        passed: cascaded.passed,
+        wallMs: cascaded.wallMs,
+        relayUsd: cascaded.billableUsd,
+        billableUsd: cascaded.billableUsd,
+        inputTokens: cascaded.inputTokens,
+        outputTokens: cascaded.outputTokens,
+        cacheReadTokens: cascaded.cacheReadTokens,
+        cacheWriteTokens: cascaded.cacheWriteTokens,
+        turns: cascaded.turns,
+        seatsPassed: cascaded.passed ? 1 : 0,
+        seatsTotal: cascaded.cascade.escalated ? 2 : 1,
+        raceAborts: 0,
+        shadowChecks: 0,
+        mapBytes: cascaded.mapBytes,
+        fromBinaryCache: cascaded.fromBinaryCache,
+        leakedHiddenOutput: cascaded.leakedHiddenOutput,
+        ...(cascaded.harnessError ? { harnessError: cascaded.harnessError } : {}),
+        cascade: cascaded.cascade,
+        runDir: cascaded.runDir,
+        gradeOutputTail: cascaded.gradeOutputTail,
+      };
+      if (cascaded.budgetHaltedBeforeStage2) budgetExhausted = true;
+    } else {
+      const trialBudget = Number(Math.min(arm.trialCapUsd, remaining).toFixed(4));
+      const seatCap = Number(Math.min(arm.perSeatCapUsd, trialBudget).toFixed(4));
+      const res = await runAssayPlanInvocation({
+        inst,
+        prep,
+        label: arm.id,
+        model: arm.model,
+        repeat: arm.repeat,
+        parallel: arm.parallel,
+        imprint: arm.imprint,
+        raceToGreen: arm.raceToGreen,
+        graft: arm.graft,
+        seatCapUsd: seatCap,
+        trialBudgetUsd: trialBudget,
+        usdPerMillion: arm.usdPerMillion,
+      });
+      cumulativeUsd = Number((cumulativeUsd + res.usd).toFixed(4));
+      receipt = {
+        instance_id: inst.instance_id,
+        repo: `${inst.org}/${inst.repo}`,
+        arm: arm.id,
+        model: arm.model,
+        passed: res.passed,
+        wallMs: res.wallMs,
+        relayUsd: res.usd,
+        billableUsd: res.usd,
+        inputTokens: res.inputTokens,
+        outputTokens: res.outputTokens,
+        cacheReadTokens: res.cacheReadTokens,
+        cacheWriteTokens: res.cacheWriteTokens,
+        turns: res.turns,
+        seatsPassed: res.seatsPassed,
+        seatsTotal: res.seatsTotal,
+        raceAborts: res.raceAborts,
+        shadowChecks: res.shadowChecks,
+        mapBytes: res.mapBytes,
+        fromBinaryCache: res.fromBinaryCache,
+        leakedHiddenOutput: res.leakedHiddenOutput,
+        ...(res.harnessError ? { harnessError: res.harnessError } : {}),
+        runDir: res.runDir,
+        gradeOutputTail: res.gradeOutputTail,
+      };
     }
-    let assayJsonPath: string;
-    try {
-      assayJsonPath = findAssayJson(outDir);
-    } catch (e) {
-      throw new Error(`${String(e)}\nstdout:\n${res.out.slice(-1000)}\nstderr:\n${res.err.slice(-1000)}`);
-    }
-    const runSubDir = resolve(assayJsonPath, "..");
-    const fleet = JSON.parse(readFileSync(assayJsonPath, "utf8")) as FleetReceipt;
-    const relayTotals = readRelayTotals(join(runSubDir, "relay.jsonl"), arm.usdPerMillion);
-    const seatSumUsd = Number(fleet.receipts.reduce((s, r) => s + r.usd, 0).toFixed(6));
-    const billableUsd = Number(Math.max(seatSumUsd, relayTotals.relayUsd).toFixed(4));
-    cumulativeUsd = Number((cumulativeUsd + billableUsd).toFixed(4));
 
-    const passed = fleet.receipts.some((r) => r.passed);
-    const winningSeat = fleet.receipts.find((r) => r.passed) ?? fleet.receipts[0];
-    receipt = {
-      instance_id: inst.instance_id,
-      repo: `${inst.org}/${inst.repo}`,
-      arm: arm.id,
-      model: arm.model,
-      passed,
-      wallMs,
-      relayUsd: seatSumUsd,
-      billableUsd,
-      inputTokens: relayTotals.inputTokens,
-      outputTokens: relayTotals.outputTokens,
-      cacheReadTokens: relayTotals.cacheReadTokens,
-      cacheWriteTokens: relayTotals.cacheWriteTokens,
-      turns: fleet.receipts.reduce((s, r) => s + r.turns, 0),
-      seatsPassed: fleet.receipts.filter((r) => r.passed).length,
-      seatsTotal: fleet.receipts.length,
-      raceAborts: fleet.race?.abortedSeats?.length ?? 0,
-      shadowChecks: fleet.race?.shadowChecks ?? 0,
-      mapBytes: fleet.imprint?.mapBytes ?? 0,
-      fromBinaryCache: Boolean(fleet.imprint?.fromBinaryCache),
-      leakedHiddenOutput: Boolean(fleet.race?.leakedHiddenOutput),
-      runDir: runSubDir,
-      gradeOutputTail: (winningSeat?.gradeOutput ?? "").slice(-300),
-    };
     trials.push(receipt);
-    writeFileSync(
-      join(trialsDir, `${inst.instance_id}__${arm.id}.json`),
-      `${JSON.stringify(receipt, null, 2)}\n`,
-    );
+    writeFileSync(existingPath, `${JSON.stringify(receipt, null, 2)}\n`);
     ledgerRows.push({
       at: new Date().toISOString(),
       instance_id: inst.instance_id,
       arm: arm.id,
-      passed,
-      billableUsd,
-      seatSumUsd,
-      relayLogUsd: relayTotals.relayUsd,
-      listPriceUsd: relayTotals.listPriceUsd,
+      passed: receipt.passed,
+      billableUsd: receipt.billableUsd,
       cumulativeUsd,
       remainingBudgetUsd: Number((hardCapUsd - cumulativeUsd).toFixed(4)),
+      ...(receipt.cascade ? { cascade: receipt.cascade } : {}),
+      ...(receipt.harnessError ? { harnessError: receipt.harnessError } : {}),
     });
     writeFileSync(join(receiptsDir, "ledger.json"), `${JSON.stringify(ledgerRows, null, 2)}\n`);
+    flushSummary();
 
+    const extra = receipt.cascade
+      ? `escalated=${receipt.cascade.escalated} s1=$${receipt.cascade.stage1Usd.toFixed(4)} s2=$${receipt.cascade.stage2Usd.toFixed(4)}`
+      : `aborts=${receipt.raceAborts} shadow=${receipt.shadowChecks}`;
     console.log(
-      `[${inst.instance_id}] ${arm.id.padEnd(18)} ${passed ? "PASS" : "FAIL"} wall=${(wallMs / 1000).toFixed(1)}s usd=$${billableUsd.toFixed(4)} cum=$${cumulativeUsd.toFixed(4)}/$${hardCapUsd.toFixed(2)} turns=${receipt.turns} aborts=${receipt.raceAborts}`,
+      `  [${inst.instance_id}] ${arm.id.padEnd(20)} ${receipt.passed ? "PASS" : "FAIL"} wall=${(receipt.wallMs / 1000).toFixed(1)}s usd=$${receipt.billableUsd.toFixed(4)} cum=$${cumulativeUsd.toFixed(4)}/$${hardCapUsd.toFixed(2)} turns=${receipt.turns} ${extra}`,
     );
+
+    if (budgetExhausted || cumulativeUsd >= hardCapUsd) {
+      budgetExhausted = true;
+      break;
+    }
   }
   if (budgetExhausted) break;
 }
 
-const byArm: Record<string, unknown> = {};
-for (const arm of ARMS) {
-  const rows = trials.filter((t) => t.arm === arm.id);
-  const solved = rows.filter((r) => r.passed);
-  const totalUsd = Number(rows.reduce((s, r) => s + r.billableUsd, 0).toFixed(4));
-  const wallsAll = rows.map((r) => r.wallMs);
-  const wallsSolved = solved.map((r) => r.wallMs);
-  byArm[arm.id] = {
-    model: arm.model,
-    trials: rows.length,
-    passed: solved.length,
-    wilson95: wilson95(solved.length, rows.length),
-    totalUsd,
-    meanUsdPerTrial: rows.length > 0 ? Number((totalUsd / rows.length).toFixed(4)) : 0,
-    usdPerSolvedPr: solved.length > 0 ? Number((totalUsd / solved.length).toFixed(4)) : null,
-    meanWallMs: rows.length > 0 ? Math.round(wallsAll.reduce((a, b) => a + b, 0) / rows.length) : 0,
-    p50WallMs: percentile(wallsAll, 50),
-    p90WallMs: percentile(wallsAll, 90),
-    solvedP50WallMs: percentile(wallsSolved, 50),
-    solvedP90WallMs: percentile(wallsSolved, 90),
-    totalTurns: rows.reduce((s, r) => s + r.turns, 0),
-    totalRaceAborts: rows.reduce((s, r) => s + r.raceAborts, 0),
-    totalShadowChecks: rows.reduce((s, r) => s + r.shadowChecks, 0),
-    meanMapBytes: rows.length > 0 ? Math.round(rows.reduce((s, r) => s + r.mapBytes, 0) / rows.length) : 0,
-  };
-}
-
-const pairCompare = (armA: ArmId, armB: ArmId) => {
-  const mapA = new Map(trials.filter((t) => t.arm === armA).map((t) => [t.instance_id, t]));
-  const mapB = new Map(trials.filter((t) => t.arm === armB).map((t) => [t.instance_id, t]));
-  const shared = [...mapA.keys()].filter((id) => mapB.has(id));
-  const pairs = shared.map((id) => ({
-    first: Boolean(mapA.get(id)?.passed),
-    second: Boolean(mapB.get(id)?.passed),
-  }));
-  const usdDeltas = shared.map((id) => (mapB.get(id)?.billableUsd ?? 0) - (mapA.get(id)?.billableUsd ?? 0));
-  const wallDeltas = shared.map((id) => (mapB.get(id)?.wallMs ?? 0) - (mapA.get(id)?.wallMs ?? 0));
-  return {
-    pairedInstances: shared.length,
-    mcnemar: mcnemarExact(pairs),
-    usdDeltaCI: pairedBootstrapDeltaCI(usdDeltas),
-    wallMsDeltaCI: pairedBootstrapDeltaCI(wallDeltas),
-  };
-};
-
-const summary = {
-  runId,
-  mode,
-  finishedAt: new Date().toISOString(),
-  assayCommit,
-  hardCapUsd,
-  cumulativeUsd,
-  budgetExhausted,
-  byArm,
-  comparisons: {
-    "3x-haiku-bytecode_vs_3x-haiku-naive": pairCompare("3x-haiku-naive", "3x-haiku-bytecode"),
-    "3x-haiku-bytecode_vs_1x-sonnet": pairCompare("1x-sonnet", "3x-haiku-bytecode"),
-    "3x-haiku-bytecode_vs_1x-haiku": pairCompare("1x-haiku", "3x-haiku-bytecode"),
-  },
-};
-
-writeFileSync(join(receiptsDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
-console.log("\n=== MULTI-SWE-BENCH TS SUMMARY ===");
-console.log(JSON.stringify(summary, null, 2));
+const finalSummary = flushSummary();
+console.log("\n=== MULTI-SWE-BENCH TS 5-ARM FINAL SUMMARY ===");
+console.log(JSON.stringify(finalSummary, null, 2));
