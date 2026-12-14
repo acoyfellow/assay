@@ -63,7 +63,11 @@ interface SummaryJson {
     readonly harnessErrorCount: number;
     readonly preflightErrorCount: number;
     readonly preflightErrors: ReadonlyArray<{ readonly instance_id: string; readonly reason: string }>;
-    readonly harnessErrors: ReadonlyArray<{ readonly instance_id: string; readonly arm: string; readonly error: string }>;
+    readonly harnessErrors: ReadonlyArray<{
+      readonly instance_id: string;
+      readonly arm: string;
+      readonly error: string;
+    }>;
   };
   readonly byArm: Record<ArmId, ArmSummary>;
   readonly comparisons: Record<string, ComparisonRow>;
@@ -96,7 +100,9 @@ const renderParetoSvg = (summary: SummaryJson): string => {
     .map((id) => ({ id, s: summary.byArm[id] }))
     .filter((p) => p.s && p.s.usdPerSolvedPr !== null);
   const useSolvedAxis = solvedPoints.length >= 2;
-  const xLabel = useSolvedAxis ? "Cost per Solved PR ($ USD, lower is better)" : "Mean Cost per Trial ($ USD)";
+  const xLabel = useSolvedAxis
+    ? "Cost per Solved PR ($ USD, lower is better)"
+    : "Mean Cost per Trial ($ USD)";
 
   const rawPoints = armOrder
     .map((id) => {
@@ -241,8 +247,8 @@ const renderMarkdown = (summary: SummaryJson): string => {
         "## Cascade (`cascade-haiku-sonnet`) Breakdown",
         "",
         `- **Escalation rate:** ${cascade.escalationRate.toFixed(1)}% (${cascade.escalatedCount} escalated)`,
-        `- **Stage 1 (`claude-haiku-4-5`) solves:** ${cascade.stage1Solves} (total $${cascade.totalStage1Usd.toFixed(4)}, mean $${cascade.meanStage1Usd.toFixed(4)}/trial)`,
-        `- **Stage 2 (`claude-sonnet-4-6`) solves:** ${cascade.stage2Solves} (total $${cascade.totalStage2Usd.toFixed(4)}, mean $${cascade.meanStage2UsdWhenEscalated.toFixed(4)}/escalated trial)`,
+        `- **Stage 1 (\`claude-haiku-4-5\`) solves:** ${cascade.stage1Solves} (total $${cascade.totalStage1Usd.toFixed(4)}, mean $${cascade.meanStage1Usd.toFixed(4)}/trial)`,
+        `- **Stage 2 (\`claude-sonnet-4-6\`) solves:** ${cascade.stage2Solves} (total $${cascade.totalStage2Usd.toFixed(4)}, mean $${cascade.meanStage2UsdWhenEscalated.toFixed(4)}/escalated trial)`,
         "",
       ].join("\n")
     : "";
@@ -306,7 +312,9 @@ const renderPngWithPlaywright = async (): Promise<boolean> => {
     const browser = await pw.chromium.launch();
     try {
       const page = await browser.newPage({ viewport: { width: 960, height: 560 }, deviceScaleFactor: 2 });
-      await page.setContent(`<!doctype html><html><body style="margin:0;background:#fff">${svg}</body></html>`);
+      await page.setContent(
+        `<!doctype html><html><body style="margin:0;background:#fff">${svg}</body></html>`,
+      );
       await page.screenshot({ path: pngPath, fullPage: true });
       return true;
     } finally {

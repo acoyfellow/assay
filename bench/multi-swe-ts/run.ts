@@ -520,24 +520,35 @@ const runAssayPlanInvocation = async (params: {
   };
   writeFileSync(planFile, `${JSON.stringify(planObj, null, 2)}\n`);
 
-  const outDir = join(
-    tmpdir(),
-    `assay-mswe-run-${params.inst.instance_id}-${params.label}-${Date.now().toString(36)}`,
-  );
-  const t0 = performance.now();
-  const res = await runCmd(
-    ["bun", "run", join(root, "packages/runner/src/cli.ts"), "run", planFile, "--out", outDir],
-    root,
-    {
-      ASSAY_USD_PER_M_INPUT: String(params.usdPerMillion.input),
-      ASSAY_USD_PER_M_OUTPUT: String(params.usdPerMillion.output),
-    },
-  );
-  const wallMs = Math.round(performance.now() - t0);
-  rmSync(planRoot, { recursive: true, force: true });
+  let outDir = "";
+  let wallMs = 0;
+  let res: { code: number; out: string; err: string } = { code: 1, out: "", err: "" };
+  let assayJsonPath: string | null = null;
+  let relayTotals = readRelayTotals(null);
+  const maxTokens = params.model.includes("sonnet") ? "3072" : "4096";
 
-  const assayJsonPath = findAssayJson(outDir);
-  const relayTotals = readRelayTotals(findRelayLog(outDir));
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    outDir = join(
+      tmpdir(),
+      `assay-mswe-run-${params.inst.instance_id}-${params.label}-${Date.now().toString(36)}`,
+    );
+    const t0 = performance.now();
+    res = await runCmd(
+      ["bun", "run", join(root, "packages/runner/src/cli.ts"), "run", planFile, "--out", outDir],
+      root,
+      {
+        ASSAY_USD_PER_M_INPUT: String(params.usdPerMillion.input),
+        ASSAY_USD_PER_M_OUTPUT: String(params.usdPerMillion.output),
+        ASSAY_MAX_TOKENS: maxTokens,
+      },
+    );
+    wallMs += Math.round(performance.now() - t0);
+    assayJsonPath = findAssayJson(outDir);
+    relayTotals = readRelayTotals(findRelayLog(outDir));
+    if (assayJsonPath || res.code !== 0 || relayTotals.relayUsd > 0 || attempt === 2) break;
+    pruneHeavyRunDir(outDir);
+  }
+  rmSync(planRoot, { recursive: true, force: true });
 
   if (res.code !== 0 || !assayJsonPath) {
     const errMsg = `cli exit=${res.code} missingAssayJson=${!assayJsonPath}: ${(res.err || res.out).slice(-400).trim()}`;
