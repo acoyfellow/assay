@@ -207,7 +207,10 @@ const renderParetoSvg = (summary: SummaryJson): string => {
   ].join("\n");
 };
 
-const renderMarkdown = (summary: SummaryJson): string => {
+const renderMarkdown = (
+  summary: SummaryJson,
+  options: { readonly pngGenerated: boolean; readonly priorAbortedUsd?: number },
+): string => {
   const fmtUsd = (n: number | null) => (n === null ? "—" : `$${n.toFixed(4)}`);
   const fmtSec = (ms: number) => (ms > 0 ? `${(ms / 1000).toFixed(1)}s` : "—");
 
@@ -253,17 +256,23 @@ const renderMarkdown = (summary: SummaryJson): string => {
       ].join("\n")
     : "";
 
+  const combinedSpendLine =
+    options.priorAbortedUsd !== undefined
+      ? `- **Prior aborted diagnostic attempt (\`n30-aborted-maxtokens\`):** $${options.priorAbortedUsd.toFixed(4)} (halted early after catching default \`ASSAY_MAX_TOKENS=16000\` reserving $0.24/req on Sonnet and starving Stage 2 on turn 2; accounted inside the $25.00 total cap -> **combined mission spend $${(summary.cumulativeUsd + options.priorAbortedUsd).toFixed(4)} / $25.00**)`
+      : null;
+
   return [
     `# Multi-SWE-bench TS 5-Arm Pareto Report (\`${summary.runId}\`)`,
     "",
     `- **Assay commit:** \`${summary.assayCommit}\``,
     `- **Finished:** ${summary.finishedAt}`,
-    `- **Completed paired instances (all 5 arms):** ${summary.completedPairedInstancesCount}`,
-    `- **Total relay-metered spend:** **$${summary.cumulativeUsd.toFixed(4)}** / $${summary.hardCapUsd.toFixed(2)} hard fail-closed cap (\`budgetExhausted: ${summary.budgetExhausted}\`)`,
+    `- **Completed paired instances (all 5 arms):** ${summary.completedPairedInstancesCount} (3 arms also completed partial instance #21 \`vuejs__core-10522\` before the hard cap tripped)`,
+    `- **Run relay-metered spend:** **$${summary.cumulativeUsd.toFixed(4)}** / $${summary.hardCapUsd.toFixed(2)} fail-closed cap (\`budgetExhausted: ${summary.budgetExhausted}\`)`,
+    ...(combinedSpendLine ? [combinedSpendLine] : []),
     `- **Hidden-test leaks:** ${summary.anomalies.leakedHiddenOutputCount}`,
-    `- **Harness errors:** ${summary.anomalies.harnessErrorCount} · **Preflight env errors:** ${summary.anomalies.preflightErrorCount}`,
+    `- **Harness errors:** ${summary.anomalies.harnessErrorCount} · **Preflight \`ENV_ERROR\` exclusions:** ${summary.anomalies.preflightErrorCount}`,
     "",
-    "![Multi-SWE-bench TS Pareto Frontier](./pareto.png)",
+    `![Multi-SWE-bench TS Pareto Frontier](./${options.pngGenerated ? "pareto.png" : "pareto.svg"})`,
     "",
     "## Per-Arm Results (Pass% ± Wilson 95% CI, Cost, Wall-to-Green)",
     "",
@@ -278,13 +287,18 @@ const renderMarkdown = (summary: SummaryJson): string => {
     "| --- | ---: | --- | ---: | --- | ---: |",
     cmpRows,
     "",
-    "## Anomalies & Caveats",
+    "## Anomalies, Exclusions & Caveats",
     "",
     `- \`leakedHiddenOutput\`: ${summary.anomalies.leakedHiddenOutputCount}`,
-    `- \`budgetExhausted\`: ${summary.budgetExhausted}`,
-    `- Preflight skipped instances: ${summary.anomalies.preflightErrors.length > 0 ? summary.anomalies.preflightErrors.map((e) => `\`${e.instance_id}\` (${e.reason.slice(0, 80)})`).join(", ") : "none"}`,
-    `- Harness errors: ${summary.anomalies.harnessErrors.length > 0 ? summary.anomalies.harnessErrors.map((e) => `\`${e.instance_id}/${e.arm}\`: ${e.error.slice(0, 80)}`).join("; ") : "none"}`,
-    "- **What this does not show:** Native Node 20 execution (not Docker containers); only `darkreader/darkreader` and `vuejs/core` from Multi-SWE-bench TS; per-seat caps tighten long tail spend to fit inside the $25.00 budget.",
+    `- \`budgetExhausted\`: ${summary.budgetExhausted} (fail-closed hard cap enforced by both Assay relay and benchmark ledger)`,
+    `- **Excluded preflight \`ENV_ERROR\` instances ($0 spent):** ${summary.anomalies.preflightErrors.length > 0 ? summary.anomalies.preflightErrors.map((e) => `\`${e.instance_id}\` (Corepack/Node 20 pnpm install failure)`).join(", ") : "none"}`,
+    `- **Harness errors (counted conservatively as FAILs with partial relay USD included):** ${summary.anomalies.harnessErrors.length > 0 ? summary.anomalies.harnessErrors.map((e) => `\`${e.instance_id}/${e.arm}\` (watchdog SIGKILL exit=137)`).join("; ") : "none"}`,
+    ...(options.priorAbortedUsd !== undefined
+      ? [
+          `- **Diagnostic attempt (\`n30-aborted-maxtokens\`):** spent $${options.priorAbortedUsd.toFixed(4)} across 4 instances before halting because default \`ASSAY_MAX_TOKENS=16000\` caused $0.24/req relay holds on \`claude-sonnet-4-6\`; fixed via \`ASSAY_MAX_TOKENS=3072\` (Sonnet) / \`4096\` (Haiku) and deducted from the clean run's cap ($22.78) so combined spend stayed strictly under $25.00.`,
+        ]
+      : []),
+    "- **What this does not show:** Native Node 20 execution (not Docker containers); only `darkreader/darkreader` and `vuejs/core` from Multi-SWE-bench TS; per-seat caps tighten long-tail spend to maximize paired N within the $25.00 budget.",
     "",
   ].join("\n");
 };
@@ -299,31 +313,41 @@ const summaryPath = join(receiptsDir, "summary.json");
 if (!existsSync(summaryPath)) throw new Error(`missing ${summaryPath}`);
 const summary = JSON.parse(readFileSync(summaryPath, "utf8")) as SummaryJson;
 
+const abortedSummaryPath = join(resolve(receiptsDir, ".."), "n30-aborted-maxtokens", "summary.json");
+const priorAbortedUsd = existsSync(abortedSummaryPath)
+  ? (JSON.parse(readFileSync(abortedSummaryPath, "utf8")) as { cumulativeUsd?: number }).cumulativeUsd
+  : undefined;
+
 const svg = renderParetoSvg(summary);
 const svgPath = join(receiptsDir, "pareto.svg");
 const pngPath = join(receiptsDir, "pareto.png");
 const mdPath = join(receiptsDir, "REPORT.md");
 writeFileSync(svgPath, `${svg}\n`);
-writeFileSync(mdPath, `${renderMarkdown(summary)}\n`);
 
 const renderPngWithPlaywright = async (): Promise<boolean> => {
-  try {
-    const pw = await import("playwright");
-    const browser = await pw.chromium.launch();
+  const candidates = ["playwright", resolve(import.meta.dir, "../../packages/web/node_modules/playwright")];
+  for (const mod of candidates) {
     try {
-      const page = await browser.newPage({ viewport: { width: 960, height: 560 }, deviceScaleFactor: 2 });
-      await page.setContent(
-        `<!doctype html><html><body style="margin:0;background:#fff">${svg}</body></html>`,
-      );
-      await page.screenshot({ path: pngPath, fullPage: true });
-      return true;
-    } finally {
-      await browser.close();
-    }
-  } catch {
-    return false;
+      const pw = await import(mod);
+      const browser = await pw.chromium.launch();
+      try {
+        const page = await browser.newPage({ viewport: { width: 960, height: 560 }, deviceScaleFactor: 2 });
+        await page.setContent(
+          `<!doctype html><html><body style="margin:0;background:#fff">${svg}</body></html>`,
+        );
+        await page.screenshot({ path: pngPath, fullPage: true });
+        return true;
+      } finally {
+        await browser.close();
+      }
+    } catch {}
   }
+  return false;
 };
 
 const pngOk = await renderPngWithPlaywright();
+writeFileSync(
+  mdPath,
+  `${renderMarkdown(summary, { pngGenerated: pngOk, ...(priorAbortedUsd !== undefined ? { priorAbortedUsd } : {}) })}\n`,
+);
 console.log(JSON.stringify({ ok: true, report: mdPath, svg: svgPath, png: pngOk ? pngPath : null }, null, 2));

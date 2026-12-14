@@ -1,0 +1,33 @@
+Multi-SWE-bench TS 5-arm harness | mode=full | instances=30 | hardCap=$25.00 | resume=true | preflightOnly=false | dryRunCascade=false
+[darkreader__darkreader-6747] installing dependencies on Node 20 (package-lock.json:4dca7214156ee740)...
+[1/30] [preflight PASS] darkreader__darkreader-6747 untouched=FAIL gold=PASS (2.5s) | order=3x-haiku-bytecode,1x-haiku,3x-haiku-naive,cascade-haiku-sonnet,1x-sonnet
+  [darkreader__darkreader-6747] 3x-haiku-bytecode    FAIL wall=91.4s usd=$0.1963 cum=$0.1963/$25.00 turns=48 aborts=0 shadow=2
+  [darkreader__darkreader-6747] 1x-haiku             FAIL wall=29.5s usd=$0.0411 cum=$0.2374/$25.00 turns=12 aborts=0 shadow=0
+  [darkreader__darkreader-6747] 3x-haiku-naive       FAIL wall=74.8s usd=$0.1855 cum=$0.4229/$25.00 turns=42 aborts=0 shadow=0
+  [darkreader__darkreader-6747] cascade-haiku-sonnet FAIL wall=26.2s usd=$0.0392 cum=$0.4621/$25.00 turns=8 escalated=true s1=$0.0245 s2=$0.0147
+  [darkreader__darkreader-6747] 1x-sonnet            FAIL wall=21.1s usd=$0.0485 cum=$0.5106/$25.00 turns=7 aborts=0 shadow=0
+[darkreader__darkreader-7241] installing dependencies on Node 20 (package-lock.json:7db88bacc84c28c5)...
+[2/30] [preflight PASS] darkreader__darkreader-7241 untouched=FAIL gold=PASS (2.7s) | order=3x-haiku-naive,1x-sonnet,3x-haiku-bytecode,cascade-haiku-sonnet,1x-haiku
+  [darkreader__darkreader-7241] 3x-haiku-naive       FAIL wall=76.3s usd=$0.1874 cum=$0.6980/$25.00 turns=35 aborts=0 shadow=0
+  [darkreader__darkreader-7241] 1x-sonnet            FAIL wall=22.1s usd=$0.0518 cum=$0.7498/$25.00 turns=5 aborts=0 shadow=0
+  [darkreader__darkreader-7241] 3x-haiku-bytecode    FAIL wall=69.4s usd=$0.1840 cum=$0.9338/$25.00 turns=38 aborts=0 shadow=1
+  [darkreader__darkreader-7241] cascade-haiku-sonnet FAIL wall=24.6s usd=$0.0422 cum=$0.9760/$25.00 turns=7 escalated=true s1=$0.0253 s2=$0.0169
+  [darkreader__darkreader-7241] 1x-haiku             FAIL wall=31.0s usd=$0.0476 cum=$1.0236/$25.00 turns=9 aborts=0 shadow=0
+[vuejs__core-10869] installing dependencies on Node 20 (pnpm-lock.yaml:816289fa763d6b8c)...
+[3/30] [preflight PASS] vuejs__core-10869 untouched=FAIL gold=PASS (4.4s) | order=3x-haiku-bytecode,1x-sonnet,1x-haiku,cascade-haiku-sonnet,3x-haiku-naive
+  [vuejs__core-10869] 3x-haiku-bytecode    PASS wall=46.3s usd=$0.1507 cum=$1.1743/$25.00 turns=41 aborts=0 shadow=2
+  [vuejs__core-10869] 1x-sonnet            FAIL wall=24.0s usd=$0.0473 cum=$1.2216/$25.00 turns=7 aborts=0 shadow=0
+  [vuejs__core-10869] 1x-haiku             FAIL wall=20.8s usd=$0.0407 cum=$1.2623/$25.00 turns=12 aborts=0 shadow=0
+  [vuejs__core-10869] cascade-haiku-sonnet FAIL wall=19.2s usd=$0.0357 cum=$1.2980/$25.00 turns=7 escalated=true s1=$0.0206 s2=$0.0151
+  [vuejs__core-10869] 3x-haiku-naive       PASS wall=64.7s usd=$0.1782 cum=$1.4762/$25.00 turns=60 aborts=0 shadow=0
+[vuejs__core-8538] installing dependencies on Node 20 (pnpm-lock.yaml:fcaec55e99d9f0c2)...
+[4/30] [preflight PASS] vuejs__core-8538 untouched=FAIL gold=PASS (3.0s) | order=3x-haiku-naive,3x-haiku-bytecode,cascade-haiku-sonnet,1x-haiku,1x-sonnet
+  [vuejs__core-8538] 3x-haiku-naive       FAIL wall=79.6s usd=$0.1877 cum=$1.6639/$25.00 turns=62 aborts=0 shadow=0
+  [vuejs__core-8538] 3x-haiku-bytecode    FAIL wall=0.4s usd=$0.0000 cum=$1.6639/$25.00 turns=0 aborts=0 shadow=0
+  [vuejs__core-8538] cascade-haiku-sonnet FAIL wall=19.8s usd=$0.0364 cum=$1.7003/$25.00 turns=8 escalated=true s1=$0.0206 s2=$0.0158
+  [vuejs__core-8538] 1x-haiku             FAIL wall=38.4s usd=$0.0440 cum=$1.7443/$25.00 turns=15 aborts=0 shadow=0
+  [vuejs__core-8538] 1x-sonnet            FAIL wall=10.4s usd=$0.0474 cum=$1.7917/$25.00 turns=4 aborts=0 shadow=0
+[vuejs__core-11625] installing dependencies on Node 20 (pnpm-lock.yaml:8dd0ce328d48daad)...
+[5/30] [preflight PASS] vuejs__core-11625 untouched=FAIL gold=PASS (2.5s) | order=cascade-haiku-sonnet,3x-haiku-naive,3x-haiku-bytecode,1x-sonnet,1x-haiku
+  [vuejs__core-11625] cascade-haiku-sonnet FAIL wall=19.2s usd=$0.0351 cum=$1.8268/$25.00 turns=7 escalated=true s1=$0.0201 s2=$0.0150
+  [vuejs__core-11625] 3x-haiku-naive       FAIL wall=63.5s usd=$0.1903 cum=$2.0171/$25.00 turns=50 aborts=0 shadow=0

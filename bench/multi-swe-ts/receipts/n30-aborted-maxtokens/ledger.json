@@ -1,0 +1,266 @@
+[
+  {
+    "at": "2026-12-14T00:27:49.749Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.1963,
+    "cumulativeUsd": 0.1963,
+    "remainingBudgetUsd": 24.8037
+  },
+  {
+    "at": "2026-12-14T00:28:19.314Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0411,
+    "cumulativeUsd": 0.2374,
+    "remainingBudgetUsd": 24.7626
+  },
+  {
+    "at": "2026-12-14T00:29:34.316Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.1855,
+    "cumulativeUsd": 0.4229,
+    "remainingBudgetUsd": 24.5771
+  },
+  {
+    "at": "2026-12-14T00:30:00.593Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.0392,
+    "cumulativeUsd": 0.4621,
+    "remainingBudgetUsd": 24.5379,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0245,
+      "stage1WallMs": 20257,
+      "stage1Turns": 6,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0147,
+      "stage2WallMs": 5905,
+      "stage2Turns": 2
+    }
+  },
+  {
+    "at": "2026-12-14T00:30:21.759Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.0485,
+    "cumulativeUsd": 0.5106,
+    "remainingBudgetUsd": 24.4894
+  },
+  {
+    "at": "2026-12-14T00:31:48.435Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.1874,
+    "cumulativeUsd": 0.698,
+    "remainingBudgetUsd": 24.302
+  },
+  {
+    "at": "2026-12-14T00:32:10.597Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.0518,
+    "cumulativeUsd": 0.7498,
+    "remainingBudgetUsd": 24.2502
+  },
+  {
+    "at": "2026-12-14T00:33:20.219Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.184,
+    "cumulativeUsd": 0.9338,
+    "remainingBudgetUsd": 24.0662
+  },
+  {
+    "at": "2026-12-14T00:33:45.043Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.0422,
+    "cumulativeUsd": 0.976,
+    "remainingBudgetUsd": 24.024,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0253,
+      "stage1WallMs": 16925,
+      "stage1Turns": 5,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0169,
+      "stage2WallMs": 7693,
+      "stage2Turns": 2
+    }
+  },
+  {
+    "at": "2026-12-14T00:34:16.107Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0476,
+    "cumulativeUsd": 1.0236,
+    "remainingBudgetUsd": 23.9764
+  },
+  {
+    "at": "2026-12-14T00:35:10.528Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-bytecode",
+    "passed": true,
+    "billableUsd": 0.1507,
+    "cumulativeUsd": 1.1743,
+    "remainingBudgetUsd": 23.8257
+  },
+  {
+    "at": "2026-12-14T00:35:34.620Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.0473,
+    "cumulativeUsd": 1.2216,
+    "remainingBudgetUsd": 23.7784
+  },
+  {
+    "at": "2026-12-14T00:35:55.506Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0407,
+    "cumulativeUsd": 1.2623,
+    "remainingBudgetUsd": 23.7377
+  },
+  {
+    "at": "2026-12-14T00:36:14.947Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.0357,
+    "cumulativeUsd": 1.298,
+    "remainingBudgetUsd": 23.702,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0206,
+      "stage1WallMs": 13121,
+      "stage1Turns": 5,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0151,
+      "stage2WallMs": 6118,
+      "stage2Turns": 2
+    }
+  },
+  {
+    "at": "2026-12-14T00:37:19.931Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-naive",
+    "passed": true,
+    "billableUsd": 0.1782,
+    "cumulativeUsd": 1.4762,
+    "remainingBudgetUsd": 23.5238
+  },
+  {
+    "at": "2026-12-14T00:38:56.744Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.1877,
+    "cumulativeUsd": 1.6639,
+    "remainingBudgetUsd": 23.3361
+  },
+  {
+    "at": "2026-12-14T00:38:57.125Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0,
+    "cumulativeUsd": 1.6639,
+    "remainingBudgetUsd": 23.3361,
+    "harnessError": "cli exit=0 missingAssayJson=true: "
+  },
+  {
+    "at": "2026-12-14T00:39:17.078Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.0364,
+    "cumulativeUsd": 1.7003,
+    "remainingBudgetUsd": 23.2997,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0206,
+      "stage1WallMs": 13949,
+      "stage1Turns": 6,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0158,
+      "stage2WallMs": 5808,
+      "stage2Turns": 2
+    }
+  },
+  {
+    "at": "2026-12-14T00:39:55.536Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.044,
+    "cumulativeUsd": 1.7443,
+    "remainingBudgetUsd": 23.2557
+  },
+  {
+    "at": "2026-12-14T00:40:06.036Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.0474,
+    "cumulativeUsd": 1.7917,
+    "remainingBudgetUsd": 23.2083
+  },
+  {
+    "at": "2026-12-14T00:40:38.817Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.0351,
+    "cumulativeUsd": 1.8268,
+    "remainingBudgetUsd": 23.1732,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0201,
+      "stage1WallMs": 14004,
+      "stage1Turns": 5,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.015,
+      "stage2WallMs": 5159,
+      "stage2Turns": 2
+    }
+  },
+  {
+    "at": "2026-12-14T00:41:42.636Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.1903,
+    "cumulativeUsd": 2.0171,
+    "remainingBudgetUsd": 22.9829
+  }
+]

@@ -1,0 +1,552 @@
+Multi-SWE-bench TS 5-arm harness | mode=full | instances=30 | hardCap=$22.78 | resume=true | preflightOnly=false | dryRunCascade=false
+[darkreader__darkreader-6747] installing dependencies on Node 20 (package-lock.json:4dca7214156ee740)...
+[1/30] [preflight PASS] darkreader__darkreader-6747 untouched=FAIL gold=PASS (2.6s) | order=3x-haiku-bytecode,1x-haiku,3x-haiku-naive,cascade-haiku-sonnet,1x-sonnet
+  [darkreader__darkreader-6747] 3x-haiku-bytecode    FAIL wall=85.8s usd=$0.2732 cum=$0.2732/$22.78 turns=60 aborts=0 shadow=0
+  [darkreader__darkreader-6747] 1x-haiku             FAIL wall=66.9s usd=$0.0864 cum=$0.3596/$22.78 turns=20 aborts=0 shadow=0
+  [darkreader__darkreader-6747] 3x-haiku-naive       FAIL wall=80.3s usd=$0.2317 cum=$0.5913/$22.78 turns=56 aborts=0 shadow=0
+  [darkreader__darkreader-6747] cascade-haiku-sonnet FAIL wall=134.3s usd=$0.2088 cum=$0.8001/$22.78 turns=28 escalated=true s1=$0.0855 s2=$0.1233
+  [darkreader__darkreader-6747] 1x-sonnet            FAIL wall=133.6s usd=$0.2405 cum=$1.0406/$22.78 turns=20 aborts=0 shadow=0
+[darkreader__darkreader-7241] installing dependencies on Node 20 (package-lock.json:7db88bacc84c28c5)...
+[2/30] [preflight PASS] darkreader__darkreader-7241 untouched=FAIL gold=PASS (2.5s) | order=3x-haiku-naive,1x-sonnet,3x-haiku-bytecode,cascade-haiku-sonnet,1x-haiku
+  [darkreader__darkreader-7241] 3x-haiku-naive       FAIL wall=82.2s usd=$0.2810 cum=$1.3216/$22.78 turns=50 aborts=0 shadow=0
+  [darkreader__darkreader-7241] 1x-sonnet            PASS wall=88.0s usd=$0.2423 cum=$1.5639/$22.78 turns=27 aborts=0 shadow=0
+  [darkreader__darkreader-7241] 3x-haiku-bytecode    PASS wall=59.6s usd=$0.2282 cum=$1.7921/$22.78 turns=40 aborts=2 shadow=1
+  [darkreader__darkreader-7241] cascade-haiku-sonnet FAIL wall=149.7s usd=$0.2918 cum=$2.0839/$22.78 turns=42 escalated=true s1=$0.0816 s2=$0.2102
+  [darkreader__darkreader-7241] 1x-haiku             FAIL wall=76.8s usd=$0.0952 cum=$2.1791/$22.78 turns=25 aborts=0 shadow=0
+[vuejs__core-10869] installing dependencies on Node 20 (pnpm-lock.yaml:816289fa763d6b8c)...
+[3/30] [preflight PASS] vuejs__core-10869 untouched=FAIL gold=PASS (2.3s) | order=3x-haiku-bytecode,1x-sonnet,1x-haiku,cascade-haiku-sonnet,3x-haiku-naive
+  [vuejs__core-10869] 3x-haiku-bytecode    PASS wall=59.7s usd=$0.2559 cum=$2.4350/$22.78 turns=61 aborts=0 shadow=5
+  [vuejs__core-10869] 1x-sonnet            PASS wall=25.3s usd=$0.0436 cum=$2.4786/$22.78 turns=7 aborts=0 shadow=0
+  [vuejs__core-10869] 1x-haiku             FAIL wall=78.6s usd=$0.1019 cum=$2.5805/$22.78 turns=22 aborts=0 shadow=0
+  [vuejs__core-10869] cascade-haiku-sonnet PASS wall=50.3s usd=$0.0808 cum=$2.6613/$22.78 turns=20 escalated=false s1=$0.0808 s2=$0.0000
+  [vuejs__core-10869] 3x-haiku-naive       FAIL wall=76.3s usd=$0.2848 cum=$2.9461/$22.78 turns=76 aborts=0 shadow=0
+[vuejs__core-8538] installing dependencies on Node 20 (pnpm-lock.yaml:fcaec55e99d9f0c2)...
+[4/30] [preflight PASS] vuejs__core-8538 untouched=FAIL gold=PASS (3.0s) | order=3x-haiku-naive,3x-haiku-bytecode,cascade-haiku-sonnet,1x-haiku,1x-sonnet
+  [vuejs__core-8538] 3x-haiku-naive       FAIL wall=78.5s usd=$0.2796 cum=$3.2257/$22.78 turns=83 aborts=0 shadow=0
+  [vuejs__core-8538] 3x-haiku-bytecode    FAIL wall=304.2s usd=$0.2753 cum=$3.5010/$22.78 turns=74 aborts=0 shadow=0
+  [vuejs__core-8538] cascade-haiku-sonnet FAIL wall=140.1s usd=$0.2894 cum=$3.7904/$22.78 turns=49 escalated=true s1=$0.0814 s2=$0.2080
+  [vuejs__core-8538] 1x-haiku             FAIL wall=82.9s usd=$0.1027 cum=$3.8931/$22.78 turns=33 aborts=0 shadow=0
+  [vuejs__core-8538] 1x-sonnet            FAIL wall=86.1s usd=$0.2445 cum=$4.1376/$22.78 turns=20 aborts=0 shadow=0
+[vuejs__core-11625] installing dependencies on Node 20 (pnpm-lock.yaml:8dd0ce328d48daad)...
+[5/30] [preflight PASS] vuejs__core-11625 untouched=FAIL gold=PASS (2.4s) | order=cascade-haiku-sonnet,3x-haiku-naive,3x-haiku-bytecode,1x-sonnet,1x-haiku
+  [vuejs__core-11625] cascade-haiku-sonnet PASS wall=108.5s usd=$0.2097 cum=$4.3473/$22.78 turns=31 escalated=true s1=$0.0803 s2=$0.1294
+  [vuejs__core-11625] 3x-haiku-naive       FAIL wall=61.0s usd=$0.2713 cum=$4.6186/$22.78 turns=70 aborts=0 shadow=0
+  [vuejs__core-11625] 3x-haiku-bytecode    FAIL wall=62.3s usd=$0.2769 cum=$4.8955/$22.78 turns=70 aborts=0 shadow=0
+  [vuejs__core-11625] 1x-sonnet            FAIL wall=77.3s usd=$0.1989 cum=$5.0944/$22.78 turns=19 aborts=0 shadow=0
+  [vuejs__core-11625] 1x-haiku             FAIL wall=63.2s usd=$0.1024 cum=$5.1968/$22.78 turns=26 aborts=0 shadow=0
+[vuejs__core-8470] installing dependencies on Node 20 (pnpm-lock.yaml:ad5caae5bf8eb878)...
+[6/30] [preflight PASS] vuejs__core-8470 untouched=FAIL gold=PASS (2.8s) | order=1x-sonnet,cascade-haiku-sonnet,1x-haiku,3x-haiku-bytecode,3x-haiku-naive
+  [vuejs__core-8470] 1x-sonnet            FAIL wall=67.2s usd=$0.2362 cum=$5.4330/$22.78 turns=16 aborts=0 shadow=0
+  [vuejs__core-8470] cascade-haiku-sonnet FAIL wall=94.4s usd=$0.2953 cum=$5.7283/$22.78 turns=29 escalated=true s1=$0.0888 s2=$0.2065
+  [vuejs__core-8470] 1x-haiku             FAIL wall=56.2s usd=$0.1030 cum=$5.8313/$22.78 turns=21 aborts=0 shadow=0
+  [vuejs__core-8470] 3x-haiku-bytecode    FAIL wall=52.3s usd=$0.2803 cum=$6.1116/$22.78 turns=47 aborts=0 shadow=0
+  [vuejs__core-8470] 3x-haiku-naive       FAIL wall=48.8s usd=$0.2745 cum=$6.3861/$22.78 turns=51 aborts=0 shadow=0
+[vuejs__core-10141] installing dependencies on Node 20 (pnpm-lock.yaml:bcbff5adecd5b6fb)...
+[7/30] [preflight PASS] vuejs__core-10141 untouched=FAIL gold=PASS (3.9s) | order=cascade-haiku-sonnet,3x-haiku-naive,1x-sonnet,3x-haiku-bytecode,1x-haiku
+  [vuejs__core-10141] cascade-haiku-sonnet FAIL wall=135.7s usd=$0.2929 cum=$6.6790/$22.78 turns=40 escalated=true s1=$0.0820 s2=$0.2109
+  [vuejs__core-10141] 3x-haiku-naive       FAIL wall=66.3s usd=$0.2823 cum=$6.9613/$22.78 turns=59 aborts=0 shadow=0
+  [vuejs__core-10141] 1x-sonnet            FAIL wall=83.2s usd=$0.2377 cum=$7.1990/$22.78 turns=21 aborts=0 shadow=0
+  [vuejs__core-10141] 3x-haiku-bytecode    FAIL wall=53.0s usd=$0.2753 cum=$7.4743/$22.78 turns=44 aborts=0 shadow=0
+  [vuejs__core-10141] 1x-haiku             FAIL wall=49.6s usd=$0.1019 cum=$7.5762/$22.78 turns=16 aborts=0 shadow=0
+[vuejs__core-11491] installing dependencies on Node 20 (pnpm-lock.yaml:6493b64fa786f762)...
+[8/30] [preflight PASS] vuejs__core-11491 untouched=FAIL gold=PASS (3.5s) | order=1x-sonnet,3x-haiku-bytecode,3x-haiku-naive,cascade-haiku-sonnet,1x-haiku
+  [vuejs__core-11491] 1x-sonnet            PASS wall=131.6s usd=$0.2354 cum=$7.8116/$22.78 turns=19 aborts=0 shadow=0
+  [vuejs__core-11491] 3x-haiku-bytecode    FAIL wall=75.4s usd=$0.2760 cum=$8.0876/$22.78 turns=82 aborts=0 shadow=3
+Multi-SWE-bench TS 5-arm harness | mode=full | instances=30 | hardCap=$22.78 | resume=true | preflightOnly=false | dryRunCascade=false
+[1/30] darkreader__darkreader-6747 RESUMED (5/5 arms complete)
+[2/30] darkreader__darkreader-7241 RESUMED (5/5 arms complete)
+[3/30] vuejs__core-10869 RESUMED (5/5 arms complete)
+[4/30] vuejs__core-8538 RESUMED (5/5 arms complete)
+[5/30] vuejs__core-11625 RESUMED (5/5 arms complete)
+[6/30] vuejs__core-8470 RESUMED (5/5 arms complete)
+[7/30] vuejs__core-10141 RESUMED (5/5 arms complete)
+  [vuejs__core-11491] 1x-sonnet            RESUMED PASS usd=$0.2354
+  [vuejs__core-11491] 3x-haiku-bytecode    RESUMED FAIL usd=$0.2760
+  [vuejs__core-11491] 3x-haiku-naive       FAIL wall=64.3s usd=$0.2771 cum=$8.3647/$22.78 turns=62 aborts=0 shadow=0
+  [vuejs__core-11491] cascade-haiku-sonnet FAIL wall=182.6s usd=$0.3046 cum=$8.6693/$22.78 turns=44 escalated=true s1=$0.0820 s2=$0.2226
+  [vuejs__core-11491] 1x-haiku             FAIL wall=69.7s usd=$0.1015 cum=$8.7708/$22.78 turns=27 aborts=0 shadow=0
+[vuejs__core-11165] installing dependencies on Node 20 (pnpm-lock.yaml:c8ce18a03f238b46)...
+[9/30] [preflight PASS] vuejs__core-11165 untouched=FAIL gold=PASS (4.1s) | order=3x-haiku-naive,1x-haiku,cascade-haiku-sonnet,3x-haiku-bytecode,1x-sonnet
+  [vuejs__core-11165] 3x-haiku-naive       FAIL wall=305.2s usd=$0.2477 cum=$9.0185/$22.78 turns=53 aborts=0 shadow=0
+  [vuejs__core-11165] 1x-haiku             FAIL wall=68.0s usd=$0.1029 cum=$9.1214/$22.78 turns=24 aborts=0 shadow=0
+  [vuejs__core-11165] cascade-haiku-sonnet PASS wall=150.1s usd=$0.2910 cum=$9.4124/$22.78 turns=44 escalated=true s1=$0.0825 s2=$0.2085
+  [vuejs__core-11165] 3x-haiku-bytecode    FAIL wall=62.4s usd=$0.2725 cum=$9.6849/$22.78 turns=67 aborts=0 shadow=2
+  [vuejs__core-11165] 1x-sonnet            PASS wall=118.4s usd=$0.2370 cum=$9.9219/$22.78 turns=29 aborts=0 shadow=0
+[vuejs__core-10939] installing dependencies on Node 20 (pnpm-lock.yaml:816289fa763d6b8c)...
+[10/30] [preflight PASS] vuejs__core-10939 untouched=FAIL gold=PASS (2.5s) | order=3x-haiku-bytecode,1x-sonnet,3x-haiku-naive,1x-haiku,cascade-haiku-sonnet
+  [vuejs__core-10939] 3x-haiku-bytecode    FAIL wall=75.4s usd=$0.2813 cum=$10.2032/$22.78 turns=60 aborts=0 shadow=0
+  [vuejs__core-10939] 1x-sonnet            PASS wall=138.9s usd=$0.2401 cum=$10.4433/$22.78 turns=26 aborts=0 shadow=0
+  [vuejs__core-10939] 3x-haiku-naive       FAIL wall=58.7s usd=$0.2826 cum=$10.7259/$22.78 turns=60 aborts=0 shadow=0
+  [vuejs__core-10939] 1x-haiku             FAIL wall=58.3s usd=$0.1029 cum=$10.8288/$22.78 turns=27 aborts=0 shadow=0
+  [vuejs__core-10939] cascade-haiku-sonnet FAIL wall=131.5s usd=$0.2951 cum=$11.1239/$22.78 turns=37 escalated=true s1=$0.0823 s2=$0.2128
+[vuejs__core-9213] installing dependencies on Node 20 (pnpm-lock.yaml:aa5dec2da266253f)...
+[11/30] [preflight PASS] vuejs__core-9213 untouched=FAIL gold=PASS (2.5s) | order=3x-haiku-bytecode,1x-haiku,cascade-haiku-sonnet,1x-sonnet,3x-haiku-naive
+  [vuejs__core-9213] 3x-haiku-bytecode    FAIL wall=62.5s usd=$0.2732 cum=$11.3971/$22.78 turns=64 aborts=0 shadow=0
+  [vuejs__core-9213] 1x-haiku             FAIL wall=61.8s usd=$0.1004 cum=$11.4975/$22.78 turns=26 aborts=0 shadow=0
+  [vuejs__core-9213] cascade-haiku-sonnet FAIL wall=141.7s usd=$0.2855 cum=$11.7830/$22.78 turns=46 escalated=true s1=$0.0801 s2=$0.2054
+  [vuejs__core-9213] 1x-sonnet            FAIL wall=121.2s usd=$0.2516 cum=$12.0346/$22.78 turns=21 aborts=0 shadow=0
+  [vuejs__core-9213] 3x-haiku-naive       FAIL wall=60.5s usd=$0.2756 cum=$12.3102/$22.78 turns=71 aborts=0 shadow=0
+[vuejs__core-10289] installing dependencies on Node 20 (pnpm-lock.yaml:b44a16e4f171dccd)...
+[12/30] [preflight PASS] vuejs__core-10289 untouched=FAIL gold=PASS (2.3s) | order=1x-haiku,cascade-haiku-sonnet,1x-sonnet,3x-haiku-bytecode,3x-haiku-naive
+  [vuejs__core-10289] 1x-haiku             PASS wall=66.2s usd=$0.1029 cum=$12.4131/$22.78 turns=24 aborts=0 shadow=0
+  [vuejs__core-10289] cascade-haiku-sonnet FAIL wall=98.0s usd=$0.1805 cum=$12.5936/$22.78 turns=28 escalated=true s1=$0.0827 s2=$0.0978
+  [vuejs__core-10289] 1x-sonnet            PASS wall=155.6s usd=$0.2566 cum=$12.8502/$22.78 turns=29 aborts=0 shadow=0
+  [vuejs__core-10289] 3x-haiku-bytecode    FAIL wall=303.0s usd=$0.2495 cum=$13.0997/$22.78 turns=57 aborts=0 shadow=5
+  [vuejs__core-10289] 3x-haiku-naive       FAIL wall=56.8s usd=$0.2406 cum=$13.3403/$22.78 turns=0 aborts=0 shadow=0
+[vuejs__core-11813] installing dependencies on Node 20 (pnpm-lock.yaml:4ef10388626e6af7)...
+[13/30] [preflight ENV_ERROR] vuejs__core-11813: dependency install failed for vuejs__core-11813:
+nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)
+      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)
+      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac
+[vuejs__core-8511] installing dependencies on Node 20 (pnpm-lock.yaml:2b32a007acd951f7)...
+[14/30] [preflight ENV_ERROR] vuejs__core-8511: dependency install failed for vuejs__core-8511:
+nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)
+      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)
+      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack
+[vuejs__core-10101] installing dependencies on Node 20 (pnpm-lock.yaml:3ef32f44868d3453)...
+[15/30] [preflight ENV_ERROR] vuejs__core-10101: dependency install failed for vuejs__core-10101:
+nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)
+      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)
+      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac
+[vuejs__core-8365] installing dependencies on Node 20 (pnpm-lock.yaml:fcaec55e99d9f0c2)...
+[16/30] [preflight PASS] vuejs__core-8365 untouched=FAIL gold=PASS (3.4s) | order=3x-haiku-bytecode,3x-haiku-naive,1x-sonnet,cascade-haiku-sonnet,1x-haiku
+  [vuejs__core-8365] 3x-haiku-bytecode    FAIL wall=61.3s usd=$0.2772 cum=$13.6175/$22.78 turns=50 aborts=0 shadow=1
+  [vuejs__core-8365] 3x-haiku-naive       FAIL wall=42.9s usd=$0.2765 cum=$13.8940/$22.78 turns=46 aborts=0 shadow=0
+  [vuejs__core-8365] 1x-sonnet            PASS wall=105.5s usd=$0.2428 cum=$14.1368/$22.78 turns=28 aborts=0 shadow=0
+  [vuejs__core-8365] cascade-haiku-sonnet FAIL wall=136.9s usd=$0.2952 cum=$14.4320/$22.78 turns=48 escalated=true s1=$0.0835 s2=$0.2117
+  [vuejs__core-8365] 1x-haiku             FAIL wall=47.0s usd=$0.0997 cum=$14.5317/$22.78 turns=16 aborts=0 shadow=0
+[vuejs__core-10218] installing dependencies on Node 20 (pnpm-lock.yaml:371d9c5961262a63)...
+[17/30] [preflight PASS] vuejs__core-10218 untouched=FAIL gold=PASS (2.5s) | order=1x-sonnet,3x-haiku-bytecode,cascade-haiku-sonnet,3x-haiku-naive,1x-haiku
+  [vuejs__core-10218] 1x-sonnet            FAIL wall=86.4s usd=$0.2401 cum=$14.7718/$22.78 turns=27 aborts=0 shadow=0
+  [vuejs__core-10218] 3x-haiku-bytecode    PASS wall=58.4s usd=$0.2590 cum=$15.0308/$22.78 turns=71 aborts=2 shadow=3
+  [vuejs__core-10218] cascade-haiku-sonnet PASS wall=155.2s usd=$0.3108 cum=$15.3416/$22.78 turns=44 escalated=true s1=$0.0841 s2=$0.2267
+  [vuejs__core-10218] 3x-haiku-naive       FAIL wall=75.5s usd=$0.2805 cum=$15.6221/$22.78 turns=73 aborts=0 shadow=0
+  [vuejs__core-10218] 1x-haiku             PASS wall=74.0s usd=$0.1053 cum=$15.7274/$22.78 turns=25 aborts=0 shadow=0
+[vuejs__core-11899] installing dependencies on Node 20 (pnpm-lock.yaml:eb8a424634c7c226)...
+[18/30] [preflight PASS] vuejs__core-11899 untouched=FAIL gold=PASS (2.8s) | order=1x-haiku,3x-haiku-naive,cascade-haiku-sonnet,3x-haiku-bytecode,1x-sonnet
+  [vuejs__core-11899] 1x-haiku             FAIL wall=68.2s usd=$0.1004 cum=$15.8278/$22.78 turns=20 aborts=0 shadow=0
+  [vuejs__core-11899] 3x-haiku-naive       FAIL wall=60.3s usd=$0.2655 cum=$16.0933/$22.78 turns=65 aborts=0 shadow=0
+  [vuejs__core-11899] cascade-haiku-sonnet FAIL wall=166.1s usd=$0.2922 cum=$16.3855/$22.78 turns=38 escalated=true s1=$0.0803 s2=$0.2119
+  [vuejs__core-11899] 3x-haiku-bytecode    FAIL wall=59.3s usd=$0.2684 cum=$16.6539/$22.78 turns=73 aborts=0 shadow=2
+  [vuejs__core-11899] 1x-sonnet            FAIL wall=147.2s usd=$0.2548 cum=$16.9087/$22.78 turns=19 aborts=0 shadow=0
+[vuejs__core-8824] installing dependencies on Node 20 (pnpm-lock.yaml:2b32a007acd951f7)...
+[19/30] [preflight PASS] vuejs__core-8824 untouched=FAIL gold=PASS (4.7s) | order=3x-haiku-naive,1x-haiku,1x-sonnet,cascade-haiku-sonnet,3x-haiku-bytecode
+  [vuejs__core-8824] 3x-haiku-naive       FAIL wall=84.2s usd=$0.2846 cum=$17.1933/$22.78 turns=75 aborts=0 shadow=0
+  [vuejs__core-8824] 1x-haiku             FAIL wall=78.4s usd=$0.0996 cum=$17.2929/$22.78 turns=26 aborts=0 shadow=0
+  [vuejs__core-8824] 1x-sonnet            FAIL wall=96.8s usd=$0.2411 cum=$17.5340/$22.78 turns=21 aborts=0 shadow=0
+  [vuejs__core-8824] cascade-haiku-sonnet FAIL wall=148.6s usd=$0.2888 cum=$17.8228/$22.78 turns=39 escalated=true s1=$0.0806 s2=$0.2082
+  [vuejs__core-8824] 3x-haiku-bytecode    FAIL wall=75.4s usd=$0.2789 cum=$18.1017/$22.78 turns=73 aborts=0 shadow=0
+[vuejs__core-8911] installing dependencies on Node 20 (pnpm-lock.yaml:6b4d15743fb864fb)...
+[20/30] [preflight PASS] vuejs__core-8911 untouched=FAIL gold=PASS (2.6s) | order=3x-haiku-bytecode,cascade-haiku-sonnet,1x-sonnet,3x-haiku-naive,1x-haiku
+  [vuejs__core-8911] 3x-haiku-bytecode    FAIL wall=71.0s usd=$0.2799 cum=$18.3816/$22.78 turns=57 aborts=0 shadow=0
+  [vuejs__core-8911] cascade-haiku-sonnet FAIL wall=118.0s usd=$0.2916 cum=$18.6732/$22.78 turns=34 escalated=true s1=$0.0823 s2=$0.2093
+  [vuejs__core-8911] 1x-sonnet            FAIL wall=127.6s usd=$0.2349 cum=$18.9081/$22.78 turns=20 aborts=0 shadow=0
+  [vuejs__core-8911] 3x-haiku-naive       FAIL wall=51.3s usd=$0.2662 cum=$19.1743/$22.78 turns=58 aborts=0 shadow=0
+  [vuejs__core-8911] 1x-haiku             FAIL wall=61.6s usd=$0.1019 cum=$19.2762/$22.78 turns=23 aborts=0 shadow=0
+[vuejs__core-10874] installing dependencies on Node 20 (pnpm-lock.yaml:9013a92c71bebccd)...
+[21/30] [preflight PASS] vuejs__core-10874 untouched=FAIL gold=PASS (5.3s) | order=1x-haiku,3x-haiku-naive,1x-sonnet,cascade-haiku-sonnet,3x-haiku-bytecode
+  [vuejs__core-10874] 1x-haiku             FAIL wall=38.7s usd=$0.1060 cum=$19.3822/$22.78 turns=15 aborts=0 shadow=0
+  [vuejs__core-10874] 3x-haiku-naive       FAIL wall=46.0s usd=$0.2713 cum=$19.6535/$22.78 turns=48 aborts=0 shadow=0
+  [vuejs__core-10874] 1x-sonnet            FAIL wall=70.8s usd=$0.2418 cum=$19.8953/$22.78 turns=17 aborts=0 shadow=0
+  [vuejs__core-10874] cascade-haiku-sonnet FAIL wall=92.5s usd=$0.1862 cum=$20.0815/$22.78 turns=28 escalated=true s1=$0.0806 s2=$0.1056
+  [vuejs__core-10874] 3x-haiku-bytecode    FAIL wall=51.3s usd=$0.2789 cum=$20.3604/$22.78 turns=59 aborts=0 shadow=0
+[vuejs__core-9442] installing dependencies on Node 20 (pnpm-lock.yaml:e77b0634e85f198b)...
+[22/30] [preflight PASS] vuejs__core-9442 untouched=FAIL gold=PASS (2.6s) | order=3x-haiku-bytecode,1x-haiku,3x-haiku-naive,cascade-haiku-sonnet,1x-sonnet
+  [vuejs__core-9442] 3x-haiku-bytecode    FAIL wall=306.0s usd=$0.2358 cum=$20.5962/$22.78 turns=66 aborts=0 shadow=4
+  [vuejs__core-9442] 1x-haiku             FAIL wall=65.4s usd=$0.1042 cum=$20.7004/$22.78 turns=29 aborts=0 shadow=0
+  [vuejs__core-9442] 3x-haiku-naive       FAIL wall=75.3s usd=$0.2826 cum=$20.9830/$22.78 turns=70 aborts=0 shadow=0
+  [vuejs__core-9442] cascade-haiku-sonnet FAIL wall=66.3s usd=$0.1165 cum=$21.0995/$22.78 turns=21 escalated=true s1=$0.0823 s2=$0.0342
+  [vuejs__core-9442] 1x-sonnet            FAIL wall=106.1s usd=$0.2052 cum=$21.3047/$22.78 turns=22 aborts=0 shadow=0
+[vuejs__core-11502] installing dependencies on Node 20 (pnpm-lock.yaml:0fa786e2ee32be9a)...
+[23/30] [preflight PASS] vuejs__core-11502 untouched=FAIL gold=PASS (2.6s) | order=1x-sonnet,1x-haiku,3x-haiku-naive,3x-haiku-bytecode,cascade-haiku-sonnet
+  [vuejs__core-11502] 1x-sonnet            PASS wall=86.0s usd=$0.1465 cum=$21.4512/$22.78 turns=15 aborts=0 shadow=0
+  [vuejs__core-11502] 1x-haiku             FAIL wall=68.1s usd=$0.1045 cum=$21.5557/$22.78 turns=26 aborts=0 shadow=0
+  [vuejs__core-11502] 3x-haiku-naive       FAIL wall=69.5s usd=$0.2831 cum=$21.8388/$22.78 turns=54 aborts=0 shadow=0
+  [vuejs__core-11502] 3x-haiku-bytecode    PASS wall=48.6s usd=$0.2258 cum=$22.0646/$22.78 turns=51 aborts=2 shadow=6
+  [vuejs__core-11502] cascade-haiku-sonnet PASS wall=117.0s usd=$0.1868 cum=$22.2514/$22.78 turns=29 escalated=true s1=$0.0814 s2=$0.1054
+[vuejs__core-10522] installing dependencies on Node 20 (pnpm-lock.yaml:7caf3b4d7e53bd11)...
+[24/30] [preflight PASS] vuejs__core-10522 untouched=FAIL gold=PASS (3.6s) | order=1x-haiku,3x-haiku-naive,1x-sonnet,3x-haiku-bytecode,cascade-haiku-sonnet
+  [vuejs__core-10522] 1x-haiku             FAIL wall=72.5s usd=$0.1027 cum=$22.3541/$22.78 turns=24 aborts=0 shadow=0
+  [vuejs__core-10522] 3x-haiku-naive       FAIL wall=95.8s usd=$0.2832 cum=$22.6373/$22.78 turns=60 aborts=0 shadow=0
+  [vuejs__core-10522] 1x-sonnet            FAIL wall=49.8s usd=$0.1099 cum=$22.7472/$22.78 turns=11 aborts=0 shadow=0
+[HARD SPEND GUARD] cumulative=$22.7472 >= cap=$22.78 — halting fail-closed
+
+=== MULTI-SWE-BENCH TS 5-ARM FINAL SUMMARY ===
+{
+  "runId": "n30",
+  "mode": "full",
+  "finishedAt": "2026-12-14T04:56:34.451Z",
+  "assayCommit": "6ee71af",
+  "hardCapUsd": 22.78,
+  "cumulativeUsd": 22.7472,
+  "budgetExhausted": true,
+  "completedPairedInstancesCount": 20,
+  "completedPairedInstances": [
+    "darkreader__darkreader-6747",
+    "darkreader__darkreader-7241",
+    "vuejs__core-10869",
+    "vuejs__core-8538",
+    "vuejs__core-11625",
+    "vuejs__core-8470",
+    "vuejs__core-10141",
+    "vuejs__core-11491",
+    "vuejs__core-11165",
+    "vuejs__core-10939",
+    "vuejs__core-9213",
+    "vuejs__core-10289",
+    "vuejs__core-8365",
+    "vuejs__core-10218",
+    "vuejs__core-11899",
+    "vuejs__core-8824",
+    "vuejs__core-8911",
+    "vuejs__core-10874",
+    "vuejs__core-9442",
+    "vuejs__core-11502"
+  ],
+  "anomalies": {
+    "leakedHiddenOutputCount": 0,
+    "harnessErrorCount": 2,
+    "preflightErrorCount": 3,
+    "preflightErrors": [
+      {
+        "instance_id": "vuejs__core-11813",
+        "reason": "dependency install failed for vuejs__core-11813:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+      },
+      {
+        "instance_id": "vuejs__core-8511",
+        "reason": "dependency install failed for vuejs__core-8511:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack"
+      },
+      {
+        "instance_id": "vuejs__core-10101",
+        "reason": "dependency install failed for vuejs__core-10101:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+      }
+    ],
+    "harnessErrors": [
+      {
+        "instance_id": "vuejs__core-10289",
+        "arm": "3x-haiku-naive",
+        "error": "cli exit=137 missingAssayJson=true: assay vuejs__core-10289-3x-haiku-naive-20261214T03094105: 3 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 3 at a time, model claude-haiku-4-5, control http://127.0.0.1:55691\nsolve-1                   FAIL   17 turns  $0.0712  56s"
+      },
+      {
+        "instance_id": "vuejs__core-9442",
+        "arm": "cascade-haiku-sonnet",
+        "error": "cli exit=137 missingAssayJson=true: assay vuejs__core-9442-cascade-s2-sonnet-20261214T04273846: 1 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 1 at a time, model claude-sonnet-4-6, imprint 516/643 files (109.2KB map), control http://127.0.0.1:64261"
+      }
+    ]
+  },
+  "byArm": {
+    "1x-haiku": {
+      "model": "claude-haiku-4-5",
+      "trials": 21,
+      "passed": 2,
+      "wilson95": {
+        "rate": 9.52,
+        "low": 2.65,
+        "high": 28.91
+      },
+      "totalUsd": 2.1284,
+      "meanUsdPerTrial": 0.1014,
+      "usdPerSolvedPr": 1.0642,
+      "meanWallMs": 65345,
+      "p50WallMs": 66909,
+      "p90WallMs": 78411,
+      "solvedMeanWallMs": 70115,
+      "solvedP50WallMs": 66181,
+      "solvedP90WallMs": 74049,
+      "totalTurns": 495,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "1x-sonnet": {
+      "model": "claude-sonnet-4-6",
+      "trials": 21,
+      "passed": 8,
+      "wilson95": {
+        "rate": 38.1,
+        "low": 20.75,
+        "high": 59.12
+      },
+      "totalUsd": 4.5815,
+      "meanUsdPerTrial": 0.2182,
+      "usdPerSolvedPr": 0.5727,
+      "meanWallMs": 100117,
+      "p50WallMs": 96756,
+      "p90WallMs": 138908,
+      "solvedMeanWallMs": 106157,
+      "solvedP50WallMs": 105464,
+      "solvedP90WallMs": 155614,
+      "totalTurns": 434,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-naive": {
+      "model": "claude-haiku-4-5",
+      "trials": 21,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 15.46
+      },
+      "totalUsd": 5.7223,
+      "meanUsdPerTrial": 0.2725,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 78082,
+      "p50WallMs": 66286,
+      "p90WallMs": 84161,
+      "solvedMeanWallMs": 0,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 1240,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 1,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-bytecode": {
+      "model": "claude-haiku-4-5",
+      "trials": 20,
+      "passed": 4,
+      "wilson95": {
+        "rate": 20,
+        "low": 8.07,
+        "high": 41.6
+      },
+      "totalUsd": 5.3215,
+      "meanUsdPerTrial": 0.2661,
+      "usdPerSolvedPr": 1.3304,
+      "meanWallMs": 99344,
+      "p50WallMs": 62327,
+      "p90WallMs": 302998,
+      "solvedMeanWallMs": 56573,
+      "solvedP50WallMs": 58447,
+      "solvedP90WallMs": 59695,
+      "totalTurns": 1226,
+      "totalRaceAborts": 6,
+      "totalShadowChecks": 32,
+      "meanMapBytes": 106893,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "cascade-haiku-sonnet": {
+      "model": "claude-haiku-4-5 -> claude-sonnet-4-6",
+      "trials": 20,
+      "passed": 5,
+      "wilson95": {
+        "rate": 25,
+        "low": 11.19,
+        "high": 46.87
+      },
+      "totalUsd": 4.9935,
+      "meanUsdPerTrial": 0.2497,
+      "usdPerSolvedPr": 0.9987,
+      "meanWallMs": 125867,
+      "p50WallMs": 134303,
+      "p90WallMs": 155193,
+      "solvedMeanWallMs": 116207,
+      "solvedP50WallMs": 116989,
+      "solvedP90WallMs": 155193,
+      "totalTurns": 719,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 106893,
+      "harnessErrors": 1,
+      "leakedHiddenOutputs": 0,
+      "cascade": {
+        "escalationRate": 95,
+        "escalatedCount": 19,
+        "stage1Solves": 1,
+        "stage2Solves": 4,
+        "totalStage1Usd": 1.6451,
+        "totalStage2Usd": 3.3484,
+        "meanStage1Usd": 0.0823,
+        "meanStage2UsdWhenEscalated": 0.1762
+      }
+    }
+  },
+  "comparisons": {
+    "1x-haiku_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 2,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 19,
+        "pValue": 0.5
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1711,
+        "low": -0.1766,
+        "high": -0.1654
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -12736.8571,
+        "low": -37543.3333,
+        "high": 1296.7619
+      }
+    },
+    "1x-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-sonnet",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 8,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 13,
+        "pValue": 0.007813
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0543,
+        "low": -0.0839,
+        "high": -0.0329
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 22035.0476,
+        "low": -7551.9048,
+        "high": 45169.7143
+      }
+    },
+    "3x-haiku-bytecode_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 4,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 16,
+        "pValue": 0.125
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0059,
+        "low": -0.0169,
+        "high": 0.004
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 22150.4,
+        "low": -23784.75,
+        "high": 69069.25
+      }
+    },
+    "cascade-haiku-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 5,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 15,
+        "pValue": 0.0625
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0223,
+        "low": -0.0555,
+        "high": 0.0055
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 48673.3,
+        "low": 21835.05,
+        "high": 70686.8
+      }
+    },
+    "1x-haiku_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 7,
+        "concordantPass": 1,
+        "concordantFail": 12,
+        "pValue": 0.070313
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1168,
+        "low": -0.1361,
+        "high": -0.0903
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -34771.9048,
+        "low": -49040.6667,
+        "high": -18680.8571
+      }
+    },
+    "3x-haiku-naive_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-naive",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 8,
+        "concordantPass": 0,
+        "concordantFail": 13,
+        "pValue": 0.007813
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0543,
+        "low": 0.0329,
+        "high": 0.0842
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -22035.0476,
+        "low": -45161,
+        "high": 7772.8095
+      }
+    },
+    "3x-haiku-bytecode_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 5,
+        "concordantPass": 3,
+        "concordantFail": 11,
+        "pValue": 0.21875
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0425,
+        "low": 0.0267,
+        "high": 0.0648
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -3290.2,
+        "low": -37394.6,
+        "high": 36622.45
+      }
+    },
+    "cascade-haiku-sonnet_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 2,
+        "cOnlySecond": 5,
+        "concordantPass": 3,
+        "concordantFail": 10,
+        "pValue": 0.453125
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0261,
+        "low": 0.0034,
+        "high": 0.045
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 23232.7,
+        "low": 8363.7,
+        "high": 36562.7
+      }
+    }
+  }
+}

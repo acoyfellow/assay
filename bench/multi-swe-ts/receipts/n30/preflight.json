@@ -1,0 +1,98 @@
+{
+  "darkreader__darkreader-6747": {
+    "ok": true,
+    "ms": 2587
+  },
+  "darkreader__darkreader-7241": {
+    "ok": true,
+    "ms": 2527
+  },
+  "vuejs__core-10869": {
+    "ok": true,
+    "ms": 2328
+  },
+  "vuejs__core-8538": {
+    "ok": true,
+    "ms": 2957
+  },
+  "vuejs__core-11625": {
+    "ok": true,
+    "ms": 2411
+  },
+  "vuejs__core-8470": {
+    "ok": true,
+    "ms": 2792
+  },
+  "vuejs__core-10141": {
+    "ok": true,
+    "ms": 3941
+  },
+  "vuejs__core-11491": {
+    "ok": true,
+    "ms": 3463
+  },
+  "vuejs__core-11165": {
+    "ok": true,
+    "ms": 4052
+  },
+  "vuejs__core-10939": {
+    "ok": true,
+    "ms": 2469
+  },
+  "vuejs__core-9213": {
+    "ok": true,
+    "ms": 2547
+  },
+  "vuejs__core-10289": {
+    "ok": true,
+    "ms": 2279
+  },
+  "vuejs__core-11813": {
+    "ok": false,
+    "reason": "dependency install failed for vuejs__core-11813:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+  },
+  "vuejs__core-8511": {
+    "ok": false,
+    "reason": "dependency install failed for vuejs__core-8511:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack"
+  },
+  "vuejs__core-10101": {
+    "ok": false,
+    "reason": "dependency install failed for vuejs__core-10101:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+  },
+  "vuejs__core-8365": {
+    "ok": true,
+    "ms": 3352
+  },
+  "vuejs__core-10218": {
+    "ok": true,
+    "ms": 2481
+  },
+  "vuejs__core-11899": {
+    "ok": true,
+    "ms": 2838
+  },
+  "vuejs__core-8824": {
+    "ok": true,
+    "ms": 4656
+  },
+  "vuejs__core-8911": {
+    "ok": true,
+    "ms": 2630
+  },
+  "vuejs__core-10874": {
+    "ok": true,
+    "ms": 5306
+  },
+  "vuejs__core-9442": {
+    "ok": true,
+    "ms": 2609
+  },
+  "vuejs__core-11502": {
+    "ok": true,
+    "ms": 2570
+  },
+  "vuejs__core-10522": {
+    "ok": true,
+    "ms": 3622
+  }
+}

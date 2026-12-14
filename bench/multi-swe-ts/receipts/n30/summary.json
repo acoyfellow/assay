@@ -1,0 +1,378 @@
+{
+  "runId": "n30",
+  "mode": "full",
+  "finishedAt": "2026-12-14T04:56:34.451Z",
+  "assayCommit": "6ee71af",
+  "hardCapUsd": 22.78,
+  "cumulativeUsd": 22.7472,
+  "budgetExhausted": true,
+  "completedPairedInstancesCount": 20,
+  "completedPairedInstances": [
+    "darkreader__darkreader-6747",
+    "darkreader__darkreader-7241",
+    "vuejs__core-10869",
+    "vuejs__core-8538",
+    "vuejs__core-11625",
+    "vuejs__core-8470",
+    "vuejs__core-10141",
+    "vuejs__core-11491",
+    "vuejs__core-11165",
+    "vuejs__core-10939",
+    "vuejs__core-9213",
+    "vuejs__core-10289",
+    "vuejs__core-8365",
+    "vuejs__core-10218",
+    "vuejs__core-11899",
+    "vuejs__core-8824",
+    "vuejs__core-8911",
+    "vuejs__core-10874",
+    "vuejs__core-9442",
+    "vuejs__core-11502"
+  ],
+  "anomalies": {
+    "leakedHiddenOutputCount": 0,
+    "harnessErrorCount": 2,
+    "preflightErrorCount": 3,
+    "preflightErrors": [
+      {
+        "instance_id": "vuejs__core-11813",
+        "reason": "dependency install failed for vuejs__core-11813:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+      },
+      {
+        "instance_id": "vuejs__core-8511",
+        "reason": "dependency install failed for vuejs__core-8511:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack"
+      },
+      {
+        "instance_id": "vuejs__core-10101",
+        "reason": "dependency install failed for vuejs__core-10101:\nnvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13466:55)\n      at async Engine.ensurePackageManager (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepack/dist/lib/corepack.cjs:13994:32)\n      at async Engine.executePackageManagerRequest (/Users/jcoeyman/.nvm/versions/node/v22.23.4/lib/node_modules/corepac"
+      }
+    ],
+    "harnessErrors": [
+      {
+        "instance_id": "vuejs__core-10289",
+        "arm": "3x-haiku-naive",
+        "error": "cli exit=137 missingAssayJson=true: assay vuejs__core-10289-3x-haiku-naive-20261214T03094105: 3 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 3 at a time, model claude-haiku-4-5, control http://127.0.0.1:55691\nsolve-1                   FAIL   17 turns  $0.0712  56s"
+      },
+      {
+        "instance_id": "vuejs__core-9442",
+        "arm": "cascade-haiku-sonnet",
+        "error": "cli exit=137 missingAssayJson=true: assay vuejs__core-9442-cascade-s2-sonnet-20261214T04273846: 1 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 1 at a time, model claude-sonnet-4-6, imprint 516/643 files (109.2KB map), control http://127.0.0.1:64261"
+      }
+    ]
+  },
+  "byArm": {
+    "1x-haiku": {
+      "model": "claude-haiku-4-5",
+      "trials": 21,
+      "passed": 2,
+      "wilson95": {
+        "rate": 9.52,
+        "low": 2.65,
+        "high": 28.91
+      },
+      "totalUsd": 2.1284,
+      "meanUsdPerTrial": 0.1014,
+      "usdPerSolvedPr": 1.0642,
+      "meanWallMs": 65345,
+      "p50WallMs": 66909,
+      "p90WallMs": 78411,
+      "solvedMeanWallMs": 70115,
+      "solvedP50WallMs": 66181,
+      "solvedP90WallMs": 74049,
+      "totalTurns": 495,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "1x-sonnet": {
+      "model": "claude-sonnet-4-6",
+      "trials": 21,
+      "passed": 8,
+      "wilson95": {
+        "rate": 38.1,
+        "low": 20.75,
+        "high": 59.12
+      },
+      "totalUsd": 4.5815,
+      "meanUsdPerTrial": 0.2182,
+      "usdPerSolvedPr": 0.5727,
+      "meanWallMs": 100117,
+      "p50WallMs": 96756,
+      "p90WallMs": 138908,
+      "solvedMeanWallMs": 106157,
+      "solvedP50WallMs": 105464,
+      "solvedP90WallMs": 155614,
+      "totalTurns": 434,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-naive": {
+      "model": "claude-haiku-4-5",
+      "trials": 21,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 15.46
+      },
+      "totalUsd": 5.7223,
+      "meanUsdPerTrial": 0.2725,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 78082,
+      "p50WallMs": 66286,
+      "p90WallMs": 84161,
+      "solvedMeanWallMs": 0,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 1240,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 1,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-bytecode": {
+      "model": "claude-haiku-4-5",
+      "trials": 20,
+      "passed": 4,
+      "wilson95": {
+        "rate": 20,
+        "low": 8.07,
+        "high": 41.6
+      },
+      "totalUsd": 5.3215,
+      "meanUsdPerTrial": 0.2661,
+      "usdPerSolvedPr": 1.3304,
+      "meanWallMs": 99344,
+      "p50WallMs": 62327,
+      "p90WallMs": 302998,
+      "solvedMeanWallMs": 56573,
+      "solvedP50WallMs": 58447,
+      "solvedP90WallMs": 59695,
+      "totalTurns": 1226,
+      "totalRaceAborts": 6,
+      "totalShadowChecks": 32,
+      "meanMapBytes": 106893,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "cascade-haiku-sonnet": {
+      "model": "claude-haiku-4-5 -> claude-sonnet-4-6",
+      "trials": 20,
+      "passed": 5,
+      "wilson95": {
+        "rate": 25,
+        "low": 11.19,
+        "high": 46.87
+      },
+      "totalUsd": 4.9935,
+      "meanUsdPerTrial": 0.2497,
+      "usdPerSolvedPr": 0.9987,
+      "meanWallMs": 125867,
+      "p50WallMs": 134303,
+      "p90WallMs": 155193,
+      "solvedMeanWallMs": 116207,
+      "solvedP50WallMs": 116989,
+      "solvedP90WallMs": 155193,
+      "totalTurns": 719,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 106893,
+      "harnessErrors": 1,
+      "leakedHiddenOutputs": 0,
+      "cascade": {
+        "escalationRate": 95,
+        "escalatedCount": 19,
+        "stage1Solves": 1,
+        "stage2Solves": 4,
+        "totalStage1Usd": 1.6451,
+        "totalStage2Usd": 3.3484,
+        "meanStage1Usd": 0.0823,
+        "meanStage2UsdWhenEscalated": 0.1762
+      }
+    }
+  },
+  "comparisons": {
+    "1x-haiku_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 2,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 19,
+        "pValue": 0.5
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1711,
+        "low": -0.1766,
+        "high": -0.1654
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -12736.8571,
+        "low": -37543.3333,
+        "high": 1296.7619
+      }
+    },
+    "1x-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-sonnet",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 8,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 13,
+        "pValue": 0.007813
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0543,
+        "low": -0.0839,
+        "high": -0.0329
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 22035.0476,
+        "low": -7551.9048,
+        "high": 45169.7143
+      }
+    },
+    "3x-haiku-bytecode_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 4,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 16,
+        "pValue": 0.125
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0059,
+        "low": -0.0169,
+        "high": 0.004
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 22150.4,
+        "low": -23784.75,
+        "high": 69069.25
+      }
+    },
+    "cascade-haiku-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 5,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 15,
+        "pValue": 0.0625
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0223,
+        "low": -0.0555,
+        "high": 0.0055
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 48673.3,
+        "low": 21835.05,
+        "high": 70686.8
+      }
+    },
+    "1x-haiku_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 7,
+        "concordantPass": 1,
+        "concordantFail": 12,
+        "pValue": 0.070313
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1168,
+        "low": -0.1361,
+        "high": -0.0903
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -34771.9048,
+        "low": -49040.6667,
+        "high": -18680.8571
+      }
+    },
+    "3x-haiku-naive_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-naive",
+      "pairedInstances": 21,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 8,
+        "concordantPass": 0,
+        "concordantFail": 13,
+        "pValue": 0.007813
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0543,
+        "low": 0.0329,
+        "high": 0.0842
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -22035.0476,
+        "low": -45161,
+        "high": 7772.8095
+      }
+    },
+    "3x-haiku-bytecode_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 5,
+        "concordantPass": 3,
+        "concordantFail": 11,
+        "pValue": 0.21875
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0425,
+        "low": 0.0267,
+        "high": 0.0648
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -3290.2,
+        "low": -37394.6,
+        "high": 36622.45
+      }
+    },
+    "cascade-haiku-sonnet_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 20,
+      "mcnemar": {
+        "bOnlyFirst": 2,
+        "cOnlySecond": 5,
+        "concordantPass": 3,
+        "concordantFail": 10,
+        "pValue": 0.453125
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.0261,
+        "low": 0.0034,
+        "high": 0.045
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 23232.7,
+        "low": 8363.7,
+        "high": 36562.7
+      }
+    }
+  }
+}

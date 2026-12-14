@@ -1,0 +1,130 @@
+{
+  "runId": "n30",
+  "mode": "full",
+  "startedAt": "2026-12-14T00:26:08.134Z",
+  "assayCommit": "72e4ecc",
+  "manifestSha256": "5ec62d8cadb14a9bfc62a14fe04ad108c24debe344761999745152e1c2184dc1",
+  "hardCapUsd": 25,
+  "minutesPerSeat": 5,
+  "interleaving": "per-instance randomized arm order (Mulberry32)",
+  "instances": [
+    "darkreader__darkreader-6747",
+    "darkreader__darkreader-7241",
+    "vuejs__core-10869",
+    "vuejs__core-8538",
+    "vuejs__core-11625",
+    "vuejs__core-8470",
+    "vuejs__core-10141",
+    "vuejs__core-11491",
+    "vuejs__core-11165",
+    "vuejs__core-10939",
+    "vuejs__core-9213",
+    "vuejs__core-10289",
+    "vuejs__core-11813",
+    "vuejs__core-8511",
+    "vuejs__core-10101",
+    "vuejs__core-8365",
+    "vuejs__core-10218",
+    "vuejs__core-11899",
+    "vuejs__core-8824",
+    "vuejs__core-8911",
+    "vuejs__core-10874",
+    "vuejs__core-9442",
+    "vuejs__core-11502",
+    "vuejs__core-10522",
+    "vuejs__core-8535",
+    "vuejs__core-9532",
+    "vuejs__core-8785",
+    "vuejs__core-11026",
+    "vuejs__core-9751",
+    "vuejs__core-11680"
+  ],
+  "arms": [
+    {
+      "id": "1x-haiku",
+      "kind": "single",
+      "model": "claude-haiku-4-5",
+      "repeat": 1,
+      "parallel": 1,
+      "imprint": false,
+      "raceToGreen": false,
+      "graft": false,
+      "perSeatCapUsd": 0.12,
+      "trialCapUsd": 0.12,
+      "usdPerMillion": {
+        "input": 1,
+        "output": 5
+      }
+    },
+    {
+      "id": "1x-sonnet",
+      "kind": "single",
+      "model": "claude-sonnet-4-6",
+      "repeat": 1,
+      "parallel": 1,
+      "imprint": false,
+      "raceToGreen": false,
+      "graft": false,
+      "perSeatCapUsd": 0.28,
+      "trialCapUsd": 0.28,
+      "usdPerMillion": {
+        "input": 3,
+        "output": 15
+      }
+    },
+    {
+      "id": "3x-haiku-naive",
+      "kind": "single",
+      "model": "claude-haiku-4-5",
+      "repeat": 3,
+      "parallel": 3,
+      "imprint": false,
+      "raceToGreen": false,
+      "graft": false,
+      "perSeatCapUsd": 0.1,
+      "trialCapUsd": 0.3,
+      "usdPerMillion": {
+        "input": 1,
+        "output": 5
+      }
+    },
+    {
+      "id": "3x-haiku-bytecode",
+      "kind": "single",
+      "model": "claude-haiku-4-5",
+      "repeat": 3,
+      "parallel": 3,
+      "imprint": true,
+      "raceToGreen": true,
+      "graft": true,
+      "perSeatCapUsd": 0.1,
+      "trialCapUsd": 0.3,
+      "usdPerMillion": {
+        "input": 1,
+        "output": 5
+      }
+    },
+    {
+      "id": "cascade-haiku-sonnet",
+      "kind": "cascade",
+      "model": "claude-haiku-4-5",
+      "stage2Model": "claude-sonnet-4-6",
+      "repeat": 1,
+      "parallel": 1,
+      "imprint": true,
+      "raceToGreen": false,
+      "graft": false,
+      "perSeatCapUsd": 0.1,
+      "stage2CapUsd": 0.25,
+      "trialCapUsd": 0.35,
+      "usdPerMillion": {
+        "input": 1,
+        "output": 5
+      },
+      "stage2UsdPerMillion": {
+        "input": 3,
+        "output": 15
+      }
+    }
+  ]
+}

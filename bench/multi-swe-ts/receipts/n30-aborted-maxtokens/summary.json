@@ -1,0 +1,344 @@
+{
+  "runId": "n30",
+  "mode": "full",
+  "finishedAt": "2026-12-14T00:41:42.636Z",
+  "assayCommit": "72e4ecc",
+  "hardCapUsd": 25,
+  "cumulativeUsd": 2.0171,
+  "budgetExhausted": false,
+  "completedPairedInstancesCount": 4,
+  "completedPairedInstances": [
+    "darkreader__darkreader-6747",
+    "darkreader__darkreader-7241",
+    "vuejs__core-10869",
+    "vuejs__core-8538"
+  ],
+  "anomalies": {
+    "leakedHiddenOutputCount": 0,
+    "harnessErrorCount": 1,
+    "preflightErrorCount": 0,
+    "preflightErrors": [],
+    "harnessErrors": [
+      {
+        "instance_id": "vuejs__core-8538",
+        "arm": "3x-haiku-bytecode",
+        "error": "cli exit=0 missingAssayJson=true: "
+      }
+    ]
+  },
+  "byArm": {
+    "1x-haiku": {
+      "model": "claude-haiku-4-5",
+      "trials": 4,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 48.99
+      },
+      "totalUsd": 0.1734,
+      "meanUsdPerTrial": 0.0433,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 29916,
+      "p50WallMs": 29503,
+      "p90WallMs": 38362,
+      "solvedMeanWallMs": 0,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 48,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "1x-sonnet": {
+      "model": "claude-sonnet-4-6",
+      "trials": 4,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 48.99
+      },
+      "totalUsd": 0.195,
+      "meanUsdPerTrial": 0.0488,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 19403,
+      "p50WallMs": 21107,
+      "p90WallMs": 23997,
+      "solvedMeanWallMs": 0,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 23,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-naive": {
+      "model": "claude-haiku-4-5",
+      "trials": 5,
+      "passed": 1,
+      "wilson95": {
+        "rate": 20,
+        "low": 3.62,
+        "high": 62.45
+      },
+      "totalUsd": 0.9291,
+      "meanUsdPerTrial": 0.1858,
+      "usdPerSolvedPr": 0.9291,
+      "meanWallMs": 71786,
+      "p50WallMs": 74825,
+      "p90WallMs": 79611,
+      "solvedMeanWallMs": 64716,
+      "solvedP50WallMs": 64716,
+      "solvedP90WallMs": 64716,
+      "totalTurns": 249,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 0,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0
+    },
+    "3x-haiku-bytecode": {
+      "model": "claude-haiku-4-5",
+      "trials": 4,
+      "passed": 1,
+      "wilson95": {
+        "rate": 25,
+        "low": 4.56,
+        "high": 69.94
+      },
+      "totalUsd": 0.531,
+      "meanUsdPerTrial": 0.1328,
+      "usdPerSolvedPr": 0.531,
+      "meanWallMs": 51867,
+      "p50WallMs": 46288,
+      "p90WallMs": 91392,
+      "solvedMeanWallMs": 46288,
+      "solvedP50WallMs": 46288,
+      "solvedP90WallMs": 46288,
+      "totalTurns": 127,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 5,
+      "meanMapBytes": 48546,
+      "harnessErrors": 1,
+      "leakedHiddenOutputs": 0
+    },
+    "cascade-haiku-sonnet": {
+      "model": "claude-haiku-4-5 -> claude-sonnet-4-6",
+      "trials": 5,
+      "passed": 0,
+      "wilson95": {
+        "rate": 0,
+        "low": 0,
+        "high": 43.45
+      },
+      "totalUsd": 0.1886,
+      "meanUsdPerTrial": 0.0377,
+      "usdPerSolvedPr": null,
+      "meanWallMs": 21788,
+      "p50WallMs": 19757,
+      "p90WallMs": 26162,
+      "solvedMeanWallMs": 0,
+      "solvedP50WallMs": 0,
+      "solvedP90WallMs": 0,
+      "totalTurns": 37,
+      "totalRaceAborts": 0,
+      "totalShadowChecks": 0,
+      "meanMapBytes": 85044,
+      "harnessErrors": 0,
+      "leakedHiddenOutputs": 0,
+      "cascade": {
+        "escalationRate": 100,
+        "escalatedCount": 5,
+        "stage1Solves": 0,
+        "stage2Solves": 0,
+        "totalStage1Usd": 0.1111,
+        "totalStage2Usd": 0.0775,
+        "meanStage1Usd": 0.0222,
+        "meanStage2UsdWhenEscalated": 0.0155
+      }
+    }
+  },
+  "comparisons": {
+    "1x-haiku_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 1,
+        "concordantPass": 0,
+        "concordantFail": 3,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1414,
+        "low": -0.1441,
+        "high": -0.1386
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -43940.75,
+        "low": -45297.5,
+        "high": -42255
+      }
+    },
+    "1x-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "1x-sonnet",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 1,
+        "concordantPass": 0,
+        "concordantFail": 3,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1359,
+        "low": -0.1391,
+        "high": -0.1324
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -54453.25,
+        "low": -65334,
+        "high": -44081.75
+      }
+    },
+    "3x-haiku-bytecode_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 1,
+        "concordantFail": 3,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.052,
+        "low": -0.1416,
+        "high": 0.0037
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -21989.75,
+        "low": -61142.5,
+        "high": 7818.25
+      }
+    },
+    "cascade-haiku-sonnet_vs_3x-haiku-naive": {
+      "baselineArm": "3x-haiku-naive",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 5,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 1,
+        "concordantPass": 0,
+        "concordantFail": 4,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.1481,
+        "low": -0.1524,
+        "high": -0.1443
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": -49998.6,
+        "low": -55112.2,
+        "high": -45806.2
+      }
+    },
+    "1x-haiku_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "1x-haiku",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 4,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0054,
+        "low": -0.007,
+        "high": -0.0038
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 10512.5,
+        "low": -175.75,
+        "high": 23066.75
+      }
+    },
+    "3x-haiku-naive_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-naive",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 3,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.1359,
+        "low": 0.1324,
+        "high": 0.1391
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 54453.25,
+        "low": 44081.75,
+        "high": 65334
+      }
+    },
+    "3x-haiku-bytecode_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "3x-haiku-bytecode",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 1,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 3,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": 0.084,
+        "low": -0.0025,
+        "high": 0.14
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 32463.5,
+        "low": 4304.5,
+        "high": 58796.5
+      }
+    },
+    "cascade-haiku-sonnet_vs_1x-sonnet": {
+      "baselineArm": "1x-sonnet",
+      "candidateArm": "cascade-haiku-sonnet",
+      "pairedInstances": 4,
+      "mcnemar": {
+        "bOnlyFirst": 0,
+        "cOnlySecond": 0,
+        "concordantPass": 0,
+        "concordantFail": 4,
+        "pValue": 1
+      },
+      "usdDeltaCI": {
+        "meanDelta": -0.0104,
+        "low": -0.0113,
+        "high": -0.0095
+      },
+      "wallMsDeltaCI": {
+        "meanDelta": 3041,
+        "low": -2304.75,
+        "high": 7642.75
+      }
+    }
+  }
+}

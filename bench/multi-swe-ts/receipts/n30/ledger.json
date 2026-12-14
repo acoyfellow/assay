@@ -1,0 +1,1191 @@
+[
+  {
+    "at": "2026-12-14T00:43:59.002Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2732,
+    "cumulativeUsd": 0.2732,
+    "remainingBudgetUsd": 22.5068
+  },
+  {
+    "at": "2026-12-14T00:45:05.973Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0864,
+    "cumulativeUsd": 0.3596,
+    "remainingBudgetUsd": 22.4204
+  },
+  {
+    "at": "2026-12-14T00:46:26.419Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2317,
+    "cumulativeUsd": 0.5913,
+    "remainingBudgetUsd": 22.1887
+  },
+  {
+    "at": "2026-12-14T00:48:40.855Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2088,
+    "cumulativeUsd": 0.8001,
+    "remainingBudgetUsd": 21.9799,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0855,
+      "stage1WallMs": 72223,
+      "stage1Turns": 16,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.1233,
+      "stage2WallMs": 62080,
+      "stage2Turns": 12
+    }
+  },
+  {
+    "at": "2026-12-14T00:50:54.477Z",
+    "instance_id": "darkreader__darkreader-6747",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2405,
+    "cumulativeUsd": 1.0406,
+    "remainingBudgetUsd": 21.7394
+  },
+  {
+    "at": "2026-12-14T00:52:26.482Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.281,
+    "cumulativeUsd": 1.3216,
+    "remainingBudgetUsd": 21.4584
+  },
+  {
+    "at": "2026-12-14T00:53:54.499Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.2423,
+    "cumulativeUsd": 1.5639,
+    "remainingBudgetUsd": 21.2161
+  },
+  {
+    "at": "2026-12-14T00:54:54.307Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "3x-haiku-bytecode",
+    "passed": true,
+    "billableUsd": 0.2282,
+    "cumulativeUsd": 1.7921,
+    "remainingBudgetUsd": 20.9879
+  },
+  {
+    "at": "2026-12-14T00:57:24.183Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2918,
+    "cumulativeUsd": 2.0839,
+    "remainingBudgetUsd": 20.6961,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0816,
+      "stage1WallMs": 58076,
+      "stage1Turns": 21,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2102,
+      "stage2WallMs": 91668,
+      "stage2Turns": 21
+    }
+  },
+  {
+    "at": "2026-12-14T00:58:41.038Z",
+    "instance_id": "darkreader__darkreader-7241",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0952,
+    "cumulativeUsd": 2.1791,
+    "remainingBudgetUsd": 20.6009
+  },
+  {
+    "at": "2026-12-14T00:59:45.847Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-bytecode",
+    "passed": true,
+    "billableUsd": 0.2559,
+    "cumulativeUsd": 2.435,
+    "remainingBudgetUsd": 20.345
+  },
+  {
+    "at": "2026-12-14T01:00:11.221Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.0436,
+    "cumulativeUsd": 2.4786,
+    "remainingBudgetUsd": 20.3014
+  },
+  {
+    "at": "2026-12-14T01:01:29.933Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1019,
+    "cumulativeUsd": 2.5805,
+    "remainingBudgetUsd": 20.1995
+  },
+  {
+    "at": "2026-12-14T01:02:20.289Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "cascade-haiku-sonnet",
+    "passed": true,
+    "billableUsd": 0.0808,
+    "cumulativeUsd": 2.6613,
+    "remainingBudgetUsd": 20.1187,
+    "cascade": {
+      "escalated": false,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": true,
+      "stage1Usd": 0.0808,
+      "stage1WallMs": 50252,
+      "stage1Turns": 20,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": null,
+      "stage2Usd": 0,
+      "stage2WallMs": 0,
+      "stage2Turns": 0
+    }
+  },
+  {
+    "at": "2026-12-14T01:03:37.117Z",
+    "instance_id": "vuejs__core-10869",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2848,
+    "cumulativeUsd": 2.9461,
+    "remainingBudgetUsd": 19.8339
+  },
+  {
+    "at": "2026-12-14T01:05:01.230Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2796,
+    "cumulativeUsd": 3.2257,
+    "remainingBudgetUsd": 19.5543
+  },
+  {
+    "at": "2026-12-14T01:10:05.721Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2753,
+    "cumulativeUsd": 3.501,
+    "remainingBudgetUsd": 19.279
+  },
+  {
+    "at": "2026-12-14T01:12:26.066Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2894,
+    "cumulativeUsd": 3.7904,
+    "remainingBudgetUsd": 18.9896,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0814,
+      "stage1WallMs": 60493,
+      "stage1Turns": 26,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.208,
+      "stage2WallMs": 79610,
+      "stage2Turns": 23
+    }
+  },
+  {
+    "at": "2026-12-14T01:13:49.073Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1027,
+    "cumulativeUsd": 3.8931,
+    "remainingBudgetUsd": 18.8869
+  },
+  {
+    "at": "2026-12-14T01:15:15.290Z",
+    "instance_id": "vuejs__core-8538",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2445,
+    "cumulativeUsd": 4.1376,
+    "remainingBudgetUsd": 18.6424
+  },
+  {
+    "at": "2026-12-14T01:17:08.465Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "cascade-haiku-sonnet",
+    "passed": true,
+    "billableUsd": 0.2097,
+    "cumulativeUsd": 4.3473,
+    "remainingBudgetUsd": 18.4327,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0803,
+      "stage1WallMs": 54584,
+      "stage1Turns": 20,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": true,
+      "stage2Usd": 0.1294,
+      "stage2WallMs": 53958,
+      "stage2Turns": 11
+    }
+  },
+  {
+    "at": "2026-12-14T01:18:09.833Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2713,
+    "cumulativeUsd": 4.6186,
+    "remainingBudgetUsd": 18.1614
+  },
+  {
+    "at": "2026-12-14T01:19:12.452Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2769,
+    "cumulativeUsd": 4.8955,
+    "remainingBudgetUsd": 17.8845
+  },
+  {
+    "at": "2026-12-14T01:20:29.850Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.1989,
+    "cumulativeUsd": 5.0944,
+    "remainingBudgetUsd": 17.6856
+  },
+  {
+    "at": "2026-12-14T01:21:33.153Z",
+    "instance_id": "vuejs__core-11625",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1024,
+    "cumulativeUsd": 5.1968,
+    "remainingBudgetUsd": 17.5832
+  },
+  {
+    "at": "2026-12-14T01:32:57.302Z",
+    "instance_id": "vuejs__core-8470",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2362,
+    "cumulativeUsd": 5.433,
+    "remainingBudgetUsd": 17.347
+  },
+  {
+    "at": "2026-12-14T01:34:31.907Z",
+    "instance_id": "vuejs__core-8470",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2953,
+    "cumulativeUsd": 5.7283,
+    "remainingBudgetUsd": 17.0517,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0888,
+      "stage1WallMs": 45979,
+      "stage1Turns": 15,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2065,
+      "stage2WallMs": 48437,
+      "stage2Turns": 14
+    }
+  },
+  {
+    "at": "2026-12-14T01:35:28.159Z",
+    "instance_id": "vuejs__core-8470",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.103,
+    "cumulativeUsd": 5.8313,
+    "remainingBudgetUsd": 16.9487
+  },
+  {
+    "at": "2026-12-14T01:36:20.812Z",
+    "instance_id": "vuejs__core-8470",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2803,
+    "cumulativeUsd": 6.1116,
+    "remainingBudgetUsd": 16.6684
+  },
+  {
+    "at": "2026-12-14T01:37:09.917Z",
+    "instance_id": "vuejs__core-8470",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2745,
+    "cumulativeUsd": 6.3861,
+    "remainingBudgetUsd": 16.3939
+  },
+  {
+    "at": "2026-12-14T01:49:42.034Z",
+    "instance_id": "vuejs__core-10141",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2929,
+    "cumulativeUsd": 6.679,
+    "remainingBudgetUsd": 16.101,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.082,
+      "stage1WallMs": 57492,
+      "stage1Turns": 20,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2109,
+      "stage2WallMs": 78239,
+      "stage2Turns": 20
+    }
+  },
+  {
+    "at": "2026-12-14T01:50:48.607Z",
+    "instance_id": "vuejs__core-10141",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2823,
+    "cumulativeUsd": 6.9613,
+    "remainingBudgetUsd": 15.8187
+  },
+  {
+    "at": "2026-12-14T01:52:11.914Z",
+    "instance_id": "vuejs__core-10141",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2377,
+    "cumulativeUsd": 7.199,
+    "remainingBudgetUsd": 15.581
+  },
+  {
+    "at": "2026-12-14T01:53:05.215Z",
+    "instance_id": "vuejs__core-10141",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2753,
+    "cumulativeUsd": 7.4743,
+    "remainingBudgetUsd": 15.3057
+  },
+  {
+    "at": "2026-12-14T01:53:54.930Z",
+    "instance_id": "vuejs__core-10141",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1019,
+    "cumulativeUsd": 7.5762,
+    "remainingBudgetUsd": 15.2038
+  },
+  {
+    "at": "2026-12-14T01:56:19.886Z",
+    "instance_id": "vuejs__core-11491",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.2354,
+    "cumulativeUsd": 7.8116,
+    "remainingBudgetUsd": 14.9684
+  },
+  {
+    "at": "2026-12-14T01:57:35.675Z",
+    "instance_id": "vuejs__core-11491",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.276,
+    "cumulativeUsd": 8.0876,
+    "remainingBudgetUsd": 14.6924
+  },
+  {
+    "at": "2026-12-14T02:17:26.338Z",
+    "instance_id": "vuejs__core-11491",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2771,
+    "cumulativeUsd": 8.3647,
+    "remainingBudgetUsd": 14.4153
+  },
+  {
+    "at": "2026-12-14T02:20:29.141Z",
+    "instance_id": "vuejs__core-11491",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.3046,
+    "cumulativeUsd": 8.6693,
+    "remainingBudgetUsd": 14.1107,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.082,
+      "stage1WallMs": 60772,
+      "stage1Turns": 27,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2226,
+      "stage2WallMs": 121841,
+      "stage2Turns": 17
+    }
+  },
+  {
+    "at": "2026-12-14T02:21:38.950Z",
+    "instance_id": "vuejs__core-11491",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1015,
+    "cumulativeUsd": 8.7708,
+    "remainingBudgetUsd": 14.0092
+  },
+  {
+    "at": "2026-12-14T02:27:00.577Z",
+    "instance_id": "vuejs__core-11165",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2477,
+    "cumulativeUsd": 9.0185,
+    "remainingBudgetUsd": 13.7615
+  },
+  {
+    "at": "2026-12-14T02:28:08.724Z",
+    "instance_id": "vuejs__core-11165",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1029,
+    "cumulativeUsd": 9.1214,
+    "remainingBudgetUsd": 13.6586
+  },
+  {
+    "at": "2026-12-14T02:30:38.990Z",
+    "instance_id": "vuejs__core-11165",
+    "arm": "cascade-haiku-sonnet",
+    "passed": true,
+    "billableUsd": 0.291,
+    "cumulativeUsd": 9.4124,
+    "remainingBudgetUsd": 13.3676,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0825,
+      "stage1WallMs": 56448,
+      "stage1Turns": 20,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": true,
+      "stage2Usd": 0.2085,
+      "stage2WallMs": 93610,
+      "stage2Turns": 24
+    }
+  },
+  {
+    "at": "2026-12-14T02:31:41.768Z",
+    "instance_id": "vuejs__core-11165",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2725,
+    "cumulativeUsd": 9.6849,
+    "remainingBudgetUsd": 13.0951
+  },
+  {
+    "at": "2026-12-14T02:33:40.405Z",
+    "instance_id": "vuejs__core-11165",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.237,
+    "cumulativeUsd": 9.9219,
+    "remainingBudgetUsd": 12.8581
+  },
+  {
+    "at": "2026-12-14T02:35:02.340Z",
+    "instance_id": "vuejs__core-10939",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2813,
+    "cumulativeUsd": 10.2032,
+    "remainingBudgetUsd": 12.5768
+  },
+  {
+    "at": "2026-12-14T02:37:21.345Z",
+    "instance_id": "vuejs__core-10939",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.2401,
+    "cumulativeUsd": 10.4433,
+    "remainingBudgetUsd": 12.3367
+  },
+  {
+    "at": "2026-12-14T02:38:20.381Z",
+    "instance_id": "vuejs__core-10939",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2826,
+    "cumulativeUsd": 10.7259,
+    "remainingBudgetUsd": 12.0541
+  },
+  {
+    "at": "2026-12-14T02:39:18.807Z",
+    "instance_id": "vuejs__core-10939",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1029,
+    "cumulativeUsd": 10.8288,
+    "remainingBudgetUsd": 11.9512
+  },
+  {
+    "at": "2026-12-14T02:41:30.453Z",
+    "instance_id": "vuejs__core-10939",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2951,
+    "cumulativeUsd": 11.1239,
+    "remainingBudgetUsd": 11.6561,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0823,
+      "stage1WallMs": 46283,
+      "stage1Turns": 17,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2128,
+      "stage2WallMs": 85171,
+      "stage2Turns": 20
+    }
+  },
+  {
+    "at": "2026-12-14T02:42:38.739Z",
+    "instance_id": "vuejs__core-9213",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2732,
+    "cumulativeUsd": 11.3971,
+    "remainingBudgetUsd": 11.3829
+  },
+  {
+    "at": "2026-12-14T02:43:40.645Z",
+    "instance_id": "vuejs__core-9213",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1004,
+    "cumulativeUsd": 11.4975,
+    "remainingBudgetUsd": 11.2825
+  },
+  {
+    "at": "2026-12-14T02:46:02.587Z",
+    "instance_id": "vuejs__core-9213",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2855,
+    "cumulativeUsd": 11.783,
+    "remainingBudgetUsd": 10.997,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0801,
+      "stage1WallMs": 47160,
+      "stage1Turns": 21,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2054,
+      "stage2WallMs": 94571,
+      "stage2Turns": 25
+    }
+  },
+  {
+    "at": "2026-12-14T02:48:03.905Z",
+    "instance_id": "vuejs__core-9213",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2516,
+    "cumulativeUsd": 12.0346,
+    "remainingBudgetUsd": 10.7454
+  },
+  {
+    "at": "2026-12-14T02:49:04.662Z",
+    "instance_id": "vuejs__core-9213",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2756,
+    "cumulativeUsd": 12.3102,
+    "remainingBudgetUsd": 10.4698
+  },
+  {
+    "at": "2026-12-14T03:00:23.243Z",
+    "instance_id": "vuejs__core-10289",
+    "arm": "1x-haiku",
+    "passed": true,
+    "billableUsd": 0.1029,
+    "cumulativeUsd": 12.4131,
+    "remainingBudgetUsd": 10.3669
+  },
+  {
+    "at": "2026-12-14T03:02:01.410Z",
+    "instance_id": "vuejs__core-10289",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.1805,
+    "cumulativeUsd": 12.5936,
+    "remainingBudgetUsd": 10.1864,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0827,
+      "stage1WallMs": 57229,
+      "stage1Turns": 18,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0978,
+      "stage2WallMs": 40748,
+      "stage2Turns": 10
+    }
+  },
+  {
+    "at": "2026-12-14T03:04:37.127Z",
+    "instance_id": "vuejs__core-10289",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.2566,
+    "cumulativeUsd": 12.8502,
+    "remainingBudgetUsd": 9.9298
+  },
+  {
+    "at": "2026-12-14T03:09:40.907Z",
+    "instance_id": "vuejs__core-10289",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2495,
+    "cumulativeUsd": 13.0997,
+    "remainingBudgetUsd": 9.6803
+  },
+  {
+    "at": "2026-12-14T03:25:16.763Z",
+    "instance_id": "vuejs__core-10289",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2406,
+    "cumulativeUsd": 13.3403,
+    "remainingBudgetUsd": 9.4397,
+    "harnessError": "cli exit=137 missingAssayJson=true: assay vuejs__core-10289-3x-haiku-naive-20261214T03094105: 3 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 3 at a time, model claude-haiku-4-5, control http://127.0.0.1:55691\nsolve-1                   FAIL   17 turns  $0.0712  56s"
+  },
+  {
+    "at": "2026-12-14T03:26:37.127Z",
+    "instance_id": "vuejs__core-8365",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2772,
+    "cumulativeUsd": 13.6175,
+    "remainingBudgetUsd": 9.1625
+  },
+  {
+    "at": "2026-12-14T03:27:20.277Z",
+    "instance_id": "vuejs__core-8365",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2765,
+    "cumulativeUsd": 13.894,
+    "remainingBudgetUsd": 8.886
+  },
+  {
+    "at": "2026-12-14T03:29:05.838Z",
+    "instance_id": "vuejs__core-8365",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.2428,
+    "cumulativeUsd": 14.1368,
+    "remainingBudgetUsd": 8.6432
+  },
+  {
+    "at": "2026-12-14T03:31:22.949Z",
+    "instance_id": "vuejs__core-8365",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2952,
+    "cumulativeUsd": 14.432,
+    "remainingBudgetUsd": 8.348,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0835,
+      "stage1WallMs": 47254,
+      "stage1Turns": 21,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2117,
+      "stage2WallMs": 89670,
+      "stage2Turns": 27
+    }
+  },
+  {
+    "at": "2026-12-14T03:32:10.034Z",
+    "instance_id": "vuejs__core-8365",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0997,
+    "cumulativeUsd": 14.5317,
+    "remainingBudgetUsd": 8.2483
+  },
+  {
+    "at": "2026-12-14T03:33:41.339Z",
+    "instance_id": "vuejs__core-10218",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2401,
+    "cumulativeUsd": 14.7718,
+    "remainingBudgetUsd": 8.0082
+  },
+  {
+    "at": "2026-12-14T03:34:40.152Z",
+    "instance_id": "vuejs__core-10218",
+    "arm": "3x-haiku-bytecode",
+    "passed": true,
+    "billableUsd": 0.259,
+    "cumulativeUsd": 15.0308,
+    "remainingBudgetUsd": 7.7492
+  },
+  {
+    "at": "2026-12-14T03:37:15.530Z",
+    "instance_id": "vuejs__core-10218",
+    "arm": "cascade-haiku-sonnet",
+    "passed": true,
+    "billableUsd": 0.3108,
+    "cumulativeUsd": 15.3416,
+    "remainingBudgetUsd": 7.4384,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0841,
+      "stage1WallMs": 62009,
+      "stage1Turns": 22,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": true,
+      "stage2Usd": 0.2267,
+      "stage2WallMs": 93184,
+      "stage2Turns": 22
+    }
+  },
+  {
+    "at": "2026-12-14T03:38:31.337Z",
+    "instance_id": "vuejs__core-10218",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2805,
+    "cumulativeUsd": 15.6221,
+    "remainingBudgetUsd": 7.1579
+  },
+  {
+    "at": "2026-12-14T03:39:45.486Z",
+    "instance_id": "vuejs__core-10218",
+    "arm": "1x-haiku",
+    "passed": true,
+    "billableUsd": 0.1053,
+    "cumulativeUsd": 15.7274,
+    "remainingBudgetUsd": 7.0526
+  },
+  {
+    "at": "2026-12-14T03:41:05.996Z",
+    "instance_id": "vuejs__core-11899",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1004,
+    "cumulativeUsd": 15.8278,
+    "remainingBudgetUsd": 6.9522
+  },
+  {
+    "at": "2026-12-14T03:42:06.648Z",
+    "instance_id": "vuejs__core-11899",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2655,
+    "cumulativeUsd": 16.0933,
+    "remainingBudgetUsd": 6.6867
+  },
+  {
+    "at": "2026-12-14T03:44:52.940Z",
+    "instance_id": "vuejs__core-11899",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2922,
+    "cumulativeUsd": 16.3855,
+    "remainingBudgetUsd": 6.3945,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0803,
+      "stage1WallMs": 58402,
+      "stage1Turns": 21,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2119,
+      "stage2WallMs": 107684,
+      "stage2Turns": 17
+    }
+  },
+  {
+    "at": "2026-12-14T03:45:52.600Z",
+    "instance_id": "vuejs__core-11899",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2684,
+    "cumulativeUsd": 16.6539,
+    "remainingBudgetUsd": 6.1261
+  },
+  {
+    "at": "2026-12-14T03:48:19.898Z",
+    "instance_id": "vuejs__core-11899",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2548,
+    "cumulativeUsd": 16.9087,
+    "remainingBudgetUsd": 5.8713
+  },
+  {
+    "at": "2026-12-14T03:49:54.255Z",
+    "instance_id": "vuejs__core-8824",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2846,
+    "cumulativeUsd": 17.1933,
+    "remainingBudgetUsd": 5.5867
+  },
+  {
+    "at": "2026-12-14T03:51:12.764Z",
+    "instance_id": "vuejs__core-8824",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.0996,
+    "cumulativeUsd": 17.2929,
+    "remainingBudgetUsd": 5.4871
+  },
+  {
+    "at": "2026-12-14T03:52:49.620Z",
+    "instance_id": "vuejs__core-8824",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2411,
+    "cumulativeUsd": 17.534,
+    "remainingBudgetUsd": 5.246
+  },
+  {
+    "at": "2026-12-14T03:55:18.622Z",
+    "instance_id": "vuejs__core-8824",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2888,
+    "cumulativeUsd": 17.8228,
+    "remainingBudgetUsd": 4.9572,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0806,
+      "stage1WallMs": 56177,
+      "stage1Turns": 22,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2082,
+      "stage2WallMs": 92388,
+      "stage2Turns": 17
+    }
+  },
+  {
+    "at": "2026-12-14T03:56:34.296Z",
+    "instance_id": "vuejs__core-8824",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2789,
+    "cumulativeUsd": 18.1017,
+    "remainingBudgetUsd": 4.6783
+  },
+  {
+    "at": "2026-12-14T03:57:52.147Z",
+    "instance_id": "vuejs__core-8911",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2799,
+    "cumulativeUsd": 18.3816,
+    "remainingBudgetUsd": 4.3984
+  },
+  {
+    "at": "2026-12-14T03:59:50.308Z",
+    "instance_id": "vuejs__core-8911",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.2916,
+    "cumulativeUsd": 18.6732,
+    "remainingBudgetUsd": 4.1068,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0823,
+      "stage1WallMs": 54828,
+      "stage1Turns": 18,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.2093,
+      "stage2WallMs": 63129,
+      "stage2Turns": 16
+    }
+  },
+  {
+    "at": "2026-12-14T04:01:58.015Z",
+    "instance_id": "vuejs__core-8911",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2349,
+    "cumulativeUsd": 18.9081,
+    "remainingBudgetUsd": 3.8719
+  },
+  {
+    "at": "2026-12-14T04:02:49.647Z",
+    "instance_id": "vuejs__core-8911",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2662,
+    "cumulativeUsd": 19.1743,
+    "remainingBudgetUsd": 3.6057
+  },
+  {
+    "at": "2026-12-14T04:03:51.325Z",
+    "instance_id": "vuejs__core-8911",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1019,
+    "cumulativeUsd": 19.2762,
+    "remainingBudgetUsd": 3.5038
+  },
+  {
+    "at": "2026-12-14T04:04:39.093Z",
+    "instance_id": "vuejs__core-10874",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.106,
+    "cumulativeUsd": 19.3822,
+    "remainingBudgetUsd": 3.3978
+  },
+  {
+    "at": "2026-12-14T04:05:25.447Z",
+    "instance_id": "vuejs__core-10874",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2713,
+    "cumulativeUsd": 19.6535,
+    "remainingBudgetUsd": 3.1265
+  },
+  {
+    "at": "2026-12-14T04:06:36.358Z",
+    "instance_id": "vuejs__core-10874",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2418,
+    "cumulativeUsd": 19.8953,
+    "remainingBudgetUsd": 2.8847
+  },
+  {
+    "at": "2026-12-14T04:08:09.012Z",
+    "instance_id": "vuejs__core-10874",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.1862,
+    "cumulativeUsd": 20.0815,
+    "remainingBudgetUsd": 2.6985,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0806,
+      "stage1WallMs": 33014,
+      "stage1Turns": 13,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.1056,
+      "stage2WallMs": 59439,
+      "stage2Turns": 15
+    }
+  },
+  {
+    "at": "2026-12-14T04:09:00.539Z",
+    "instance_id": "vuejs__core-10874",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2789,
+    "cumulativeUsd": 20.3604,
+    "remainingBudgetUsd": 2.4196
+  },
+  {
+    "at": "2026-12-14T04:24:19.228Z",
+    "instance_id": "vuejs__core-9442",
+    "arm": "3x-haiku-bytecode",
+    "passed": false,
+    "billableUsd": 0.2358,
+    "cumulativeUsd": 20.5962,
+    "remainingBudgetUsd": 2.1838
+  },
+  {
+    "at": "2026-12-14T04:25:24.745Z",
+    "instance_id": "vuejs__core-9442",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1042,
+    "cumulativeUsd": 20.7004,
+    "remainingBudgetUsd": 2.0796
+  },
+  {
+    "at": "2026-12-14T04:26:40.350Z",
+    "instance_id": "vuejs__core-9442",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2826,
+    "cumulativeUsd": 20.983,
+    "remainingBudgetUsd": 1.797
+  },
+  {
+    "at": "2026-12-14T04:44:15.756Z",
+    "instance_id": "vuejs__core-9442",
+    "arm": "cascade-haiku-sonnet",
+    "passed": false,
+    "billableUsd": 0.1165,
+    "cumulativeUsd": 21.0995,
+    "remainingBudgetUsd": 1.6805,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0823,
+      "stage1WallMs": 57874,
+      "stage1Turns": 21,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": false,
+      "stage2Usd": 0.0342,
+      "stage2WallMs": 8376,
+      "stage2Turns": 0
+    },
+    "harnessError": "cli exit=137 missingAssayJson=true: assay vuejs__core-9442-cascade-s2-sonnet-20261214T04273846: 1 agents, hidden tests blocked by sandbox-exec, model calls via relay (agents hold no key), 1 at a time, model claude-sonnet-4-6, imprint 516/643 files (109.2KB map), control http://127.0.0.1:64261"
+  },
+  {
+    "at": "2026-12-14T04:46:01.983Z",
+    "instance_id": "vuejs__core-9442",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.2052,
+    "cumulativeUsd": 21.3047,
+    "remainingBudgetUsd": 1.4753
+  },
+  {
+    "at": "2026-12-14T04:47:38.424Z",
+    "instance_id": "vuejs__core-11502",
+    "arm": "1x-sonnet",
+    "passed": true,
+    "billableUsd": 0.1465,
+    "cumulativeUsd": 21.4512,
+    "remainingBudgetUsd": 1.3288
+  },
+  {
+    "at": "2026-12-14T04:48:46.815Z",
+    "instance_id": "vuejs__core-11502",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1045,
+    "cumulativeUsd": 21.5557,
+    "remainingBudgetUsd": 1.2243
+  },
+  {
+    "at": "2026-12-14T04:49:56.576Z",
+    "instance_id": "vuejs__core-11502",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2831,
+    "cumulativeUsd": 21.8388,
+    "remainingBudgetUsd": 0.9412
+  },
+  {
+    "at": "2026-12-14T04:50:45.500Z",
+    "instance_id": "vuejs__core-11502",
+    "arm": "3x-haiku-bytecode",
+    "passed": true,
+    "billableUsd": 0.2258,
+    "cumulativeUsd": 22.0646,
+    "remainingBudgetUsd": 0.7154
+  },
+  {
+    "at": "2026-12-14T04:52:42.688Z",
+    "instance_id": "vuejs__core-11502",
+    "arm": "cascade-haiku-sonnet",
+    "passed": true,
+    "billableUsd": 0.1868,
+    "cumulativeUsd": 22.2514,
+    "remainingBudgetUsd": 0.5286,
+    "cascade": {
+      "escalated": true,
+      "stage1Model": "claude-haiku-4-5",
+      "stage1Passed": false,
+      "stage1Usd": 0.0814,
+      "stage1WallMs": 56205,
+      "stage1Turns": 18,
+      "stage2Model": "claude-sonnet-4-6",
+      "stage2Passed": true,
+      "stage2Usd": 0.1054,
+      "stage2WallMs": 60784,
+      "stage2Turns": 11
+    }
+  },
+  {
+    "at": "2026-12-14T04:54:08.448Z",
+    "instance_id": "vuejs__core-10522",
+    "arm": "1x-haiku",
+    "passed": false,
+    "billableUsd": 0.1027,
+    "cumulativeUsd": 22.3541,
+    "remainingBudgetUsd": 0.4259
+  },
+  {
+    "at": "2026-12-14T04:55:44.580Z",
+    "instance_id": "vuejs__core-10522",
+    "arm": "3x-haiku-naive",
+    "passed": false,
+    "billableUsd": 0.2832,
+    "cumulativeUsd": 22.6373,
+    "remainingBudgetUsd": 0.1427
+  },
+  {
+    "at": "2026-12-14T04:56:34.443Z",
+    "instance_id": "vuejs__core-10522",
+    "arm": "1x-sonnet",
+    "passed": false,
+    "billableUsd": 0.1099,
+    "cumulativeUsd": 22.7472,
+    "remainingBudgetUsd": 0.0328
+  }
+]
